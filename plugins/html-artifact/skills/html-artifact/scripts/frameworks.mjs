@@ -8,8 +8,10 @@
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const r1 = n => Math.round(n * 10) / 10;
 const CHAR = 7.2;
+// Strip a comment from a line. A comment is a whole line that starts with #, or " # " and what follows it.
+const uncomment = raw => raw.replace(/\s+#\s.*$|^\s*#.*$/, '');
 
-// Greedy word wrap at `n` characters a line. A word longer than a line gets a line of its own and is cut.
+// Wrap words greedily at `n` characters a line. A word longer than a line is cut across lines.
 export const wrap = (s, n) => {
   const out = [];
   for (const word of s.split(/\s+/).filter(Boolean)) {
@@ -20,19 +22,19 @@ export const wrap = (s, n) => {
   return out.length ? out : [''];
 };
 
-// One <details open> per group, each listing its items. An item is a string or { text, children }.
+// Build one <details open> per group, each listing its items. An item is a string or { text, children }.
 const altList = items => `<ul>${items.map(i => typeof i === 'string' ? `<li>${esc(i)}</li>`
   : `<li>${esc(i.text)}${i.children.length ? altList(i.children) : ''}</li>`).join('')}</ul>`;
 const alt = (intro, groups) => `<details class="alt"><summary>As text</summary>${intro}`
   + groups.map(g => `<details open><summary>${esc(g.title)}</summary>${g.items.length ? altList(g.items) : '<p>Nothing listed yet.</p>'}</details>`).join('')
   + '</details>';
 
-// Multi-line SVG text. `anchor` is start, middle or end, and the first baseline sits at y.
+// Write multi-line SVG text. `anchor` is start, middle or end, and the first baseline sits at y.
 const text = (cls, x, y, lines, anchor, lh = 17) => `<text class="${cls}" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}">`
   + lines.map((l, i) => `<tspan x="${r1(x)}" dy="${i ? lh : 0}">${esc(l)}</tspan>`).join('') + '</text>';
 
 // ---------------------------------------------------------------------------------------------------
-// Ishikawa (fishbone)
+// An Ishikawa fishbone puts the problem at the head and groups causes on ribs by category.
 //
 //   problem = p99 latency doubled after release
 //   preset 6m
@@ -50,7 +52,7 @@ function parseFishbone(src, problems) {
   let problem = '', preset = null;
   const cats = [];
   src.split('\n').forEach((raw, i) => {
-    const line = raw.replace(/\s+#\s.*$|^\s*#.*$/, '').trimEnd();
+    const line = uncomment(raw).trimEnd();
     const at = `line ${i + 1}`;
     let m;
     if (!line.trim()) return;
@@ -154,7 +156,7 @@ export function renderFishbone(src, title = 'Fishbone diagram') {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Cynefin, in the line format of Mermaid's cynefin-beta, so text pastes across:
+// The Cynefin text follows the line format of Mermaid's cynefin-beta, so text pastes across.
 //
 //   complex: Search relevance | New pricing model
 //   confused: Bug or feature?
@@ -174,7 +176,7 @@ function parseCynefin(src, problems) {
   const items = Object.fromEntries(Object.keys(DOMAINS).map(k => [k, []]));
   const moves = [];
   src.split('\n').forEach((raw, i) => {
-    const line = raw.replace(/\s+#\s.*$|^\s*#.*$/, '').trim();
+    const line = uncomment(raw).trim();
     const at = `line ${i + 1}`;
     let m;
     if (!line) return;
@@ -198,7 +200,7 @@ function parseCynefin(src, problems) {
   return { items, moves };
 }
 
-// An arrowhead at `to`, pointing away from `from`.
+// Draw an arrowhead at `to` that points away from `from`.
 const arrowhead = ([fx, fy], [tx, ty]) => {
   const a = Math.atan2(ty - fy, tx - fx), p = (r, d) => `${r1(tx + Math.cos(a + r) * d)},${r1(ty + Math.sin(a + r) * d)}`;
   return `<polygon class="arrowhead" points="${r1(tx)},${r1(ty)} ${p(Math.PI - 0.45, 10)} ${p(Math.PI + 0.45, 10)}"/>`;
@@ -314,7 +316,7 @@ export function renderCynefin(src, title = 'Cynefin map') {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Iceberg: four bands, with events above the waterline and the three causes below it.
+// An iceberg has four bands. Events sit above the waterline, and the three causes sit below it.
 //
 //   events: Checkout failed for 40 minutes
 //   patterns: Errors spike every Monday | Retries double the load
@@ -330,7 +332,7 @@ export function renderIceberg(src, title = 'Iceberg') {
   const problems = [];
   const items = Object.fromEntries(Object.keys(LAYERS).map(k => [k, []]));
   src.split('\n').forEach((raw, i) => {
-    const line = raw.replace(/\s+#\s.*$|^\s*#.*$/, '').trim();
+    const line = uncomment(raw).trim();
     const m = line.match(/^([\w ]+?)\s*:\s*(.*)$/);
     if (!line) return;
     const key = m && (m[1].toLowerCase() === 'mental models' ? 'models' : m[1].toLowerCase());
@@ -347,7 +349,7 @@ export function renderIceberg(src, title = 'Iceberg') {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Story map: the backbone of activities and their steps, then one slice of stories per release.
+// A story map holds the backbone of activities and their steps, then one slice of stories per release.
 //
 //   Find a product: Search | Browse
 //   --- Walking skeleton
@@ -357,7 +359,7 @@ export function renderStorymap(src, title = 'Story map') {
   const problems = [];
   const activities = [], steps = new Map(), releases = [];
   src.split('\n').forEach((raw, i) => {
-    const line = raw.replace(/\s+#\s.*$|^\s*#.*$/, '').trim();
+    const line = uncomment(raw).trim();
     const at = `line ${i + 1}`;
     let m;
     if (!line) return;

@@ -72,7 +72,7 @@ main .quadrant > ul { margin: 0; padding: 10px 12px 12px 30px; min-height: 96px;
 .iceberg .models { border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--accent) 20%, var(--bg-elev)); }
 main .iceberg .waterline { align-self: stretch; max-width: none; margin: 0; border-top: 2px dashed var(--accent); text-align: right; font: 12px/1.6 var(--mono); color: var(--accent); }
 
-/* A story map is a table: activities and steps head the columns, and each release is a row of stories. */
+/* A story map is a table. Activities and steps head the columns, and each release is a row of stories. */
 .storymap table { margin: 0; border-collapse: separate; border-spacing: 6px; font-size: 13px; }
 .storymap th, .storymap td { padding: 0; border: 0; vertical-align: top; min-width: 132px; }
 .storymap th.activity, .storymap th.step { padding: 6px 10px; border-radius: 6px; text-transform: none; letter-spacing: 0; }

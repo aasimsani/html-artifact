@@ -5,7 +5,8 @@
 ul.mindmap, ul.mindmap ul { list-style: none; margin: 0; padding: 0; }
 ul.mindmap { margin: 20px 0; font: 14px var(--sans); }
 ul.mindmap ul { margin-left: 24px; padding-left: 20px; border-left: 1.5px solid var(--rule-strong); }
-ul.mindmap li { position: relative; margin: 2px 0; }
+/* The level badge widens a row, so a node drops the 72ch cap that main li carries. */
+main ul.mindmap li { position: relative; margin: 2px 0; max-width: none; }
 ul.mindmap li::before { content: ""; position: absolute; left: -20px; top: 16px; width: 20px; height: 1.5px; background: var(--rule-strong); }
 ul.mindmap > li::before { display: none; }
 ul.mindmap .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; }

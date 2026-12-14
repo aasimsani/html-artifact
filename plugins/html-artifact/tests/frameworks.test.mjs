@@ -81,6 +81,12 @@ test('preset 4p and 4s name their four categories', () => {
   assert.deepEqual(ribs(renderFishbone('problem = X\npreset 4s').svg).map(r => r.cat), ['Surroundings', 'Suppliers', 'Systems', 'Skills']);
 });
 
+test('a # comment is ignored, but a # inside a cause stays', () => {
+  const { svg, problems } = renderFishbone('# causes from the retro\nproblem = X\npreset 4p   # or 4s\nPolicies: ticket #42 ignored\n  # an indented comment');
+  assert.deepEqual(problems, []);
+  assert.match(svg, /ticket #42 ignored/);
+});
+
 test('the fishbone reports the mistakes it can find in the text', () => {
   has(renderFishbone('Method: a').problems, /no problem/);
   has(renderFishbone('problem = X\n  orphan').problems, /line 2: .*sub-cause.*no cause/);
