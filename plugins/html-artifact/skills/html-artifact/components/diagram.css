@@ -33,8 +33,15 @@ main .flow li[data-label] { --gap: 112px; }
 .diagram .node.store path, .diagram .node.store ellipse { fill: var(--bg-sunken); }
 .diagram .node[data-tone] rect, .diagram .node[data-tone] path { fill: var(--tone-bg); stroke: var(--tone); }
 .diagram .node[data-detail] { cursor: pointer; }
-.diagram .node[data-detail]:focus { outline: none; }
-.diagram .node[data-detail]:focus-visible rect, .diagram .node[data-detail]:focus-visible path, .diagram .node.open rect, .diagram .node.open path { stroke-width: 3; }
+.diagram .node:focus { outline: none; }
+.diagram .node:focus-visible rect, .diagram .node:focus-visible path, .diagram .node:focus-visible circle, .diagram .node.open rect, .diagram .node.open path { stroke-width: 3; }
+/* Hovering or focusing a node dims what it doesn't touch. diagram.js sets .focusing and .near. */
+.diagram svg.focusing :is(.node, .edge, [data-from]):not(.near) { opacity: .2; }
+/* text/graph adds cluster boxes and the start and final dots of a state machine. */
+.diagram .cluster rect { fill: var(--bg-sunken); stroke: var(--rule-strong); stroke-width: 1; }
+.diagram .cluster text { font-size: 12px; fill: var(--ink-3); text-anchor: start; }
+.diagram .node.start circle, .diagram .node.end circle + circle { fill: var(--ink); stroke: none; }
+.diagram .node.end circle { fill: var(--bg-elev); stroke: var(--ink); }
 .diagram text { font: 13px var(--mono); fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
 .diagram text.sub { fill: var(--ink-3); font-size: 12px; }
 .diagram .edge { fill: none; stroke: currentColor; stroke-width: 1.5; }
@@ -53,6 +60,31 @@ main .flow li[data-label] { --gap: 112px; }
 .diagram .scroll { overflow-x: auto; }
 .diagram .scroll svg { width: auto; max-width: none; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+/* A legend swatch is a short line for an edge style and a small box for a node kind. */
+.legend .sw { display: inline-block; width: 22px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--ink-2); }
+.legend .sw.async { border-top-style: dashed; }
+.legend .sw.fallback { border-top-style: dotted; }
+.legend .sw.line.hot { border-top-color: var(--accent); }
+.legend .sw.line.problem { border-top-color: var(--sev-crit); }
+.legend .sw.box { width: 16px; height: 10px; border: 1.5px solid var(--ink-2); border-radius: 2px; background: var(--bg-elev); }
+.legend .sw.box.hot { border-color: var(--accent); background: var(--accent-soft); }
+.legend .sw.box.problem { border-color: var(--sev-crit); background: var(--sev-crit-bg); }
+.legend .sw.box.external { border-style: dashed; }
+.legend .sw.box.store { border-radius: 50% / 30%; background: var(--bg-sunken); }
+.legend .sw.box.queue { border-radius: 6px; }
+.legend .sw.start, .legend .sw.end { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--ink); }
+.legend .sw.end { box-shadow: 0 0 0 2px var(--bg-elev), 0 0 0 3.5px var(--ink); }
+/* The text alternative under a figure: an outline or a table built from the same parsed text. */
+figure .alt { margin-top: 8px; font-size: 14px; }
+figure .alt summary { cursor: pointer; font: 12px var(--mono); color: var(--ink-3); }
+figure .alt ul { margin: 6px 0 0; padding-left: 20px; }
+figure .alt table { margin-top: 6px; }
+@media print {
+  figure.diagram { break-inside: avoid; }
+  .diagram .scroll { overflow: visible; }
+  .diagram .scroll svg { width: 100%; max-width: 100%; height: auto; }
+  .diagram .tools { display: none; }
+}
 /* <foreignObject x y width height><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Long label<small>detail</small></div></foreignObject>
    A label that wraps inside its box, for anything longer than about 12 characters. */
 .diagram .fo { box-sizing: border-box; width: 100%; height: 100%; padding: 6px 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; text-align: center; font: 600 13px/1.25 var(--sans); color: var(--ink); overflow-wrap: anywhere; overflow: hidden; }

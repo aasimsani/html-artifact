@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout payments — design note</title>
+<style data-component="shell">:root{color-scheme:light;--bg:#fafaf7;--bg-elev:#ffffff;--bg-sunken:#f3f2ed;--rule:#e2e0d6;--rule-strong:#cdcabd;--ink:#1e1d1a;--ink-2:#4a473f;--ink-3:#6f6b60;--ink-4:#a8a496;--accent:#4338ca;--accent-soft:#eef0fb;--sev-crit:#b91c1c;--sev-crit-bg:#fbecec;--sev-high:#b45309;--sev-high-bg:#fdf3e3;--sev-med:#8a6a08;--sev-med-bg:#fbf6dc;--sev-low:#1d4ed8;--sev-low-bg:#e9eefe;--sev-good:#166534;--sev-good-bg:#e3f1e6;--sev-q:#6d28d9;--sev-q-bg:#efe9fb;--diff-add:#dff3df;--diff-add-2:#b8e1b8;--diff-del:#f8d4d4;--diff-del-2:#ecb4b4;--diff-hunk:#e9e8e0;--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--serif:"Newsreader","Source Serif Pro",Charter,Georgia,serif;--shadow:0 8px 28px rgba(30,29,26,.14);}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}}:root[data-theme="dark"]{color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}[data-tone="crit"]{--tone:var(--sev-crit);--tone-bg:var(--sev-crit-bg);}[data-tone="high"]{--tone:var(--sev-high);--tone-bg:var(--sev-high-bg);}[data-tone="med"]{--tone:var(--sev-med);--tone-bg:var(--sev-med-bg);}[data-tone="low"]{--tone:var(--sev-low);--tone-bg:var(--sev-low-bg);}[data-tone="good"]{--tone:var(--sev-good);--tone-bg:var(--sev-good-bg);}[data-tone="q"]{--tone:var(--sev-q);--tone-bg:var(--sev-q-bg);}[data-tone="nit"]{--tone:var(--ink-3);--tone-bg:var(--bg-sunken);}*,*::before,*::after{box-sizing:border-box;}html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:24px;}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);font-feature-settings:"ss01","cv11";}.masthead{max-width:1240px;margin:0 auto;padding:56px 24px 8px;}.page{max-width:1240px;margin:0 auto;padding:0 24px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;}main{min-width:0;}main > section{padding:40px 0;border-top:1px solid var(--rule);}main > section:first-child{border-top:0;padding-top:16px;}nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding-top:16px;font-size:13px;}nav.toc a{display:block;padding:5px 10px;color:var(--ink-3);text-decoration:none;border-left:2px solid var(--rule);line-height:1.35;}nav.toc a:hover{color:var(--ink);}nav.toc a[aria-current="true"]{color:var(--ink);border-left-color:var(--accent);}h1{font:500 clamp(34px,5vw,54px)/1.06 var(--serif);letter-spacing:-.02em;margin:10px 0 18px;text-wrap:balance;}h2{font:500 clamp(26px,3.4vw,36px)/1.12 var(--serif);letter-spacing:-.015em;margin:6px 0 14px;text-wrap:balance;}h3{font:600 17px/1.35 var(--sans);margin:30px 0 8px;}h4{font:600 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:24px 0 8px;}.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0;}.lede{font:400 19px/1.5 var(--serif);color:var(--ink-2);max-width:68ch;margin:0 0 20px;}main p,main li{max-width:72ch;overflow-wrap:break-word;}main ul,main ol{padding-left:1.3em;}main li + li{margin-top:4px;}a{color:var(--accent);text-underline-offset:2px;}strong{font-weight:600;}hr{border:0;border-top:1px solid var(--rule);margin:32px 0;}blockquote{margin:12px 0;padding:2px 16px;max-width:72ch;border-left:3px solid var(--rule-strong);color:var(--ink-2);}code{font:.88em var(--mono);background:var(--bg-sunken);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere;}pre{font:13px/1.55 var(--mono);background:var(--bg-sunken);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:16px 0;overflow-x:auto;max-width:100%;}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal;}table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:16px 0;}th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--rule);}th{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);border-bottom:2px solid var(--rule-strong);}th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;}tbody tr:hover{background:var(--bg-sunken);}svg,img,video{max-width:100%;height:auto;}figure{margin:24px 0;}figcaption{font-size:13px;color:var(--ink-3);margin-top:8px;}[data-theme-toggle]{position:fixed;top:12px;right:12px;z-index:20;font:12px var(--mono);color:var(--ink-2);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:999px;padding:5px 12px;cursor:pointer;}[data-theme-toggle]:hover{color:var(--ink);}:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}@media (max-width:900px){.page{grid-template-columns:minmax(0,1fr);gap:0;}nav.toc{display:none;}.masthead{padding-top:48px;}}@media print{nav.toc,[data-theme-toggle]{display:none;}.page{display:block;}:root{--bg:#fff;--bg-sunken:#f5f5f5;--ink:#000;}main > section{break-inside:avoid-page;}}</style>
+<style data-component="review">main > section{position:relative;}.rv-check{position:absolute;top:40px;right:0;display:flex;gap:6px;align-items:center;font:12px var(--mono);color:var(--ink-3);cursor:pointer;user-select:none;}main > section:first-child > .rv-check{top:16px;}.rv-check input{accent-color:var(--accent);margin:0;}main > section.rv-done > :not(.rv-ui){opacity:.55;}main > section.rv-done > .eyebrow{text-decoration:line-through;}nav.toc a.rv-done::after{content:" ✓";color:var(--sev-good);}.rv-add{margin-top:20px;font:12px var(--mono);color:var(--ink-3);background:none;border:1px dashed var(--rule-strong);border-radius:6px;padding:6px 12px;cursor:pointer;}.rv-add:hover{color:var(--ink);border-color:var(--ink-3);}.rv-form{margin-top:16px;}.rv-editor{display:grid;gap:10px;}.rv-sevs{display:flex;flex-wrap:wrap;gap:6px;}.rv-pill{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-pill[aria-pressed="true"]{background:var(--tone-bg);color:var(--tone);border-color:var(--tone);}.rv-editor textarea,.rv-drawer textarea{width:100%;font:14px/1.5 var(--sans);color:var(--ink);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:6px;padding:8px 10px;resize:vertical;}.rv-actions,.rv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-btn{font:13px var(--sans);padding:5px 12px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);cursor:pointer;}.rv-primary{background:var(--accent);border-color:var(--accent);color:var(--bg);}.rv-danger{color:var(--sev-crit);}.rv-cards:not(:empty){display:grid;gap:10px;margin-top:20px;}.rv-card{border:1px solid var(--rule);border-left:3px solid var(--tone);background:var(--bg-elev);border-radius:6px;padding:10px 12px;font-size:14px;max-width:72ch;}.rv-card.rv-addressed{opacity:.55;}.rv-card.rv-outdated{border-style:dashed;border-left-style:solid;}.rv-card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-spacer{flex:1;}.rv-badge{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--tone);background:var(--tone-bg);padding:1px 7px;border-radius:4px;}.rv-flag{color:var(--ink-3);background:var(--bg-sunken);}.rv-link{font:12px var(--mono);color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;gap:4px;align-items:center;}.rv-link:hover{color:var(--ink);}.rv-quote{margin:8px 0 0;padding:2px 0 2px 10px;border-left:2px solid var(--rule-strong);color:var(--ink-2);font:italic 14px/1.5 var(--serif);}.rv-body{margin-top:6px;white-space:pre-wrap;overflow-wrap:break-word;}mark.rv-mark{background:var(--tone-bg);color:inherit;border-bottom:2px solid var(--tone);padding:0 1px;cursor:pointer;}mark.rv-mark:hover,mark.rv-mark.rv-flash{filter:brightness(.92);}:root[data-theme="dark"] mark.rv-mark:hover,:root[data-theme="dark"] mark.rv-mark.rv-flash{filter:brightness(1.25);}.rv-helper{position:fixed;z-index:40;font:600 12px var(--sans);padding:5px 10px;border-radius:6px;border:0;background:var(--ink);color:var(--bg);box-shadow:var(--shadow);cursor:pointer;}.rv-popover{position:fixed;z-index:41;width:min(380px,calc(100vw - 16px));background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:8px;padding:12px;box-shadow:var(--shadow);}.rv-popover .rv-quote{margin:0 0 10px;max-height:6em;overflow:auto;}.rv-helper[hidden],.rv-popover[hidden]{display:none;}.rv-tray{position:fixed;right:16px;bottom:16px;z-index:30;font:13px var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);box-shadow:var(--shadow);cursor:pointer;}.rv-tray b{margin-left:4px;padding:0 7px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;}.rv-drawer{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(480px,100vw);display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg-elev);border-left:1px solid var(--rule-strong);box-shadow:var(--shadow);transform:translateX(105%);visibility:hidden;transition:transform .2s cubic-bezier(.22,.61,.36,1),visibility 0s .2s;}.rv-drawer.rv-open{transform:none;visibility:visible;transition:transform .2s cubic-bezier(.22,.61,.36,1);}.rv-drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;}.rv-drawer select{font:13px var(--sans);padding:5px 8px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);}.rv-drawer textarea{flex:1;font:12.5px/1.5 var(--mono);resize:none;}.rv-close{border:0;font-size:20px;line-height:1;padding:2px 8px;}@media (max-width:900px){.rv-check{position:static;margin-bottom:8px;}}@media print{.rv-ui:not(.rv-cards){display:none !important;}}.rv-inline{font:12px var(--mono);color:var(--ink-2);display:inline-flex;gap:6px;align-items:center;}.rv-inline input{accent-color:var(--sev-crit);margin:0;}.rv-editor textarea.rv-suggestion{font:13px/1.5 var(--mono);background:var(--bg-sunken);}.rv-suggested{margin:8px 0 0;font-size:12.5px;}.rv-send-status{margin:0;font-size:13px;color:var(--ink-3);flex:1;min-width:160px;}.rv-kinds,.rv-qlabels{display:flex;flex-wrap:wrap;gap:6px;}.rv-kind{font:12px var(--sans);padding:3px 10px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-kind[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);}.rv-qlabel{font:12px var(--mono);padding:2px 9px;border-radius:999px;border:1px dashed var(--rule-strong);background:none;color:var(--ink-3);cursor:pointer;}.rv-qlabel[aria-pressed="true"]{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}.rv-editor textarea[hidden]{display:none;}mark.rv-mark[data-kind="delete"]{text-decoration:line-through;text-decoration-color:var(--sev-crit);}mark.rv-mark[data-kind="replace"]{border-bottom-style:dashed;}.rv-tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);}.rv-tabs button{font:600 13px var(--sans);padding:6px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-3);cursor:pointer;}.rv-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);}.rv-list{display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;}.rv-list[hidden],.rv-export[hidden]{display:none;}.rv-export{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;}.rv-list-item{display:grid;gap:3px;text-align:left;font:14px/1.4 var(--sans);color:var(--ink);padding:8px 10px;border:1px solid var(--rule);border-left:3px solid var(--tone);border-radius:6px;background:var(--bg);cursor:pointer;}.rv-list-item small{font:12px var(--mono);color:var(--ink-3);}.rv-list-item q{font:italic 14px var(--serif);color:var(--ink-2);}.rv-list-item .rv-badge{justify-self:start;}.rv-list-body{white-space:pre-wrap;}.rv-empty{color:var(--ink-3);font-size:14px;}.rv-general{align-self:flex-start;}.rv-notice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:var(--shadow);}.rv-changed-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 10px;padding:6px 10px;border-radius:6px;font-size:13px;color:var(--sev-high);background:var(--sev-high-bg);}.rv-diff{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;font-size:14px;line-height:1.6;background:var(--bg-elev);}.rv-diff[hidden]{display:none;}.rv-diff ins{text-decoration:none;background:var(--diff-add-2);}.rv-diff del{background:var(--diff-del-2);}.rv-tray{transition:opacity .15s,transform .15s;}.rv-tray.rv-tucked{opacity:0;transform:translateY(12px);pointer-events:none;}</style>
+<style data-component="diagram">.flow > ol{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;}.flow > ol + ol{margin-top:20px;}main .flow li{--gap:56px;position:relative;flex:1 1 0;min-width:0;max-width:none;margin:0 0 0 var(--gap);padding:10px 12px;font:600 14px/1.3 var(--sans);overflow-wrap:anywhere;background:var(--tone-bg,var(--bg-elev));border:1px solid var(--tone,var(--rule-strong));border-radius:6px;}main .flow li:first-child{margin-left:0;}main .flow li[data-label]{--gap:112px;}.flow > ol:has(li[data-label]){padding-top:16px;}.flow li small{display:block;margin-top:4px;font:400 12px/1.4 var(--mono);color:var(--ink-3);}.flow li + li::before{content:"→";position:absolute;left:calc(-1 * var(--gap));width:var(--gap);top:50%;transform:translateY(-50%);text-align:center;font:20px/1 var(--sans);color:var(--ink-3);}.flow li[data-label]::after{content:attr(data-label);position:absolute;left:calc(-1 * var(--gap));width:var(--gap);bottom:calc(50% + 12px);box-sizing:border-box;padding:0 4px;text-align:center;font:12px/1.2 var(--mono);color:var(--ink-2);overflow-wrap:anywhere;}@media (max-width:700px){.flow > ol{flex-direction:column;}main .flow li{margin:40px 0 0;}main .flow li:first-child{margin-top:0;}.flow li + li::before{content:"↓";left:0;top:-32px;width:24px;transform:none;}.flow li[data-label]::after{left:28px;top:-28px;bottom:auto;width:auto;padding:0;text-align:left;}}.diagram{margin:24px 0;}.diagram svg{display:block;width:100%;height:auto;color:var(--ink-2);overflow:visible;}.diagram .node rect,.diagram .node path,.diagram .node ellipse,.diagram .node circle,.diagram .node polygon{fill:var(--bg-elev);stroke:currentColor;stroke-width:1.5;}.diagram .node.hot rect,.diagram .node.hot path,.diagram .node.hot ellipse{fill:var(--accent-soft);stroke:var(--accent);}.diagram .node.problem rect,.diagram .node.problem path,.diagram .node.problem ellipse{fill:var(--sev-crit-bg);stroke:var(--sev-crit);}.diagram .node.external rect,.diagram .node.external path{stroke-dasharray:5 4;}.diagram .node.store path,.diagram .node.store ellipse{fill:var(--bg-sunken);}.diagram .node[data-tone] rect,.diagram .node[data-tone] path{fill:var(--tone-bg);stroke:var(--tone);}.diagram .node[data-detail]{cursor:pointer;}.diagram .node:focus{outline:none;}.diagram .node:focus-visible rect,.diagram .node:focus-visible path,.diagram .node:focus-visible circle,.diagram .node.open rect,.diagram .node.open path{stroke-width:3;}.diagram svg.focusing :is(.node,.edge,[data-from]):not(.near){opacity:.2;}.diagram .cluster rect{fill:var(--bg-sunken);stroke:var(--rule-strong);stroke-width:1;}.diagram .cluster text{font-size:12px;fill:var(--ink-3);text-anchor:start;}.diagram .node.start circle,.diagram .node.end circle + circle{fill:var(--ink);stroke:none;}.diagram .node.end circle{fill:var(--bg-elev);stroke:var(--ink);}.diagram text{font:13px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:middle;}.diagram text.sub{fill:var(--ink-3);font-size:12px;}.diagram .edge{fill:none;stroke:currentColor;stroke-width:1.5;}.diagram .edge.async{stroke-dasharray:6 4;}.diagram .edge.fallback{stroke-dasharray:2 4;}.diagram .edge.hot{stroke:var(--accent);stroke-width:2.5;}.diagram .edge.problem{stroke:var(--sev-crit);}.diagram .label rect{fill:var(--bg-elev);stroke:none;}.diagram .label text{fill:var(--ink-2);font-size:12px;}.diagram .arrowhead{fill:currentColor;}.diagram .detail{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0;font-size:14px;max-width:72ch;}.diagram .detail b{display:block;font:600 12px var(--mono);text-transform:uppercase;color:var(--accent);}.diagram .tools{display:flex;gap:8px;margin-top:6px;}.diagram .copy-svg{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.diagram .scroll{overflow-x:auto;}.diagram .scroll svg{width:auto;max-width:none;}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:var(--ink-3);}.legend .sw{display:inline-block;width:22px;height:0;margin-right:6px;vertical-align:middle;border-top:2px solid var(--ink-2);}.legend .sw.async{border-top-style:dashed;}.legend .sw.fallback{border-top-style:dotted;}.legend .sw.line.hot{border-top-color:var(--accent);}.legend .sw.line.problem{border-top-color:var(--sev-crit);}.legend .sw.box{width:16px;height:10px;border:1.5px solid var(--ink-2);border-radius:2px;background:var(--bg-elev);}.legend .sw.box.hot{border-color:var(--accent);background:var(--accent-soft);}.legend .sw.box.problem{border-color:var(--sev-crit);background:var(--sev-crit-bg);}.legend .sw.box.external{border-style:dashed;}.legend .sw.box.store{border-radius:50% / 30%;background:var(--bg-sunken);}.legend .sw.box.queue{border-radius:6px;}.legend .sw.start,.legend .sw.end{width:10px;height:10px;border:0;border-radius:50%;background:var(--ink);}.legend .sw.end{box-shadow:0 0 0 2px var(--bg-elev),0 0 0 3.5px var(--ink);}figure .alt{margin-top:8px;font-size:14px;}figure .alt summary{cursor:pointer;font:12px var(--mono);color:var(--ink-3);}figure .alt ul{margin:6px 0 0;padding-left:20px;}figure .alt table{margin-top:6px;}@media print{figure.diagram{break-inside:avoid;}.diagram .scroll{overflow:visible;}.diagram .scroll svg{width:100%;max-width:100%;height:auto;}.diagram .tools{display:none;}}.diagram .fo{box-sizing:border-box;width:100%;height:100%;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;font:600 13px/1.25 var(--sans);color:var(--ink);overflow-wrap:anywhere;overflow:hidden;}.diagram .fo small{font:400 12px/1.3 var(--mono);color:var(--ink-3);}</style>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Design note · checkout · 2026-12-14</p>
+  <h1>Payments retry from one state machine, and the billing ↔ ledger import cycle is the only change that blocks the rollout.</h1>
+  <p class="lede">The build lays out every figure below from text. Nobody placed a node, and each figure has a text version for screen readers and a legend for its line styles.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="map">
+  <p class="eyebrow">01 · Map</p>
+  <h2>Checkout calls the payment service, which owns retries and writes to the ledger.</h2>
+  <p>The edge tier stays as it is. The payment service gains the retry queue, and the ledger moves behind it, so no other service writes a ledger row. Hover or focus a box to see only what it touches.</p>
+  <figure class="diagram"><div class="scroll"><svg viewBox="0 0 704 542" width="704" height="542" role="img" aria-label="Checkout hands every charge to the payment service, which retries through its own queue.">
+<g class="cluster"><rect x="402.5" y="14" width="157" height="186" rx="8"/><text x="412.5" y="27">Edge tier</text></g>
+<g class="cluster"><rect x="14" y="317" width="366" height="205" rx="8"/><text x="24" y="330">Payments</text></g>
+<g class="cluster"><rect x="398" y="320" width="142" height="208" rx="8"/><text x="408" y="333">Data</text></g>
+<path class="edge" d="M481,79C481,93 481,93 481,107C481,121 481,121 481,135" data-from="web" data-to="gateway"/>
+<path class="edge" d="M481,186C481,200 451.3,200 451.3,214C451.3,228 421.6,228 421.6,242" data-from="gateway" data-to="checkout"/>
+<path class="edge" d="M421.6,275C421.6,285.5 356.8,285.5 356.8,296C356.8,322.5 292,322.5 292,349" data-from="checkout" data-to="payments"/>
+<path class="edge async" d="M421.6,275C421.6,285.5 448.8,285.5 448.8,296C448.8,324 476,324 476,352" data-from="checkout" data-to="orders"/>
+<path class="edge" d="M292,400C292,410.5 458,410.5 458,421C458,443.5 624,443.5 624,466" data-from="payments" data-to="fraud"/>
+<path class="edge" d="M257.5,400C257.5,410.5 227.5,410.5 227.5,421C227.5,448 197.5,448 197.5,475" data-from="payments" data-to="psp"/>
+<path class="edge async hot" d="M247,400C247,410.5 144,410.5 144,421C144,448 41,448 41,475" data-from="payments" data-to="retry"/>
+<path class="edge" d="M131,475C131,460 234,460 234,445C234,422.5 337,422.5 337,400" data-from="retry" data-to="payments"/>
+<path class="edge" d="M292,400C292,410.5 376,410.5 376,421C376,445 460,445 460,469" data-from="payments" data-to="ledger"/>
+<path class="edge fallback" d="M266.5,475C266.5,448 296.5,448 296.5,421C296.5,410.5 326.5,410.5 326.5,400" data-from="psp" data-to="payments"/>
+<g class="node external" data-id="web"><rect x="419" y="46" width="124" height="33" rx="6"/><foreignObject x="419" y="46" width="124" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Web checkout</div></foreignObject></g>
+<g class="node" data-id="gateway"><rect x="416.5" y="135" width="129" height="51" rx="6"/><foreignObject x="416.5" y="135" width="129" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">API gateway<small>auth + routing</small></div></foreignObject></g>
+<g class="node" data-id="checkout"><rect x="343.6" y="242" width="156" height="33" rx="6"/><foreignObject x="343.6" y="242" width="156" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Checkout service</div></foreignObject></g>
+<g class="node hot" data-id="payments" data-detail="Runs the state machine in section 02 and is the only writer of ledger rows."><rect x="218" y="349" width="148" height="51" rx="6"/><foreignObject x="218" y="349" width="148" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Payment service<small>owns retries</small></div></foreignObject></g>
+<g class="node" data-id="retry"><rect x="28" y="475" width="116" height="33" rx="16.5"/><foreignObject x="28" y="475" width="116" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Retry queue</div></foreignObject></g>
+<g class="node external" data-id="psp"><rect x="162" y="475" width="140" height="33" rx="6"/><foreignObject x="162" y="475" width="140" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Card processor</div></foreignObject></g>
+<g class="node store" data-id="ledger"><path d="M412,476 a48,7 0 0 1 96,0 v31 a48,7 0 0 1 -96,0 z M412,476 a48,7 0 0 0 96,0"/><foreignObject x="412" y="481" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Ledger</div></foreignObject></g>
+<g class="node store" data-id="orders"><path d="M426,359 a50,7 0 0 1 100,0 v31 a50,7 0 0 1 -100,0 z M426,359 a50,7 0 0 0 100,0"/><foreignObject x="426" y="364" width="100" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Orders DB</div></foreignObject></g>
+<g class="node" data-id="fraud"><rect x="558" y="466" width="132" height="51" rx="6"/><foreignObject x="558" y="466" width="132" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Fraud scoring<small>120 ms p95</small></div></foreignObject></g>
+<g data-from="web" data-to="gateway"><g class="label"><rect x="457" y="98" width="48" height="18" rx="3"/><text x="481" y="107">HTTPS</text></g></g>
+<g data-from="gateway" data-to="checkout"><g class="label"><rect x="412.8" y="205" width="77" height="18" rx="3"/><text x="451.3" y="214">/checkout</text></g></g>
+<g data-from="checkout" data-to="payments"><g class="label"><rect x="318.3" y="287" width="77" height="18" rx="3"/><text x="356.8" y="296">authorize</text></g></g>
+<g data-from="checkout" data-to="orders"><g class="label"><rect x="410.3" y="287" width="77" height="18" rx="3"/><text x="448.8" y="296">order row</text></g></g>
+<g data-from="payments" data-to="fraud"><g class="label"><rect x="434" y="412" width="48" height="18" rx="3"/><text x="458" y="421">score</text></g></g>
+<g data-from="payments" data-to="psp"><g class="label"><rect x="199.5" y="412" width="56" height="18" rx="3"/><text x="227.5" y="421">charge</text></g></g>
+<g data-from="payments" data-to="retry"><g class="label"><rect x="102" y="412" width="84" height="18" rx="3"/><text x="144" y="421">on timeout</text></g></g>
+<g data-from="retry" data-to="payments"><g class="label"><rect x="195.5" y="436" width="77" height="18" rx="3"/><text x="234" y="445">redeliver</text></g></g>
+<g data-from="payments" data-to="ledger"><g class="label"><rect x="348" y="412" width="56" height="18" rx="3"/><text x="376" y="421">append</text></g></g>
+<g data-from="psp" data-to="payments"><g class="label"><rect x="265" y="412" width="63" height="18" rx="3"/><text x="296.5" y="421">webhook</text></g></g>
+</svg></div><p class="legend"><span><i class="sw line"></i>call</span><span><i class="sw line async"></i>async</span><span><i class="sw line fallback"></i>fallback</span><span><i class="sw line hot"></i>hot path</span><span><i class="sw box hot"></i>changed</span><span><i class="sw box external"></i>third party</span><span><i class="sw box store"></i>data store</span><span><i class="sw box queue"></i>queue</span></p><details class="alt"><summary>As text</summary><ul><li>Web checkout<ul><li>Web checkout → API gateway (HTTPS)</li></ul></li><li>API gateway (auth + routing)<ul><li>API gateway → Checkout service (/checkout)</li></ul></li><li>Checkout service<ul><li>Checkout service → Payment service (authorize)</li><li>Checkout service → Orders DB (order row, async)</li></ul></li><li>Payment service (owns retries). Runs the state machine in section 02 and is the only writer of ledger rows.<ul><li>Payment service → Fraud scoring (score)</li><li>Payment service → Card processor (charge)</li><li>Payment service → Retry queue (on timeout, async, hot)</li><li>Payment service → Ledger (append)</li></ul></li><li>Retry queue<ul><li>Retry queue → Payment service (redeliver)</li></ul></li><li>Card processor<ul><li>Card processor → Payment service (webhook, fallback)</li></ul></li><li>Ledger</li><li>Orders DB</li><li>Fraud scoring (120 ms p95)</li></ul></details><figcaption>Checkout hands every charge to the payment service, which retries through its own queue.</figcaption></figure>
+</section>
+
+<section id="states">
+  <p class="eyebrow">02 · States</p>
+  <h2>A payment moves through six states, and only a timeout loops back.</h2>
+  <p>Each arrow reads event, then guard in brackets, then the action after the slash. The table under the figure lists the same transitions for anyone who can't see the picture.</p>
+  <figure class="diagram"><div class="scroll"><svg viewBox="0 0 329 571" width="329" height="571" role="img" aria-label="A charge that times out waits in Retrying, and five ticks there end it as Failed.">
+<path class="edge" d="M202.5,34C202.5,62 202.5,62 202.5,90" data-from="__start" data-to="pending"/>
+<path class="edge" d="M202.5,123C202.5,145.5 135.3,145.5 135.3,168C135.3,209.5 68,209.5 68,251" data-from="pending" data-to="authorized"/>
+<path class="edge" d="M202.5,123C202.5,182.5 280.5,182.5 280.5,242C280.5,267.5 280.5,267.5 280.5,293C280.5,303.5 250.6,303.5 250.6,314C250.6,336.5 220.8,336.5 220.8,359" data-from="pending" data-to="failed"/>
+<path class="edge" d="M162.5,123C162.5,133.5 131.3,133.5 131.3,144C131.3,193 148,193 148,242" data-from="pending" data-to="retrying"/>
+<path class="edge" d="M254,242C254,193 272.3,193 272.3,144C272.3,133.5 242.5,133.5 242.5,123" data-from="retrying" data-to="pending"/>
+<path class="edge" d="M219.5,242C219.5,206 243.5,206 243.5,242" data-from="retrying" data-to="retrying"/>
+<path class="edge" d="M201,293C201,315.5 210.9,315.5 210.9,338C210.9,348.5 220.8,348.5 220.8,359" data-from="retrying" data-to="failed"/>
+<path class="edge" d="M68,284C68,299 87.4,299 87.4,314C87.4,336.5 106.8,336.5 106.8,359" data-from="authorized" data-to="captured"/>
+<path class="edge" d="M106.8,392C106.8,406 95,406 95,420C95,434 83.3,434 83.3,448" data-from="captured" data-to="refunded"/>
+<path class="edge" d="M106.8,392C106.8,420 149.8,420 149.8,448C149.8,464.5 149.8,464.5 149.8,481C149.8,509 136.8,509 136.8,537" data-from="captured" data-to="__end"/>
+<path class="edge" d="M83.3,481C83.3,509 136.8,509 136.8,537" data-from="refunded" data-to="__end"/>
+<path class="edge" d="M220.8,392C220.8,420 173.5,420 173.5,448C173.5,464.5 173.5,464.5 173.5,481C173.5,509 136.8,509 136.8,537" data-from="failed" data-to="__end"/>
+<g class="node" data-id="pending"><rect x="154.5" y="90" width="96" height="33" rx="14"/><foreignObject x="154.5" y="90" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Pending</div></foreignObject></g>
+<g class="node" data-id="authorized"><rect x="14" y="251" width="108" height="33" rx="14"/><foreignObject x="14" y="251" width="108" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Authorized</div></foreignObject></g>
+<g class="node" data-id="captured"><rect x="58.8" y="359" width="96" height="33" rx="14"/><foreignObject x="58.8" y="359" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Captured</div></foreignObject></g>
+<g class="node problem" data-id="failed"><rect x="172.8" y="359" width="96" height="33" rx="14"/><foreignObject x="172.8" y="359" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Failed</div></foreignObject></g>
+<g class="node" data-id="refunded"><rect x="35.3" y="448" width="96" height="33" rx="14"/><foreignObject x="35.3" y="448" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Refunded</div></foreignObject></g>
+<g class="node" data-id="retrying"><rect x="140" y="242" width="122" height="51" rx="14"/><foreignObject x="140" y="242" width="122" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Retrying<small>backoff 2^n s</small></div></foreignObject></g>
+<g class="node start" data-id="__start"><circle cx="202.5" cy="24" r="7"/></g>
+<g class="node end" data-id="__end"><circle cx="136.8" cy="547" r="9"/><circle cx="136.8" cy="547" r="5"/></g>
+<g data-from="pending" data-to="authorized"><g class="label"><rect x="49.8" y="159" width="171" height="18" rx="3"/><text x="135.3" y="168">authorize [score &lt; 80]</text></g></g>
+<g data-from="pending" data-to="failed"><g class="label"><rect x="186.6" y="305" width="128" height="18" rx="3"/><text x="250.6" y="314">decline / notify</text></g></g>
+<g data-from="pending" data-to="retrying"><g class="label"><rect x="63.8" y="135" width="135" height="18" rx="3"/><text x="131.3" y="144">timeout / enqueue</text></g></g>
+<g data-from="retrying" data-to="pending"><g class="label"><rect x="233.8" y="135" width="77" height="18" rx="3"/><text x="272.3" y="144">redeliver</text></g></g>
+<g data-from="retrying" data-to="retrying"><g class="label"><rect x="182" y="195" width="99" height="18" rx="3"/><text x="231.5" y="204">tick [n &lt; 5]</text></g></g>
+<g data-from="retrying" data-to="failed"><g class="label"><rect x="150.9" y="329" width="120" height="18" rx="3"/><text x="210.9" y="338">give up [n = 5]</text></g></g>
+<g data-from="authorized" data-to="captured"><g class="label"><rect x="23.4" y="305" width="128" height="18" rx="3"/><text x="87.4" y="314">capture / append</text></g></g>
+<g data-from="captured" data-to="refunded"><g class="label"><rect x="31" y="411" width="128" height="18" rx="3"/><text x="95" y="420">refund / reverse</text></g></g>
+</svg></div><p class="legend"><span><i class="sw box problem"></i>broken</span><span><i class="sw start"></i>initial state</span><span><i class="sw end"></i>final state</span></p><details class="alt"><summary>As text</summary><table><thead><tr><th>From</th><th>Event</th><th>Guard</th><th>Action</th><th>To</th></tr></thead><tbody><tr><td>start</td><td></td><td></td><td></td><td>Pending</td></tr><tr><td>Pending</td><td>authorize</td><td>score &lt; 80</td><td></td><td>Authorized</td></tr><tr><td>Pending</td><td>decline</td><td></td><td>notify</td><td>Failed</td></tr><tr><td>Pending</td><td>timeout</td><td></td><td>enqueue</td><td>Retrying</td></tr><tr><td>Retrying</td><td>redeliver</td><td></td><td></td><td>Pending</td></tr><tr><td>Retrying</td><td>tick</td><td>n &lt; 5</td><td></td><td>Retrying</td></tr><tr><td>Retrying</td><td>give up</td><td>n = 5</td><td></td><td>Failed</td></tr><tr><td>Authorized</td><td>capture</td><td></td><td>append</td><td>Captured</td></tr><tr><td>Captured</td><td>refund</td><td></td><td>reverse</td><td>Refunded</td></tr><tr><td>Captured</td><td></td><td></td><td></td><td>end</td></tr><tr><td>Refunded</td><td></td><td></td><td></td><td>end</td></tr><tr><td>Failed</td><td></td><td></td><td></td><td>end</td></tr></tbody></table></details><figcaption>A charge that times out waits in Retrying, and five ticks there end it as Failed.</figcaption></figure>
+</section>
+
+<section id="imports">
+  <p class="eyebrow">03 · Imports</p>
+  <h2>Billing and ledger import each other, so the cycle must break before the ledger moves.</h2>
+  <p>The two red arrows close the cycle. Moving the shared money types into <code>core/money</code> removes the ledger → billing import, and nothing else in the graph changes.</p>
+  <figure class="diagram"><div class="scroll"><svg viewBox="0 0 808 118" width="808" height="118" role="img" aria-label="The billing and ledger packages import each other, and core/money is the module that breaks the cycle.">
+<path class="edge" d="M110,75.6C138,75.6 138,52.3 166,52.3" data-from="api" data-to="billing"/>
+<path class="edge" d="M110,75.6C138,75.6 138,87.3 166,87.3C214,87.3 214,87.3 262,87.3C320,87.3 320,86.7 378,86.7" data-from="api" data-to="ledger"/>
+<path class="edge problem" d="M262,43.8C291,43.8 291,57.5 320,57.5C349,57.5 349,78.2 378,78.2" data-from="billing" data-to="ledger"/>
+<path class="edge problem" d="M378,95.2C349,95.2 349,81.5 320,81.5C291,81.5 291,60.8 262,60.8" data-from="ledger" data-to="billing"/>
+<path class="edge" d="M262,52.3C320,52.3 320,32.7 378,32.7C426,32.7 426,32.7 474,32.7C502,32.7 502,30.5 530,30.5" data-from="billing" data-to="money"/>
+<path class="edge" d="M474,86.7C502,86.7 502,30.5 530,30.5" data-from="ledger" data-to="money"/>
+<path class="edge" d="M262,52.3C320,52.3 320,51.7 378,51.7C426,51.7 426,51.7 474,51.7C505,51.7 505,81.5 536,81.5" data-from="billing" data-to="db"/>
+<path class="edge" d="M474,86.7C505,86.7 505,81.5 536,81.5" data-from="ledger" data-to="db"/>
+<path class="edge" d="M632,81.5C663,81.5 663,55.5 694,55.5" data-from="db" data-to="util"/>
+<path class="edge" d="M638,30.5C666,30.5 666,55.5 694,55.5" data-from="money" data-to="util"/>
+<g class="node" data-id="api"><rect x="14" y="59.1" width="96" height="33" rx="6"/><foreignObject x="14" y="59.1" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">api/</div></foreignObject></g>
+<g class="node" data-id="billing"><rect x="166" y="35.8" width="96" height="33" rx="6"/><foreignObject x="166" y="35.8" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">billing/</div></foreignObject></g>
+<g class="node" data-id="ledger"><rect x="378" y="70.2" width="96" height="33" rx="6"/><foreignObject x="378" y="70.2" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">ledger/</div></foreignObject></g>
+<g class="node hot" data-id="money" data-detail="New module that holds Amount and Currency, so ledger no longer needs billing."><rect x="530" y="14" width="108" height="33" rx="6"/><foreignObject x="530" y="14" width="108" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">core/money</div></foreignObject></g>
+<g class="node" data-id="db"><rect x="536" y="65" width="96" height="33" rx="6"/><foreignObject x="536" y="65" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">core/db</div></foreignObject></g>
+<g class="node" data-id="util"><rect x="694" y="39" width="100" height="33" rx="6"/><foreignObject x="694" y="39" width="100" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">core/util</div></foreignObject></g>
+<g data-from="billing" data-to="ledger"><g class="label"><rect x="278" y="48.5" width="84" height="18" rx="3"/><text x="320" y="57.5">post entry</text></g></g>
+<g data-from="ledger" data-to="billing"><g class="label"><rect x="274" y="72.5" width="92" height="18" rx="3"/><text x="320" y="81.5">Amount type</text></g></g>
+</svg></div><p class="legend"><span><i class="sw line problem"></i>problem path</span><span><i class="sw box hot"></i>changed</span></p><details class="alt"><summary>As text</summary><ul><li>api/<ul><li>api/ → billing/</li><li>api/ → ledger/</li></ul></li><li>billing/<ul><li>billing/ → ledger/ (post entry, problem)</li><li>billing/ → core/money</li><li>billing/ → core/db</li></ul></li><li>ledger/<ul><li>ledger/ → billing/ (Amount type, problem)</li><li>ledger/ → core/money</li><li>ledger/ → core/db</li></ul></li><li>core/money. New module that holds Amount and Currency, so ledger no longer needs billing.<ul><li>core/money → core/util</li></ul></li><li>core/db<ul><li>core/db → core/util</li></ul></li><li>core/util</li></ul></details><figcaption>The billing and ledger packages import each other, and core/money is the module that breaks the cycle.</figcaption></figure>
+</section>
+
+<section id="grid">
+  <p class="eyebrow">04 · Grid diagrams</p>
+  <h2>Grid diagrams keep their layout and gain the same text version and legend.</h2>
+  <p>A text/diagram still places nodes with grid rows. It now carries the same legend and outline as a graph, and the same neighbour highlight on hover and focus.</p>
+  <figure class="diagram"><div class="scroll"><svg viewBox="0 0 491 208" width="491" height="208" role="img" aria-label="The payment service is the only writer of ledger rows.">
+<path class="edge" d="M192,56 L299,56" data-from="payments" data-to="psp"/>
+<path class="edge async" d="M108,72 L108,136" data-from="payments" data-to="retry"/>
+<path class="edge" d="M166.9,72 L324.1,136" data-from="payments" data-to="ledger"/>
+<path class="edge fallback" d="M299,40 L192,40" data-from="psp" data-to="payments"/>
+<g class="node hot" data-id="payments"><rect x="24" y="24" width="168" height="48" rx="6"/><foreignObject x="24" y="24" width="168" height="48"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Payment service</div></foreignObject></g>
+<g class="node" data-id="retry"><rect x="24" y="136" width="168" height="48" rx="24"/><foreignObject x="24" y="136" width="168" height="48"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Retry queue</div></foreignObject></g>
+<g class="node external" data-id="psp"><rect x="299" y="24" width="168" height="48" rx="6"/><foreignObject x="299" y="24" width="168" height="48"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Card processor</div></foreignObject></g>
+<g class="node store" data-id="ledger"><path d="M299,143 a84,7 0 0 1 168,0 v34 a84,7 0 0 1 -168,0 z M299,143 a84,7 0 0 0 168,0"/><foreignObject x="299" y="148" width="168" height="36"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Ledger</div></foreignObject></g>
+<g data-from="payments" data-to="psp"><g class="label"><rect x="217.5" y="60" width="56" height="18" rx="3"/><text x="245.5" y="69">charge</text></g></g>
+<g data-from="payments" data-to="retry"><g class="label"><rect x="66" y="95" width="84" height="18" rx="3"/><text x="108" y="104">on timeout</text></g></g>
+<g data-from="payments" data-to="ledger"><g class="label"><rect x="217.5" y="95" width="56" height="18" rx="3"/><text x="245.5" y="104">append</text></g></g>
+<g data-from="psp" data-to="payments"><g class="label"><rect x="214" y="18" width="63" height="18" rx="3"/><text x="245.5" y="27">webhook</text></g></g>
+</svg></div><p class="legend"><span><i class="sw line"></i>call</span><span><i class="sw line async"></i>async</span><span><i class="sw line fallback"></i>fallback</span><span><i class="sw box hot"></i>changed</span><span><i class="sw box external"></i>third party</span><span><i class="sw box store"></i>data store</span><span><i class="sw box queue"></i>queue</span></p><details class="alt"><summary>As text</summary><ul><li>Payment service<ul><li>Payment service → Card processor (charge)</li><li>Payment service → Retry queue (on timeout, async)</li><li>Payment service → Ledger (append)</li></ul></li><li>Retry queue</li><li>Card processor<ul><li>Card processor → Payment service (webhook, fallback)</li></ul></li><li>Ledger</li></ul></details><figcaption>The payment service is the only writer of ledger rows.</figcaption></figure>
+</section>
+
+</main></div>
+<script type="application/json" data-component="sections">{"map":"01 · Map Checkout calls the payment service, which owns retries and writes to the ledger. The edge tier stays as it is. The payment service gains the retry queue, and the ledger moves behind it, so no other service writes a ledger row. Hover or focus a box to see only what it touches. Edge tier Payments Data Web checkout API gateway auth + routing Checkout service Payment service owns retries Retry queue Card processor Ledger Orders DB Fraud scoring 120 ms p95 HTTPS /checkout authorize order row score charge on timeout redeliver append webhook call async fallback hot path changed third party data store queue As text Web checkout Web checkout → API gateway (HTTPS) API gateway (auth + routing) API gateway → Checkout service (/checkout) Checkout service Checkout service → Payment service (authorize) Checkout service → Orders DB (order row, async) Payment service (owns retries). Runs the state machine in section 02 and is the only writer of ledger rows. Payment service → Fraud scoring (score) Payment service → Card processor (charge) Payment service → Retry queue (on timeout, async, hot) Payment service → Ledger (append) Retry queue Retry queue → Payment service (redeliver) Card processor Card processor → Payment service (webhook, fallback) Ledger Orders DB Fraud scoring (120 ms p95) Checkout hands every charge to the payment service, which retries through its own queue.","states":"02 · States A payment moves through six states, and only a timeout loops back. Each arrow reads event, then guard in brackets, then the action after the slash. The table under the figure lists the same transitions for anyone who can't see the picture. Pending Authorized Captured Failed Refunded Retrying backoff 2^n s authorize [score \u003c 80] decline / notify timeout / enqueue redeliver tick [n \u003c 5] give up [n = 5] capture / append refund / reverse broken initial state final state As text From Event Guard Action To start Pending Pending authorize score \u003c 80 Authorized Pending decline notify Failed Pending timeout enqueue Retrying Retrying redeliver Pending Retrying tick n \u003c 5 Retrying Retrying give up n = 5 Failed Authorized capture append Captured Captured refund reverse Refunded Captured end Refunded end Failed end A charge that times out waits in Retrying, and five ticks there end it as Failed.","imports":"03 · Imports Billing and ledger import each other, so the cycle must break before the ledger moves. The two red arrows close the cycle. Moving the shared money types into core/money removes the ledger → billing import, and nothing else in the graph changes. api/ billing/ ledger/ core/money core/db core/util post entry Amount type problem path changed As text api/ api/ → billing/ api/ → ledger/ billing/ billing/ → ledger/ (post entry, problem) billing/ → core/money billing/ → core/db ledger/ ledger/ → billing/ (Amount type, problem) ledger/ → core/money ledger/ → core/db core/money. New module that holds Amount and Currency, so ledger no longer needs billing. core/money → core/util core/db core/db → core/util core/util The billing and ledger packages import each other, and core/money is the module that breaks the cycle.","grid":"04 · Grid diagrams Grid diagrams keep their layout and gain the same text version and legend. A text/diagram still places nodes with grid rows. It now carries the same legend and outline as a graph, and the same neighbour highlight on hover and focus. Payment service Retry queue Card processor Ledger charge on timeout append webhook call async fallback changed third party data store queue As text Payment service Payment service → Card processor (charge) Payment service → Retry queue (on timeout, async) Payment service → Ledger (append) Retry queue Card processor Card processor → Payment service (webhook, fallback) Ledger The payment service is the only writer of ledger rows."}</script>
+<script data-component="shell">(() => {
+const HA = (window.HA = window.HA || {});
+HA.store = {
+get(key, fallback = null) {
+try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+},
+set(key, value) {
+try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked; state lives for this visit only */ }
+},
+};
+const blocks = new Map();
+const blockKey = name => `html-artifact:${location.pathname}:block:${name}`;
+HA.register = (name, block) => {
+blocks.set(name, block);
+const saved = HA.store.get(blockKey(name));
+if (saved !== null && block.restore) block.restore(saved);
+};
+HA.changed = name => { const b = blocks.get(name); if (b) HA.store.set(blockKey(name), b.state()); };
+HA.blocks = () => Object.fromEntries([...blocks].map(([name, b]) => [name, { state: b.state(), summary: b.summary ? b.summary() : null }]));
+const SCROLL = `html-artifact:scroll:${location.pathname}`;
+try {
+const y = sessionStorage.getItem(SCROLL);
+if (y !== null) { sessionStorage.removeItem(SCROLL); addEventListener('load', () => scrollTo(0, +y)); }
+} catch { /* storage blocked */ }
+const submit = window.__CLAUDE_SUBMIT_URL__;
+if (submit && 'EventSource' in window) {
+const events = new EventSource(submit.replace('/?', '/events?'));
+events.onmessage = e => {
+let data;
+try { data = JSON.parse(e.data); } catch { return; }
+if (data.type !== 'built' || data.path !== decodeURIComponent(location.pathname)) return;
+try { sessionStorage.setItem(SCROLL, String(scrollY)); } catch { /* storage blocked */ }
+location.reload();
+};
+}
+const root = document.documentElement;
+const THEME = 'html-artifact:theme';
+const saved = HA.store.get(THEME);
+if (saved) root.dataset.theme = saved;
+const toggle = document.querySelector('[data-theme-toggle]') || document.body.appendChild(Object.assign(
+document.createElement('button'), { type: 'button', textContent: 'Theme' }));
+toggle.setAttribute('data-theme-toggle', '');
+toggle.setAttribute('aria-label', 'Switch light or dark theme');
+toggle.addEventListener('click', () => {
+const dark = (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+root.dataset.theme = dark ? 'light' : 'dark';
+HA.store.set(THEME, root.dataset.theme);
+});
+const toc = document.querySelector('nav.toc');
+const sections = [...document.querySelectorAll('main > section[id]')];
+if (toc && !toc.querySelector('a')) {
+for (const s of sections) {
+const a = document.createElement('a');
+a.href = `#${s.id}`;
+const eyebrow = s.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim();
+a.textContent = eyebrow || (s.querySelector('h2') || s).textContent.trim();
+toc.appendChild(a);
+}
+}
+if (toc && 'IntersectionObserver' in window) {
+const links = new Map([...toc.querySelectorAll('a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
+const io = new IntersectionObserver(entries => {
+for (const e of entries) {
+if (!e.isIntersecting || !links.has(e.target.id)) continue;
+links.forEach(a => a.removeAttribute('aria-current'));
+links.get(e.target.id).setAttribute('aria-current', 'true');
+}
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => io.observe(s));
+}
+})();</script>
+<script data-component="review">(() => {
+const init = () => {
+performance.mark('ha:review-start');
+const HA = window.HA;
+const meta = name => document.querySelector(`meta[name="${name}"]`)?.content;
+const KEY = `html-artifact:${meta('artifact-id') || location.pathname}:review.v2`;
+const LABEL = meta('review-label') || 'Comments';
+const TONES = ['crit', 'low', 'q', 'good', 'nit', 'high', 'med'];
+const SEVS = (meta('review-severities') || 'Concern, Suggest, Question, Praise, Nit')
+.split(',').map(s => s.trim()).filter(Boolean)
+.map((label, i) => ({ id: label.toLowerCase().replace(/\W+/g, '-'), label, tone: TONES[i % TONES.length] }));
+const sevOf = id => SEVS.find(s => s.id === id) || SEVS[0];
+const QLABELS = (meta('review-labels') || 'needs a test: write a failing test before changing code | out of scope: remove this from the document | unclear: rewrite this so a newcomer understands it | needs evidence: back this claim with a source or mark it as a guess')
+.split('|').map(x => x.trim()).filter(Boolean)
+.map(x => { const i = x.indexOf(':'); return i < 0 ? { label: x, tip: '' } : { label: x.slice(0, i).trim(), tip: x.slice(i + 1).trim() }; });
+const KINDS = [['comment', 'Comment'], ['delete', 'Delete'], ['replace', 'Replace']];
+const GENERAL = '__general';
+const CONTEXT = 32;
+const state = HA.store.get(KEY, { reviewed: {}, comments: [] });
+const save = () => HA.store.set(KEY, state);
+const main = document.querySelector('main') || document.body;
+const sections = [...main.querySelectorAll(':scope > section[id]')];
+const toc = id => document.querySelector(`nav.toc a[href="#${CSS.escape(id)}"]`);
+const labelOf = sec => sec.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim()
+|| sec.querySelector('h2')?.textContent.trim() || sec.id;
+const h = (tag, props = {}, ...kids) => {
+const e = document.createElement(tag);
+for (const [k, v] of Object.entries(props)) k in e && k !== 'dataset' ? (e[k] = v) : e.setAttribute(k, v);
+e.append(...kids.filter(k => k !== null && k !== undefined));
+return e;
+};
+const textNodes = root => {
+const out = [];
+const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT,
+{ acceptNode: n => (n.parentElement.closest('.rv-ui, [data-ui]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+for (let n; (n = w.nextNode());) out.push(n);
+return out;
+};
+const collapse = raw => {
+let norm = '';
+const map = [];
+for (let i = 0; i < raw.length; i++) {
+const ws = /\s/.test(raw[i]);
+if (ws && norm.endsWith(' ')) continue;
+norm += ws ? ' ' : raw[i];
+map.push(i);
+}
+map.push(raw.length);
+return { norm, map };
+};
+const model = sec => {
+const nodes = textNodes(sec);
+const raw = nodes.map(n => n.textContent).join('');
+return { nodes, raw, ...collapse(raw) };
+};
+const offsetOf = (nodes, container, offset) => {
+const point = document.createRange();
+point.setStart(container, offset);
+let acc = 0;
+for (const n of nodes) {
+if (n === container) return acc + offset;
+if (point.comparePoint(n, 0) === 1) return acc;
+acc += n.length;
+}
+return acc;
+};
+const common = (a, b, fromEnd) => {
+let k = 0;
+while (k < a.length && k < b.length && (fromEnd ? a[a.length - 1 - k] === b[b.length - 1 - k] : a[k] === b[k])) k++;
+return k;
+};
+const locate = (norm, a) => {
+const exact = norm.indexOf(a.prefix + a.text + a.suffix);
+if (exact >= 0) return exact + a.prefix.length;
+let best = -1, bestScore = -1;
+for (let i = norm.indexOf(a.text); i >= 0; i = norm.indexOf(a.text, i + 1)) {
+const score = common(norm.slice(0, i), a.prefix, true) + common(norm.slice(i + a.text.length), a.suffix, false);
+if (score > bestScore) [best, bestScore] = [i, score];
+}
+return best;
+};
+const wrap = (nodes, start, end, make) => {
+let acc = 0;
+for (const n of nodes) {
+const ns = acc;
+acc += n.length;
+if (acc <= start || ns >= end) continue;
+const a = Math.max(start, ns) - ns, b = Math.min(end, acc) - ns;
+if (!n.textContent.slice(a, b).trim()) continue;
+let node = n;
+if (a > 0) node = node.splitText(a);
+if (b - a < node.length) node.splitText(b - a);
+const m = make();
+node.replaceWith(m);
+m.appendChild(node);
+}
+};
+const isCodeReview = !!document.querySelector('.annotated, pre.diff');
+const label = c => (c.kind === 'delete' ? 'Delete' : c.kind === 'replace' ? 'Replace' : sevOf(c.sev).label + (c.blocking ? ' · blocking' : ''));
+const editor = ({ sev = SEVS[0].id, body = '', blocking = false, suggestion = '', code = false, anchored = false,
+kind = 'comment', replacement = '', qlabel = null, onSave, onCancel, onDelete }) => {
+let chosen = sev;
+const pills = h('div', { className: 'rv-sevs', role: 'radiogroup', 'aria-label': 'Severity' },
+...SEVS.map(s => h('button', { type: 'button', className: 'rv-pill', 'data-sev': s.id, 'data-tone': s.tone,
+'aria-pressed': String(s.id === sev), textContent: s.label })));
+pills.addEventListener('click', e => {
+const b = e.target.closest('[data-sev]');
+if (!b) return;
+chosen = b.dataset.sev;
+pills.querySelectorAll('[data-sev]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+});
+const text = h('textarea', { rows: 3, placeholder: 'Comment (Markdown is fine)', 'aria-label': 'Comment' });
+text.value = body;
+let chosenKind = kind;
+const repl = h('textarea', { rows: 2, className: 'rv-replacement', placeholder: 'Replace with…', 'aria-label': 'Replacement text', hidden: kind !== 'replace' });
+repl.value = replacement;
+const kinds = anchored ? h('div', { className: 'rv-kinds', role: 'group', 'aria-label': 'Annotation type' },
+...KINDS.map(([k, l]) => h('button', { type: 'button', className: 'rv-kind', 'data-kind': k, 'aria-pressed': String(k === kind), textContent: l }))) : null;
+kinds?.addEventListener('click', e => {
+const b = e.target.closest('[data-kind]');
+if (!b) return;
+chosenKind = b.dataset.kind;
+kinds.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+repl.hidden = chosenKind !== 'replace';
+});
+let chosenLabel = qlabel;
+const qrow = QLABELS.length ? h('div', { className: 'rv-qlabels', role: 'group', 'aria-label': 'Quick labels' },
+...QLABELS.map(q => h('button', { type: 'button', className: 'rv-qlabel', 'aria-pressed': String(q.label === qlabel?.label), textContent: q.label }))) : null;
+qrow?.addEventListener('click', e => {
+const b = e.target.closest('.rv-qlabel');
+if (!b) return;
+const q = QLABELS.find(x => x.label === b.textContent);
+chosenLabel = chosenLabel?.label === q.label ? null : q;
+qrow.querySelectorAll('.rv-qlabel').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === chosenLabel?.label)));
+});
+const block = isCodeReview ? h('input', { type: 'checkbox', className: 'rv-blocking', checked: blocking }) : null;
+const sug = code ? h('textarea', { rows: 2, className: 'rv-suggestion', placeholder: 'Suggested code (optional)', 'aria-label': 'Suggested code' }) : null;
+if (sug) sug.value = suggestion;
+const fields = () => ({ sev: chosen, body: text.value.trim(),
+...(block ? { blocking: block.checked } : {}), ...(sug ? { suggestion: sug.value.replace(/\s+$/, '') } : {}),
+...(anchored ? { kind: chosenKind } : {}), ...(chosenKind === 'replace' ? { replacement: repl.value.trim() } : {}),
+label: chosenLabel?.label || null, tip: chosenLabel?.tip || null });
+const form = h('div', { className: 'rv-editor' }, kinds, pills, qrow, text, repl, sug,
+block ? h('label', { className: 'rv-inline' }, block, ' blocking') : null, h('div', { className: 'rv-actions' },
+h('button', { type: 'button', className: 'rv-btn rv-primary', 'data-action': 'save', textContent: 'Save' }),
+h('button', { type: 'button', className: 'rv-btn', 'data-action': 'cancel', textContent: 'Cancel' }),
+onDelete ? h('button', { type: 'button', className: 'rv-btn rv-danger', 'data-action': 'delete', textContent: 'Delete' }) : null));
+form.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+if (act === 'save') onSave(fields());
+if (act === 'cancel') onCancel();
+if (act === 'delete') onDelete();
+});
+form.addEventListener('keydown', e => {
+if (e.key === 'Escape') onCancel();
+if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onSave(fields());
+});
+setTimeout(() => text.focus(), 0);
+return form;
+};
+const card = c => {
+const s = sevOf(c.sev);
+const el = h('div', { className: `rv-card${c.outdated ? ' rv-outdated' : ''}${c.addressed ? ' rv-addressed' : ''}`, 'data-tone': s.tone, 'data-id': c.id },
+h('div', { className: 'rv-card-head' },
+h('span', { className: 'rv-badge', 'data-tone': s.tone, textContent: label(c) }),
+c.outdated ? h('span', { className: 'rv-badge rv-flag', textContent: 'outdated', title: 'The highlighted text is no longer on the page' }) : null,
+h('span', { className: 'rv-spacer' }),
+c.anchor && !c.outdated ? h('button', { type: 'button', className: 'rv-link', 'data-action': 'jump', textContent: 'Jump' }) : null,
+h('button', { type: 'button', className: 'rv-link', 'data-action': 'edit', textContent: 'Edit' }),
+h('label', { className: 'rv-link' }, h('input', { type: 'checkbox', 'data-action': 'addressed', checked: !!c.addressed }), ' Done')),
+c.anchor ? h('blockquote', { className: 'rv-quote', textContent: c.anchor.text }) : null,
+c.body ? h('div', { className: 'rv-body', textContent: c.body }) : null,
+c.suggestion ? h('pre', { className: 'rv-suggested' }, h('code', { textContent: c.suggestion })) : null,
+c.kind === 'replace' ? h('div', { className: 'rv-body' }, h('b', { textContent: 'Replace with: ' }), c.replacement || '') : null,
+c.label ? h('span', { className: 'rv-badge rv-flag', textContent: c.label }) : null);
+return el;
+};
+const render = () => {
+for (const sec of sections) {
+sec.querySelectorAll('mark.rv-mark').forEach(m => m.replaceWith(...m.childNodes));
+sec.normalize();
+const mine = state.comments.filter(c => c.sectionId === sec.id);
+for (const c of mine.filter(c => c.anchor)) {
+const m = model(sec);
+const at = locate(m.norm, c.anchor);
+c.outdated = at < 0;
+if (at < 0) continue;
+wrap(m.nodes, m.map[at], m.map[at + c.anchor.text.length - 1] + 1, () =>
+h('mark', { className: 'rv-mark', 'data-tone': sevOf(c.sev).tone, 'data-kind': c.kind || 'comment', 'data-id': c.id, tabIndex: 0 }));
+}
+const cards = sec.querySelector(':scope > .rv-cards');
+cards.replaceChildren(...mine.map(card));
+const done = !!state.reviewed[sec.id];
+sec.classList.toggle('rv-done', done);
+sec.querySelector(':scope > .rv-check input').checked = done;
+toc(sec.id)?.classList.toggle('rv-done', done);
+}
+const open = state.comments.filter(c => !c.addressed).length;
+tray.replaceChildren(`${LABEL} `, h('b', { textContent: String(open) }));
+if (typeof tuck === 'function') tuck();
+if (drawer.classList.contains('rv-open')) { output.value = exportAs(format.value); if (!list.querySelector('.rv-editor')) renderList(); }
+};
+const commit = () => { save(); render(); };
+for (const sec of sections) {
+const check = h('label', { className: 'rv-ui rv-check' }, h('input', { type: 'checkbox' }), ' Reviewed');
+check.querySelector('input').addEventListener('change', e => {
+if (e.target.checked) state.reviewed[sec.id] = true; else delete state.reviewed[sec.id];
+commit();
+});
+const cards = h('div', { className: 'rv-ui rv-cards' });
+const add = h('button', { type: 'button', className: 'rv-ui rv-add', textContent: '+ Comment' });
+add.addEventListener('click', () => {
+const close = () => form.remove();
+const form = h('div', { className: 'rv-ui rv-form' }, editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: sec.id, ...f, ts: Date.now() });
+close();
+commit();
+},
+}));
+add.before(form);
+});
+sec.prepend(check);
+sec.append(cards, add);
+cards.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+const id = e.target.closest('.rv-card')?.dataset.id;
+const c = state.comments.find(x => x.id === id);
+if (!c) return;
+if (act === 'jump') {
+const m = sec.querySelector(`mark.rv-mark[data-id="${id}"]`);
+m?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+}
+if (act === 'edit') openPopover({ comment: c, x: e.clientX, y: e.clientY });
+if (act === 'addressed') { c.addressed = e.target.checked; commit(); }
+});
+}
+const helper = h('button', { type: 'button', className: 'rv-ui rv-helper', textContent: '+ Comment', hidden: true });
+const popover = h('div', { className: 'rv-ui rv-popover', role: 'dialog', 'aria-label': 'Comment on selection', hidden: true });
+let pending = null;
+const place = (el, x, y) => {
+el.hidden = false;
+const w = el.offsetWidth, ht = el.offsetHeight;
+el.style.left = `${Math.max(8, Math.min(x, innerWidth - w - 8))}px`;
+el.style.top = `${y + ht + 8 > innerHeight ? Math.max(8, y - ht - 28) : y}px`;
+};
+const closePopover = () => { popover.hidden = true; popover.replaceChildren(); pending = null; };
+function openPopover({ comment, anchor, sectionId, x, y }) {
+helper.hidden = true;
+const quote = comment?.anchor?.text || anchor?.text;
+const ed = editor({
+sev: comment?.sev, body: comment?.body, blocking: comment?.blocking, suggestion: comment?.suggestion,
+code: !!(comment?.anchor || anchor)?.code, anchored: !!(comment?.anchor || anchor),
+kind: comment?.kind, replacement: comment?.replacement, qlabel: comment?.label ? { label: comment.label, tip: comment.tip } : null,
+onCancel: closePopover,
+onDelete: comment ? () => { state.comments = state.comments.filter(c => c !== comment); closePopover(); commit(); } : null,
+onSave: f => {
+if (comment) Object.assign(comment, f);
+else state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId, ...f, anchor, ts: Date.now() });
+closePopover();
+getSelection().removeAllRanges();
+commit();
+},
+});
+popover.replaceChildren(quote ? h('blockquote', { className: 'rv-quote', textContent: quote }) : '', ed);
+place(popover, x, y);
+}
+const onSelect = () => setTimeout(() => {
+const sel = getSelection();
+if (!sel.rangeCount || sel.isCollapsed || !sel.toString().trim()) { helper.hidden = true; return; }
+const r = sel.getRangeAt(0);
+const node = r.commonAncestorContainer;
+const host = (node.nodeType === 1 ? node : node.parentElement);
+const sec = host.closest('main > section[id]');
+if (!sec || host.closest('.rv-ui, [data-ui]')) { helper.hidden = true; return; }
+const m = model(sec);
+const start = offsetOf(m.nodes, r.startContainer, r.startOffset);
+const end = offsetOf(m.nodes, r.endContainer, r.endOffset);
+const c = collapse(m.raw.slice(0, start)).norm.length;
+const text = collapse(m.raw.slice(start, end)).norm.trim();
+if (!text) { helper.hidden = true; return; }
+const found = m.norm.indexOf(text, Math.max(0, c - 1));
+const lead = found < 0 ? c : found;
+pending = { sectionId: sec.id, anchor: {
+text, prefix: m.norm.slice(Math.max(0, lead - CONTEXT), lead), suffix: m.norm.slice(lead + text.length, lead + text.length + CONTEXT),
+...(host.closest('pre') ? { code: true } : {}),
+} };
+const rects = r.getClientRects();
+const last = rects[rects.length - 1] || r.getBoundingClientRect();
+place(helper, last.right - 20, last.bottom + 6);
+}, 0);
+document.addEventListener('mouseup', e => { if (!e.target.closest?.('.rv-helper, .rv-popover')) onSelect(); });
+document.addEventListener('keyup', e => { if (e.shiftKey) onSelect(); });
+helper.addEventListener('click', () => {
+if (!pending) return;
+const { left, top } = helper.getBoundingClientRect();
+openPopover({ ...pending, x: left, y: top });
+});
+main.addEventListener('click', e => {
+const m = e.target.closest('mark.rv-mark');
+const c = m && state.comments.find(x => x.id === m.dataset.id);
+if (c && getSelection().isCollapsed) openPopover({ comment: c, x: e.clientX, y: e.clientY + 12 });
+});
+main.addEventListener('keydown', e => {
+if (e.key === 'Enter' && e.target.matches('mark.rv-mark')) e.target.click();
+});
+document.addEventListener('mousedown', e => {
+if (!popover.hidden && !e.target.closest('.rv-popover, mark.rv-mark, .rv-card')) closePopover();
+});
+const exportAs = fmt => {
+const title = document.querySelector('h1')?.textContent.trim() || document.title;
+const general = { id: GENERAL, isGeneral: true };
+const bySection = [general, ...sections].map(sec => [sec, state.comments.filter(c => c.sectionId === sec.id)]).filter(([, cs]) => cs.length);
+const secLabel = sec => (sec.isGeneral ? 'General' : labelOf(sec));
+if (fmt === 'json') {
+return JSON.stringify({
+artifact: { title, path: location.pathname, id: meta('artifact-id') || null },
+exportedAt: new Date().toISOString(),
+reviewed: sections.filter(s => state.reviewed[s.id]).map(s => s.id),
+blocks: HA.blocks ? HA.blocks() : {},
+comments: bySection.flatMap(([sec, cs]) => cs.map(c => ({
+id: c.id, section: sec.id, sectionLabel: secLabel(sec), kind: c.kind || 'comment', severity: sevOf(c.sev).label, blocking: !!c.blocking,
+body: c.body, replacement: c.replacement ?? null, suggestion: c.suggestion || null, label: c.label || null, tip: c.tip || null,
+quote: c.anchor?.text ?? null, prefix: c.anchor?.prefix ?? null, suffix: c.anchor?.suffix ?? null,
+outdated: !!c.outdated, addressed: !!c.addressed,
+}))),
+}, null, 2);
+}
+if (fmt === 'bullets') {
+return bySection.map(([sec, cs]) => `*${secLabel(sec)}* — ${cs.length} item${cs.length > 1 ? 's' : ''}\n` + cs.map(c =>
+`  • [${label(c)}] ${c.anchor ? `"${c.anchor.text.slice(0, 60)}${c.anchor.text.length > 60 ? '…' : ''}" ` : ''}${c.body.split('\n')[0]}`).join('\n')).join('\n\n');
+}
+const blockList = Object.entries(HA.blocks ? HA.blocks() : {});
+const blocksMd = blockList.length ? `\n### Interactive state\n\n${blockList.map(([n, b]) => `- **${n}**: ${b.summary ?? JSON.stringify(b.state)}`).join('\n')}\n` : '';
+return `## ${title} — review notes\n\n` + bySection.map(([sec, cs]) => `### ${secLabel(sec)}\n\n` + cs.map(c =>
+`**[${label(c)}]**${c.outdated ? ' _(outdated: the highlighted text is no longer on the page)_' : ''}${c.addressed ? ' _(done)_' : ''}\n\n` +
+(c.anchor ? `> ${c.anchor.text}\n\n` : '') + (c.kind === 'replace' ? `Replace with: ${c.replacement || ''}\n\n` : '')
++ (c.kind === 'delete' && !c.body ? 'Remove this text.\n' : '') + (c.body ? `${c.body}\n` : '')
++ (c.label ? `\n_${c.label}. Agent tip: ${c.tip}_\n` : '')
++ (c.suggestion ? `\n\`\`\`suggestion\n${c.suggestion}\n\`\`\`\n` : '')).join('\n')).join('\n') + blocksMd;
+};
+const tray = h('button', { type: 'button', className: 'rv-ui rv-tray', 'aria-haspopup': 'dialog' });
+const format = h('select', { 'aria-label': 'Export format' },
+h('option', { value: 'markdown', textContent: 'Markdown' }), h('option', { value: 'bullets', textContent: 'Slack bullets' }),
+h('option', { value: 'json', textContent: 'JSON for an agent' }));
+const output = h('textarea', { readOnly: true, 'aria-label': 'Export output' });
+const copyBtn = h('button', { type: 'button', className: 'rv-btn', textContent: 'Copy' });
+const sendBtn = h('button', { type: 'button', className: 'rv-btn rv-primary rv-send', textContent: 'Send to Claude' });
+const sendStatus = h('p', { className: 'rv-send-status', 'aria-live': 'polite' });
+const clearBtn = h('button', { type: 'button', className: 'rv-btn rv-danger', textContent: 'Clear all' });
+const generalBtn = h('button', { type: 'button', className: 'rv-btn rv-general', textContent: '+ General comment' });
+const shareBtn = h('button', { type: 'button', className: 'rv-btn rv-share', textContent: 'Copy share link' });
+const tabs = h('div', { className: 'rv-tabs', role: 'tablist' },
+h('button', { type: 'button', role: 'tab', 'data-tab': 'list', 'aria-selected': 'true', textContent: 'Comments' }),
+h('button', { type: 'button', role: 'tab', 'data-tab': 'export', 'aria-selected': 'false', textContent: 'Export' }));
+const list = h('div', { className: 'rv-list', role: 'tabpanel' });
+const exportPane = h('div', { className: 'rv-export', role: 'tabpanel', hidden: true });
+const closeBtn = h('button', { type: 'button', className: 'rv-btn rv-close', 'aria-label': 'Close', textContent: '×' });
+const drawer = h('aside', { className: 'rv-ui rv-drawer', role: 'dialog', 'aria-label': `${LABEL} export` },
+h('div', { className: 'rv-drawer-head' }, h('strong', { textContent: LABEL }), closeBtn),
+h('div', { className: 'rv-row' }, sendBtn, sendStatus), tabs, list, exportPane);
+exportPane.append(h('div', { className: 'rv-row' }, format, copyBtn, shareBtn, clearBtn), output);
+const docOrder = () => {
+const pos = c => {
+const m = c.anchor && document.querySelector(`mark.rv-mark[data-id="${c.id}"]`);
+const sIdx = c.sectionId === GENERAL ? -1 : sections.findIndex(x => x.id === c.sectionId);
+return [sIdx, m ? 0 : 1, m];
+};
+return [...state.comments].sort((a, b) => {
+const [sa, ua, ma] = pos(a), [sb, ub, mb] = pos(b);
+if (sa !== sb) return sa - sb;
+if (ua !== ub) return ua - ub;
+return ma && mb ? (ma.compareDocumentPosition(mb) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0;
+});
+};
+const renderList = () => {
+const items = docOrder().map(c => {
+const sec = sections.find(x => x.id === c.sectionId);
+const item = h('button', { type: 'button', className: `rv-list-item${c.addressed ? ' rv-addressed' : ''}`, 'data-id': c.id, 'data-tone': sevOf(c.sev).tone },
+h('span', { className: 'rv-badge', 'data-tone': sevOf(c.sev).tone, textContent: label(c) }),
+h('small', { textContent: c.sectionId === GENERAL ? 'General' : sec ? labelOf(sec) : '' }),
+c.anchor ? h('q', { textContent: c.anchor.text }) : null,
+c.body ? h('span', { className: 'rv-list-body', textContent: c.body }) : null);
+return item;
+});
+list.replaceChildren(generalBtn, ...(items.length ? items : [h('p', { className: 'rv-empty', textContent: 'No comments yet. Select text on the page, or use + Comment under a section.' })]));
+};
+list.addEventListener('click', e => {
+const item = e.target.closest('.rv-list-item');
+if (!item) return;
+const m = document.querySelector(`mark.rv-mark[data-id="${item.dataset.id}"]`);
+const target = m || document.querySelector(`.rv-card[data-id="${item.dataset.id}"]`);
+toggleDrawer(false);
+target?.scrollIntoView({ block: 'center' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+});
+tabs.addEventListener('click', e => {
+const t = e.target.closest('[data-tab]');
+if (!t) return;
+tabs.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+list.hidden = t.dataset.tab !== 'list';
+exportPane.hidden = t.dataset.tab !== 'export';
+});
+generalBtn.addEventListener('click', () => {
+const close = () => { form.remove(); generalBtn.hidden = false; };
+const form = editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: GENERAL, ...f, ts: Date.now() });
+close();
+commit();
+},
+});
+generalBtn.hidden = true;
+generalBtn.after(form);
+});
+const toggleDrawer = open => {
+drawer.classList.toggle('rv-open', open);
+if (open) { output.value = exportAs(format.value); renderList(); closeBtn.focus(); }
+};
+tray.addEventListener('click', () => toggleDrawer(!drawer.classList.contains('rv-open')));
+closeBtn.addEventListener('click', () => toggleDrawer(false));
+format.addEventListener('change', () => { output.value = exportAs(format.value); });
+const copyText = async text => {
+try { await navigator.clipboard.writeText(text); return true; } catch {
+const t = h('textarea', {}); t.value = text; document.body.append(t); t.select();
+const ok = document.execCommand('copy'); t.remove(); return ok;
+}
+};
+sendBtn.addEventListener('click', async () => {
+const payload = exportAs('json');
+const url = window.__CLAUDE_SUBMIT_URL__;
+sendStatus.textContent = 'Sending…';
+if (url) {
+try {
+const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload });
+if (res.ok) { sendStatus.textContent = 'Sent to Claude.'; return; }
+} catch { /* fall through to the clipboard */ }
+}
+await copyText(payload);
+sendStatus.textContent = url ? 'Claude wasn\'t listening, so the review is on your clipboard. Paste it into the chat.'
+: 'Copied to your clipboard. Paste it into the chat.';
+});
+copyBtn.addEventListener('click', async () => {
+try { await navigator.clipboard.writeText(output.value); } catch { output.select(); document.execCommand('copy'); }
+copyBtn.textContent = 'Copied';
+setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+});
+clearBtn.addEventListener('click', () => {
+if (clearBtn.dataset.armed) {
+state.comments = [];
+state.reviewed = {};
+delete clearBtn.dataset.armed;
+clearBtn.textContent = 'Clear all';
+commit();
+} else {
+clearBtn.dataset.armed = '1';
+clearBtn.textContent = 'Click again to clear';
+}
+});
+document.addEventListener('keydown', e => {
+if (e.key !== 'Escape') return;
+if (!popover.hidden) closePopover();
+else if (drawer.classList.contains('rv-open')) toggleDrawer(false);
+});
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+const shareLink = async () => {
+const packed = await pipe(new TextEncoder().encode(JSON.stringify({ comments: state.comments, reviewed: state.reviewed })), new CompressionStream('deflate-raw'));
+return `${location.href.split('#')[0]}#ha=${b64(packed)}`;
+};
+const importShared = async () => {
+const m = location.hash.match(/^#ha=([\w-]+)/);
+if (!m) return;
+try {
+const data = JSON.parse(new TextDecoder().decode(await pipe(unb64(m[1]), new DecompressionStream('deflate-raw'))));
+const known = new Set(state.comments.map(c => c.id));
+const added = (data.comments || []).filter(c => !known.has(c.id));
+state.comments.push(...added);
+Object.assign(state.reviewed, data.reviewed || {});
+commit();
+notice(`Merged ${added.length} comment${added.length === 1 ? '' : 's'} from a shared link.`);
+} catch { notice('This share link could not be read.'); }
+history.replaceState(null, '', location.pathname + location.search);
+};
+const notice = text => {
+const n = h('div', { className: 'rv-ui rv-notice', role: 'status', textContent: text });
+document.body.append(n);
+setTimeout(() => n.remove(), 4000);
+};
+shareBtn.addEventListener('click', async () => {
+const ok = await copyText(await shareLink());
+shareBtn.textContent = ok ? 'Link copied' : 'Copy failed';
+setTimeout(() => { shareBtn.textContent = 'Copy share link'; }, 1400);
+});
+const SEEN = `html-artifact:${location.pathname}:seen`;
+const built = (() => { try { return JSON.parse(document.querySelector('script[data-component="sections"]')?.textContent || '{}'); } catch { return {}; } })();
+const seen = HA.store.get(SEEN, {});
+const wordDiff = (a, b) => {
+const x = a.split(/(\s+)/), y = b.split(/(\s+)/);
+if (x.length * y.length > 4e6) return [['del', a], ['ins', b]];
+const L = Array.from({ length: x.length + 1 }, () => new Uint32Array(y.length + 1));
+for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+const out = [];
+const push = (t, v) => { if (out.length && out[out.length - 1][0] === t) out[out.length - 1][1] += v; else out.push([t, v]); };
+let i = 0, j = 0;
+while (i < x.length && j < y.length) {
+if (x[i] === y[j]) { push('eq', x[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) push('del', x[i++]); else push('ins', y[j++]);
+}
+while (i < x.length) push('del', x[i++]);
+while (j < y.length) push('ins', y[j++]);
+return out;
+};
+for (const sec of sections) {
+const now = built[sec.id];
+if (now === undefined) continue;
+const before = seen[sec.id];
+if (before === undefined) { seen[sec.id] = now; continue; }
+if (before === now) continue;
+sec.classList.add('rv-changed');
+const diff = h('div', { className: 'rv-ui rv-diff', hidden: true },
+...wordDiff(before, now).map(([t, v]) => (t === 'eq' ? v : h(t, { textContent: v }))));
+const showBtn = h('button', { type: 'button', className: 'rv-link rv-changed-btn', textContent: 'Show changes' });
+const seenBtn = h('button', { type: 'button', className: 'rv-link', textContent: 'Mark as seen' });
+const bar = h('div', { className: 'rv-ui rv-changed-bar' }, h('span', { textContent: 'Changed since you last looked.' }), showBtn, seenBtn);
+showBtn.addEventListener('click', () => { diff.hidden = !diff.hidden; showBtn.textContent = diff.hidden ? 'Show changes' : 'Hide changes'; });
+seenBtn.addEventListener('click', () => { seen[sec.id] = now; HA.store.set(SEEN, seen); bar.remove(); diff.remove(); sec.classList.remove('rv-changed'); });
+sec.querySelector(':scope > .rv-check').after(bar, diff);
+}
+HA.store.set(SEEN, seen);
+const narrow = matchMedia('(max-width: 700px)');
+const tuck = () => tray.classList.toggle('rv-tucked', narrow.matches && scrollY < innerHeight * 0.6
+&& !state.comments.length && !drawer.classList.contains('rv-open'));
+addEventListener('scroll', tuck, { passive: true });
+narrow.addEventListener('change', tuck);
+document.body.append(helper, popover, tray, drawer);
+render();
+tuck();
+importShared();
+performance.measure('ha:review-init', 'ha:review-start');
+HA.review = { export: exportAs, shareLink, state: () => JSON.parse(JSON.stringify(state)), clear: () => { state.comments = []; state.reviewed = {}; commit(); } };
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();</script>
+<script data-component="diagram">(() => {
+const HA = window.HA;
+const SVG = 'http://www.w3.org/2000/svg';
+const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'dominant-baseline', 'opacity'];
+const serialize = svg => {
+const clone = svg.cloneNode(true);
+const src = [svg, ...svg.querySelectorAll('*')];
+const dst = [clone, ...clone.querySelectorAll('*')];
+src.forEach((el, i) => {
+const cs = getComputedStyle(el);
+for (const p of PAINT) {
+const v = cs.getPropertyValue(p);
+if (v && v !== 'none' && v !== 'normal' && v !== 'auto' || (p === 'fill' && v === 'none')) dst[i].setAttribute(p, v);
+}
+dst[i].removeAttribute('class');
+dst[i].removeAttribute('tabindex');
+dst[i].removeAttribute('role');
+});
+clone.setAttribute('xmlns', SVG);
+return clone.outerHTML;
+};
+document.querySelectorAll('figure.diagram').forEach((fig, n) => {
+const svg = fig.querySelector('svg');
+if (!svg) return;
+const id = `ha-arrow-${n}`;
+const defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(SVG, 'defs'), svg.firstChild);
+const marker = document.createElementNS(SVG, 'marker');
+Object.entries({ id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' })
+.forEach(([k, v]) => marker.setAttribute(k, v));
+const head = document.createElementNS(SVG, 'path');
+head.setAttribute('d', 'M0,0 L10,5 L0,10 z');
+head.setAttribute('class', 'arrowhead');
+marker.append(head);
+defs.append(marker);
+svg.querySelectorAll('.edge').forEach(e => { if (!e.getAttribute('marker-end')) e.setAttribute('marker-end', `url(#${id})`); });
+const panel = document.createElement('div');
+panel.className = 'detail';
+panel.dataset.ui = '';
+panel.hidden = true;
+panel.setAttribute('aria-live', 'polite');
+const open = node => {
+const was = node.classList.contains('open');
+svg.querySelectorAll('.node.open').forEach(x => x.classList.remove('open'));
+if (was) { panel.hidden = true; return; }
+node.classList.add('open');
+const title = document.createElement('b');
+title.textContent = (node.querySelector('text') || node.querySelector('.fo')?.firstChild)?.textContent.trim() || '';
+panel.replaceChildren(title, node.dataset.detail);
+panel.hidden = false;
+};
+const clear = () => {
+svg.classList.remove('focusing');
+svg.querySelectorAll('.near').forEach(x => x.classList.remove('near'));
+};
+const near = id => {
+const ids = new Set([id]);
+svg.querySelectorAll('[data-from]').forEach(el => {
+const hit = el.dataset.from === id || el.dataset.to === id;
+el.classList.toggle('near', hit);
+if (hit) ids.add(el.dataset.from).add(el.dataset.to);
+});
+svg.querySelectorAll('.node[data-id]').forEach(n => n.classList.toggle('near', ids.has(n.dataset.id)));
+svg.classList.add('focusing');
+};
+svg.querySelectorAll('.node[data-id]').forEach(node => {
+node.setAttribute('tabindex', '0');
+for (const on of ['mouseenter', 'focus']) node.addEventListener(on, () => near(node.dataset.id));
+for (const off of ['mouseleave', 'blur']) node.addEventListener(off, clear);
+node.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
+});
+svg.querySelectorAll('.node[data-detail]').forEach(node => {
+node.setAttribute('tabindex', '0');
+node.setAttribute('role', 'button');
+node.addEventListener('click', () => open(node));
+node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(node); } });
+});
+const tools = document.createElement('div');
+tools.className = 'tools';
+tools.dataset.ui = '';
+const copy = document.createElement('button');
+copy.type = 'button';
+copy.className = 'copy-svg';
+copy.textContent = 'Copy SVG';
+copy.addEventListener('click', async () => {
+const text = serialize(svg);
+try { await navigator.clipboard.writeText(text); } catch {
+const t = Object.assign(document.createElement('textarea'), { value: text });
+document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+}
+copy.textContent = 'Copied';
+setTimeout(() => { copy.textContent = 'Copy SVG'; }, 1200);
+});
+tools.append(copy);
+(fig.querySelector('figcaption') || svg).after(panel, tools);
+});
+HA.diagram = { serialize };
+})();</script>
+</body>
+</html>

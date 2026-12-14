@@ -1,6 +1,6 @@
 # Diagram rules
 
-Use `figure.flow` for a straight chain of up to six steps. For anything with branches, stores, actors or feedback loops, write a text diagram (`script type="text/diagram"`, see `components.md`) and follow the rules below. The build lays it out and sizes every box. Hand-draw SVG only for a shape the text can't express, such as a sequence diagram with lifelines or layered bands.
+Use `figure.flow` for a straight chain of up to six steps. For anything with branches, stores, actors or feedback loops, write a text diagram (`script type="text/diagram"`, see `components.md`) and follow the rules below. For a state machine, a dependency graph or more than 12 nodes, write `script type="text/graph"` (see `types/graph.md`), which places the nodes for you. The build lays it out and sizes every box. Hand-draw SVG only for a shape the text can't express, such as a sequence diagram with lifelines or layered bands.
 
 ## Pick the type from the question
 
@@ -16,9 +16,9 @@ Use `figure.flow` for a straight chain of up to six steps. For anything with bra
 ## Layout
 
 - Pick one direction, left to right or top to bottom, and keep it for the whole diagram.
-- Place every node with grid rows. Put the main path on the first row, and the stores and the ways out below it.
+- In a text diagram, place every node with grid rows. Put the main path on the first row, and the stores and the ways out below it. A text graph needs no rows.
 - Use four columns at most and add rows instead, because a phone scrolls a wide diagram sideways.
-- Keep a diagram to 12 nodes or fewer. Split a bigger picture into a map plus one detail diagram per zone.
+- Keep a text diagram to 12 nodes and a text graph to 40. Split a bigger picture into a map plus one detail diagram per zone.
 - When the build says an edge runs through a node, move the nodes in the grid rows until the two ends are neighbours.
 
 ## Labels
