@@ -1,0 +1,40 @@
+research/demo/data/atlas.html
+  s_eeae96ce1e9642::t_2654009a3a14e3 1-4
+research/demo/p5-codemaps.html
+  s_eeae96ce1e9642::t_e837fd06b54188 103-153,155-164,247
+  s_eeae96ce1e9642::t_2654009a3a14e3 1-102,154,165-246,248-1093
+research/demo/p5-codemaps.src.html
+  s_eeae96ce1e9642::t_2654009a3a14e3 1-63
+research/demo/data/calls.json
+  s_eeae96ce1e9642::t_2654009a3a14e3 1-1398
+research/demo/data/index.json
+  s_eeae96ce1e9642::t_2654009a3a14e3 1
+plugins/html-artifact/tests/codemap.test.mjs
+  s_eeae96ce1e9642::t_0c2608d18f6bb2 30-31
+  s_eeae96ce1e9642::t_566769f24813bc 33-34,62
+plugins/html-artifact/skills/html-artifact/references/types/codemaps.md
+  s_eeae96ce1e9642::t_0c2608d18f6bb2 27
+research/demo/data/manifest.json
+  s_eeae96ce1e9642::t_2654009a3a14e3 1-417
+research/demo/data/run_results.json
+  s_eeae96ce1e9642::t_2654009a3a14e3 1-38
+plugins/html-artifact/skills/html-artifact/scripts/codemap.mjs
+  s_eeae96ce1e9642::t_566769f24813bc 83-85
+  s_eeae96ce1e9642::t_0c2608d18f6bb2 18-19,50,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "96f3880166cf5bc2d56a95d33f3da1a9405b882a",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
