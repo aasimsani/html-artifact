@@ -1,0 +1,102 @@
+plugins/html-artifact/skills/html-artifact/references/rules/charts.md
+  s_eeae96ce1e9642::t_dd3d0b004e2c36 3
+plugins/html-artifact/skills/html-artifact/references/types/explorer.md
+  s_eeae96ce1e9642::t_dd3d0b004e2c36 23-24
+README.md
+  s_eeae96ce1e9642::t_37c5fa64fcb8b0 49
+plugins/html-artifact/skills/html-artifact/references/components.md
+  s_eeae96ce1e9642::t_dd3d0b004e2c36 181-208
+plugins/html-artifact/tests/data.test.mjs
+  s_eeae96ce1e9642::t_6e0d0432e5411d 6,55-57,59,62
+  s_eeae96ce1e9642::t_acf4cd4f88794c 82-92,94-102,108-120,144
+  s_eeae96ce1e9642::t_5bb294e55e4a21 7,37-54,58,60-61,63-80
+  s_eeae96ce1e9642::t_c5fe236bab1033 1-5,8-36,81
+  s_eeae96ce1e9642::t_ba9b77abbf5823 93,121-143
+  s_eeae96ce1e9642::t_c7e2cc06c44d95 103-107
+  s_eeae96ce1e9642::t_e4b3fdf2d6e4fc 145-151
+plugins/html-artifact/skills/html-artifact/scripts/chart.mjs
+  s_eeae96ce1e9642::t_c7e2cc06c44d95 8
+  s_eeae96ce1e9642::t_84b40d820bb52f 1-7,9-117
+plugins/html-artifact/evals/should-trigger/data-report/graders/skill-fired.md
+  s_eeae96ce1e9642::t_00b1d8787df71b 1-5
+research/proposal_live-data-components.html
+  s_eeae96ce1e9642::t_2315a13e425b69 11,24,34-49,51-61,67,90-91,138-140,163,165,244,247,286
+  s_eeae96ce1e9642::t_f024a5022a2db6 1-10,12-23,25-33,62-66,68-89,92-137,141-162,164,166-243,245-246,248-285,287-1763
+  s_eeae96ce1e9642::t_cb5a6594214132 50
+plugins/html-artifact/evals/should-trigger/data-report/graders/chart-bound.md
+  s_eeae96ce1e9642::t_00b1d8787df71b 1-6
+plugins/html-artifact/tests/data-servers.test.mjs
+  s_eeae96ce1e9642::t_eb9186488f7b1f 1-81
+plugins/html-artifact/evals/should-trigger/data-report/graders/html-written.md
+  s_eeae96ce1e9642::t_00b1d8787df71b 1-4
+plugins/html-artifact/evals/README.md
+  s_eeae96ce1e9642::t_d359bde6f0f6c3 11,19,30
+plugins/html-artifact/skills/html-artifact/SKILL.md
+  s_eeae96ce1e9642::t_dd3d0b004e2c36 56,159
+plugins/html-artifact/evals/should-trigger/data-report/graders/source-block.md
+  s_eeae96ce1e9642::t_00b1d8787df71b 1-6
+research/plan-live-data.md
+  s_eeae96ce1e9642::t_de5c2e8796181c 36-37
+  s_eeae96ce1e9642::t_e7f09c76c526cb 1-28
+  s_eeae96ce1e9642::t_d359bde6f0f6c3 29-35
+research/proposal_live-data-components.src.html
+  s_eeae96ce1e9642::t_2315a13e425b69 13,24,26,29,39,53,76-77,124-126,149,151,230,233
+  s_eeae96ce1e9642::t_c8d9eac8691e4a 1-12,14-23,25,27-28,30-33,38,40-41,43-52,54-75,78-123,127-148,150,152-229,231-232,234-273
+  s_eeae96ce1e9642::t_3bd35c62d50c80 34-37,42
+plugins/html-artifact/skills/html-artifact/scripts/lint.mjs
+  s_eeae96ce1e9642::t_fa009f75c21e5f 10-11,16-18
+  s_eeae96ce1e9642::t_965b9aedf5eb54 19
+plugins/html-artifact/evals/should-trigger/data-report/scaffold.sh
+  s_eeae96ce1e9642::t_00b1d8787df71b 1-11
+plugins/html-artifact/skills/html-artifact/references/types/data.md
+  s_eeae96ce1e9642::t_dd3d0b004e2c36 1-41
+plugins/html-artifact/evals/should-trigger/data-report/graders/built.md
+  s_eeae96ce1e9642::t_00b1d8787df71b 1-5
+plugins/html-artifact/skills/html-artifact/scripts/build.mjs
+  s_eeae96ce1e9642::t_fa009f75c21e5f 14,16
+  s_eeae96ce1e9642::t_6b5f2fb8bfa3ae 126
+  s_eeae96ce1e9642::t_ead9ef8dfe021f 162-163,165,167
+  s_eeae96ce1e9642::t_b908bd6654ef53 18,130
+plugins/html-artifact/skills/html-artifact/scripts/data.mjs
+  s_eeae96ce1e9642::t_c7e2cc06c44d95 123,185-186
+  s_eeae96ce1e9642::t_ba9b77abbf5823 108
+  s_eeae96ce1e9642::t_71abb9ed0f92f2 40-47,50-56,80-82,103,113-121,189-193
+  s_eeae96ce1e9642::t_e0c379997001f6 13-14,19-20,28,30-39,48,99-100,104-106,182-183,188,194
+  s_eeae96ce1e9642::t_67057c0e440a9f 1-11,17-18,29,49,65-79,90-94,98,101,109-112,122,184,187,195-196,198-200
+  s_eeae96ce1e9642::t_b908bd6654ef53 124-150,158-169,171-181,197
+  s_eeae96ce1e9642::t_fa009f75c21e5f 12,15,21-27,57-64,83-89,95-97,102,107
+  s_eeae96ce1e9642::t_21d502ff8dd4e9 16,151-157,170
+plugins/html-artifact/tests/chart.test.mjs
+  s_eeae96ce1e9642::t_01766422b50a90 98
+  s_eeae96ce1e9642::t_3027ff63f064ab 1-97,99
+plugins/html-artifact/evals/should-trigger/data-report/case.yaml
+  s_4aa7dadbde5588::t_98b1730c6fb2c7 1-11
+plugins/html-artifact/skills/html-artifact/components/chart.css
+  s_eeae96ce1e9642::t_b1a3b4d522ac87 1-23
+plugins/html-artifact/skills/html-artifact/components/data.css
+  s_eeae96ce1e9642::t_09200f94148294 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "17f24f9fd89e96530007e0a933d9a51e7fc6a296",
+  "prompts": {},
+  "sessions": {
+    "s_4aa7dadbde5588": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0764331e-d75b-4a87-9ea8-22f16e321c31",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    },
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
