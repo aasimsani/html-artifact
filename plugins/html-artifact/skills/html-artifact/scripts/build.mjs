@@ -20,6 +20,7 @@ import { renderSequence } from './sequence.mjs';
 import { renderFishbone, renderCynefin, renderIceberg, renderStorymap } from './frameworks.mjs';
 import { renderFlame } from './flame.mjs';
 import { renderWaterfall } from './waterfall.mjs';
+import { drawCodeMaps } from './codemap.mjs';
 import { bindData } from './data.mjs';
 
 const DEFAULT_DIR = process.env.HTML_ARTIFACT_COMPONENTS
@@ -174,7 +175,7 @@ function drawPerf(html, root, problems, embedded) {
 export function build(html, { componentsDir = DEFAULT_DIR, root = process.cwd(), problems = [], embedded = [], sources = [] } = {}) {
   html = html.replace(/<(style|script)\b[^>]*\bdata-component="[^"]*"[^>]*>[\s\S]*?<\/\1>\n/g, '');
   problems.push(...lint(html));
-  html = drawPerf(drawDiagrams(fillCode(html, root, problems, embedded), problems), root, problems, embedded);
+  html = drawPerf(drawCodeMaps(drawDiagrams(fillCode(html, root, problems, embedded), problems), root, problems), root, problems, embedded);
   html = bindData(html, root, problems, sources);
   const meta = html.match(/<meta name="components" content="([^"]*)"/);
   const names = meta ? meta[1].split(/[\s,]+/).filter(Boolean) : detect(html, componentsDir);

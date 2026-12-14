@@ -1,0 +1,1398 @@
+{
+ "tool": "codegraph 0.9",
+ "commit": "0e778029bc3b8d559a8a310a7d7ce547ecac94bb",
+ "date": "2026-12-14T13:32:50-05:00",
+ "responses": [
+  {
+   "symbol": "build",
+   "targets": [
+    {
+     "name": "build",
+     "kind": "function",
+     "filePath": "scripts/build.mjs",
+     "startLine": 135,
+     "id": "function:f816cac962561c0cd1282e04ddb0a959",
+     "qualifiedName": "build",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "build.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "build",
+      "kind": "function",
+      "filePath": "scripts/build.mjs",
+      "startLine": 135,
+      "id": "function:f816cac962561c0cd1282e04ddb0a959",
+      "qualifiedName": "build",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:f816cac962561c0cd1282e04ddb0a959"
+     ],
+     "callees": [
+      {
+       "id": "function:2d358774f3b3b8aaf6203cc20986daca",
+       "name": "lint",
+       "kind": "function",
+       "filePath": "scripts/lint.mjs",
+       "startLine": 30,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        137
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:d0b3373825144ae81ab87150cb9312c7",
+       "name": "fillCode",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 95,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        138
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:9c705629df2cb116238ea359db93e80d",
+       "name": "drawDiagrams",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 122,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        138
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:75a55aa9d21880826d0b7387614cdf42",
+       "name": "bindData",
+       "kind": "function",
+       "filePath": "scripts/data.mjs",
+       "startLine": 182,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        139
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:d0f80e8f16718c248e2cc2190debd47d",
+       "name": "detect",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 70,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        141
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:9f9d814bb15e665cb8016126a628a1d9",
+       "name": "resolve",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 36,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        142
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:c4e352600034f07005eff710e51f2765",
+       "name": "minCss",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 52,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        144
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:62e43c0847c94d94c0df8e449d229497",
+       "name": "sectionTexts",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 80,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        152
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:b74376e4dc350cc1710f955494b8f740",
+       "name": "minJs",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 54,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        154
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:f49ef6dad6904ecc21fd6941f1d6f2a7",
+       "name": "insertBefore",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 56,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        155
+       ],
+       "recursive": false
+      }
+     ],
+     "edges": [
+      {
+       "source": "function:f816cac962561c0cd1282e04ddb0a959",
+       "target": "function:2d358774f3b3b8aaf6203cc20986daca",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "lint"
+       },
+       "line": 137,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:f816cac962561c0cd1282e04ddb0a959",
+       "target": "function:d0b3373825144ae81ab87150cb9312c7",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "fillCode"
+       },
+       "line": 138,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:f816cac962561c0cd1282e04ddb0a959",
+       "target": "function:9c705629df2cb116238ea359db93e80d",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "drawDiagrams"
+       },
+       "line": 138,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:f816cac962561c0cd1282e04ddb0a959",
+       "target": "function:75a55aa9d21880826d0b7387614cdf42",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "bindData"
+       },
+       "line": 139,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:f816cac962561c0cd1282e04ddb0a959",
+       "target": "function:d0f80e8f16718c248e2cc2190debd47d",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "detect"
+       },
+       "line": 141,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:f816cac962561c0cd1282e04ddb0a959",
+       "target": "function:9f9d814bb15e665cb8016126a628a1d9",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "resolve"
+       },
+       "line": 142,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:f816cac962561c0cd1282e04ddb0a959",
+       "target": "function:c4e352600034f07005eff710e51f2765",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "minCss"
+       },
+       "line": 144,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:f816cac962561c0cd1282e04ddb0a959",
+       "target": "function:62e43c0847c94d94c0df8e449d229497",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "sectionTexts"
+       },
+       "line": 152,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:f816cac962561c0cd1282e04ddb0a959",
+       "target": "function:b74376e4dc350cc1710f955494b8f740",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "minJs"
+       },
+       "line": 154,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:f816cac962561c0cd1282e04ddb0a959",
+       "target": "function:f49ef6dad6904ecc21fd6941f1d6f2a7",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "insertBefore"
+       },
+       "line": 155,
+       "column": 4,
+       "provenance": null
+      }
+     ],
+     "total": 10,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 10,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "lint",
+   "targets": [
+    {
+     "name": "lint",
+     "kind": "function",
+     "filePath": "scripts/lint.mjs",
+     "startLine": 30,
+     "id": "function:2d358774f3b3b8aaf6203cc20986daca",
+     "qualifiedName": "lint",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "lint.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "lint",
+      "kind": "function",
+      "filePath": "scripts/lint.mjs",
+      "startLine": 30,
+      "id": "function:2d358774f3b3b8aaf6203cc20986daca",
+      "qualifiedName": "lint",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:2d358774f3b3b8aaf6203cc20986daca"
+     ],
+     "callees": [
+      {
+       "id": "function:da7942c6c85afc8a22598d15c90cb965",
+       "name": "inner",
+       "kind": "function",
+       "filePath": "scripts/lint.mjs",
+       "startLine": 25,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        35
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:dd53657882d8925e9ed1b50fdd0df71d",
+       "name": "isSentence",
+       "kind": "function",
+       "filePath": "scripts/lint.mjs",
+       "startLine": 24,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        38
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:9e312e7e2f5475573b8fa5d53c129826",
+       "name": "attr",
+       "kind": "function",
+       "filePath": "scripts/lint.mjs",
+       "startLine": 22,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        45
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:e94cb8c305e7998a843ec7ed90ec3eee",
+       "name": "words",
+       "kind": "function",
+       "filePath": "scripts/lint.mjs",
+       "startLine": 21,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        72
+       ],
+       "recursive": false
+      }
+     ],
+     "edges": [
+      {
+       "source": "function:2d358774f3b3b8aaf6203cc20986daca",
+       "target": "function:da7942c6c85afc8a22598d15c90cb965",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "inner"
+       },
+       "line": 35,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:2d358774f3b3b8aaf6203cc20986daca",
+       "target": "function:dd53657882d8925e9ed1b50fdd0df71d",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "isSentence"
+       },
+       "line": 38,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:2d358774f3b3b8aaf6203cc20986daca",
+       "target": "function:9e312e7e2f5475573b8fa5d53c129826",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "attr"
+       },
+       "line": 45,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:2d358774f3b3b8aaf6203cc20986daca",
+       "target": "function:e94cb8c305e7998a843ec7ed90ec3eee",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "words"
+       },
+       "line": 72,
+       "column": 4,
+       "provenance": null
+      }
+     ],
+     "total": 4,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 4,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "fillCode",
+   "targets": [
+    {
+     "name": "fillCode",
+     "kind": "function",
+     "filePath": "scripts/build.mjs",
+     "startLine": 95,
+     "id": "function:d0b3373825144ae81ab87150cb9312c7",
+     "qualifiedName": "fillCode",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "build.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "fillCode",
+      "kind": "function",
+      "filePath": "scripts/build.mjs",
+      "startLine": 95,
+      "id": "function:d0b3373825144ae81ab87150cb9312c7",
+      "qualifiedName": "fillCode",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:d0b3373825144ae81ab87150cb9312c7"
+     ],
+     "callees": [
+      {
+       "id": "function:4fc72fea8568d4d3baa4a5aaac16e748",
+       "name": "outside",
+       "kind": "function",
+       "filePath": "scripts/lint.mjs",
+       "startLine": 18,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        99
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:f36fcec44d7178dbabd566a18d5eaeef",
+       "name": "escape",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 93,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        115
+       ],
+       "recursive": false
+      }
+     ],
+     "edges": [
+      {
+       "source": "function:d0b3373825144ae81ab87150cb9312c7",
+       "target": "function:4fc72fea8568d4d3baa4a5aaac16e748",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "outside"
+       },
+       "line": 99,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:d0b3373825144ae81ab87150cb9312c7",
+       "target": "function:f36fcec44d7178dbabd566a18d5eaeef",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "escape"
+       },
+       "line": 115,
+       "column": 4,
+       "provenance": null
+      }
+     ],
+     "total": 2,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 2,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "drawDiagrams",
+   "targets": [
+    {
+     "name": "drawDiagrams",
+     "kind": "function",
+     "filePath": "scripts/build.mjs",
+     "startLine": 122,
+     "id": "function:9c705629df2cb116238ea359db93e80d",
+     "qualifiedName": "drawDiagrams",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "build.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "drawDiagrams",
+      "kind": "function",
+      "filePath": "scripts/build.mjs",
+      "startLine": 122,
+      "id": "function:9c705629df2cb116238ea359db93e80d",
+      "qualifiedName": "drawDiagrams",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:9c705629df2cb116238ea359db93e80d"
+     ],
+     "callees": [
+      {
+       "id": "function:10b4078eb306a442596185bc2425703e",
+       "name": "renderDiagram",
+       "kind": "function",
+       "filePath": "scripts/diagram.mjs",
+       "startLine": 141,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        127
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:f49b6db460d43866171d91ae8a585c22",
+       "name": "renderGraph",
+       "kind": "function",
+       "filePath": "scripts/graph.mjs",
+       "startLine": 28,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        127
+       ],
+       "recursive": false
+      }
+     ],
+     "edges": [
+      {
+       "source": "function:9c705629df2cb116238ea359db93e80d",
+       "target": "function:10b4078eb306a442596185bc2425703e",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.6,
+        "resolvedBy": "name-match",
+        "refName": "renderDiagram"
+       },
+       "line": 127,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:9c705629df2cb116238ea359db93e80d",
+       "target": "function:f49b6db460d43866171d91ae8a585c22",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.6,
+        "resolvedBy": "name-match",
+        "refName": "renderGraph"
+       },
+       "line": 127,
+       "column": 4,
+       "provenance": null
+      }
+     ],
+     "total": 2,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 2,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "bindData",
+   "targets": [
+    {
+     "name": "bindData",
+     "kind": "function",
+     "filePath": "scripts/data.mjs",
+     "startLine": 182,
+     "id": "function:75a55aa9d21880826d0b7387614cdf42",
+     "qualifiedName": "bindData",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "data.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "bindData",
+      "kind": "function",
+      "filePath": "scripts/data.mjs",
+      "startLine": 182,
+      "id": "function:75a55aa9d21880826d0b7387614cdf42",
+      "qualifiedName": "bindData",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:75a55aa9d21880826d0b7387614cdf42"
+     ],
+     "callees": [
+      {
+       "id": "function:9cb19015010dc824bec5756e9344af69",
+       "name": "runSources",
+       "kind": "function",
+       "filePath": "scripts/data.mjs",
+       "startLine": 246,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        184
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:c78fefecd4e350db43299e33861b87c3",
+       "name": "bindBlocks",
+       "kind": "function",
+       "filePath": "scripts/data.mjs",
+       "startLine": 160,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        185
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:4b2e41e66dd765fea01773aeba442802",
+       "name": "bindValues",
+       "kind": "function",
+       "filePath": "scripts/data.mjs",
+       "startLine": 169,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        185
+       ],
+       "recursive": false
+      }
+     ],
+     "edges": [
+      {
+       "source": "function:75a55aa9d21880826d0b7387614cdf42",
+       "target": "function:9cb19015010dc824bec5756e9344af69",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "runSources"
+       },
+       "line": 184,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:75a55aa9d21880826d0b7387614cdf42",
+       "target": "function:c78fefecd4e350db43299e33861b87c3",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "bindBlocks"
+       },
+       "line": 185,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:75a55aa9d21880826d0b7387614cdf42",
+       "target": "function:4b2e41e66dd765fea01773aeba442802",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "bindValues"
+       },
+       "line": 185,
+       "column": 4,
+       "provenance": null
+      }
+     ],
+     "total": 3,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 3,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "detect",
+   "targets": [
+    {
+     "name": "detect",
+     "kind": "function",
+     "filePath": "scripts/build.mjs",
+     "startLine": 70,
+     "id": "function:d0f80e8f16718c248e2cc2190debd47d",
+     "qualifiedName": "detect",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "build.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "detect",
+      "kind": "function",
+      "filePath": "scripts/build.mjs",
+      "startLine": 70,
+      "id": "function:d0f80e8f16718c248e2cc2190debd47d",
+      "qualifiedName": "detect",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:d0f80e8f16718c248e2cc2190debd47d"
+     ],
+     "callees": [
+      {
+       "id": "function:fc3d5a298ebcc376d3a900769d9836b8",
+       "name": "read",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 29,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        71
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:336308e668b637e26ba190546471d6a5",
+       "name": "uses",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 63,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        74
+       ],
+       "recursive": false
+      }
+     ],
+     "edges": [
+      {
+       "source": "function:d0f80e8f16718c248e2cc2190debd47d",
+       "target": "function:fc3d5a298ebcc376d3a900769d9836b8",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "read"
+       },
+       "line": 71,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:d0f80e8f16718c248e2cc2190debd47d",
+       "target": "function:336308e668b637e26ba190546471d6a5",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "uses"
+       },
+       "line": 74,
+       "column": 4,
+       "provenance": null
+      }
+     ],
+     "total": 2,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 2,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "resolve",
+   "targets": [
+    {
+     "name": "resolve",
+     "kind": "function",
+     "filePath": "scripts/build.mjs",
+     "startLine": 36,
+     "id": "function:9f9d814bb15e665cb8016126a628a1d9",
+     "qualifiedName": "resolve",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "build.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "resolve",
+      "kind": "function",
+      "filePath": "scripts/build.mjs",
+      "startLine": 36,
+      "id": "function:9f9d814bb15e665cb8016126a628a1d9",
+      "qualifiedName": "resolve",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:9f9d814bb15e665cb8016126a628a1d9"
+     ],
+     "callees": [
+      {
+       "id": "function:fc3d5a298ebcc376d3a900769d9836b8",
+       "name": "read",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 29,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        40
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:9f9d814bb15e665cb8016126a628a1d9",
+       "name": "resolve",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 36,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        44
+       ],
+       "recursive": true
+      }
+     ],
+     "edges": [
+      {
+       "source": "function:9f9d814bb15e665cb8016126a628a1d9",
+       "target": "function:fc3d5a298ebcc376d3a900769d9836b8",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "read"
+       },
+       "line": 40,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:9f9d814bb15e665cb8016126a628a1d9",
+       "target": "function:9f9d814bb15e665cb8016126a628a1d9",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "resolve"
+       },
+       "line": 44,
+       "column": 4,
+       "provenance": null
+      }
+     ],
+     "total": 2,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 2,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "minCss",
+   "targets": [
+    {
+     "name": "minCss",
+     "kind": "function",
+     "filePath": "scripts/build.mjs",
+     "startLine": 52,
+     "id": "function:c4e352600034f07005eff710e51f2765",
+     "qualifiedName": "minCss",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "build.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "minCss",
+      "kind": "function",
+      "filePath": "scripts/build.mjs",
+      "startLine": 52,
+      "id": "function:c4e352600034f07005eff710e51f2765",
+      "qualifiedName": "minCss",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:c4e352600034f07005eff710e51f2765"
+     ],
+     "callees": [],
+     "edges": [],
+     "total": 0,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 0,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "insertBefore",
+   "targets": [
+    {
+     "name": "insertBefore",
+     "kind": "function",
+     "filePath": "scripts/build.mjs",
+     "startLine": 56,
+     "id": "function:f49ef6dad6904ecc21fd6941f1d6f2a7",
+     "qualifiedName": "insertBefore",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "build.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "insertBefore",
+      "kind": "function",
+      "filePath": "scripts/build.mjs",
+      "startLine": 56,
+      "id": "function:f49ef6dad6904ecc21fd6941f1d6f2a7",
+      "qualifiedName": "insertBefore",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:f49ef6dad6904ecc21fd6941f1d6f2a7"
+     ],
+     "callees": [],
+     "edges": [],
+     "total": 0,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 0,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "sectionTexts",
+   "targets": [
+    {
+     "name": "sectionTexts",
+     "kind": "function",
+     "filePath": "scripts/build.mjs",
+     "startLine": 80,
+     "id": "function:62e43c0847c94d94c0df8e449d229497",
+     "qualifiedName": "sectionTexts",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "build.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "sectionTexts",
+      "kind": "function",
+      "filePath": "scripts/build.mjs",
+      "startLine": 80,
+      "id": "function:62e43c0847c94d94c0df8e449d229497",
+      "qualifiedName": "sectionTexts",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:62e43c0847c94d94c0df8e449d229497"
+     ],
+     "callees": [],
+     "edges": [],
+     "total": 0,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 0,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "minJs",
+   "targets": [
+    {
+     "name": "minJs",
+     "kind": "function",
+     "filePath": "scripts/build.mjs",
+     "startLine": 54,
+     "id": "function:b74376e4dc350cc1710f955494b8f740",
+     "qualifiedName": "minJs",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "build.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "minJs",
+      "kind": "function",
+      "filePath": "scripts/build.mjs",
+      "startLine": 54,
+      "id": "function:b74376e4dc350cc1710f955494b8f740",
+      "qualifiedName": "minJs",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:b74376e4dc350cc1710f955494b8f740"
+     ],
+     "callees": [],
+     "edges": [],
+     "total": 0,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 0,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "nodeTag",
+   "targets": [
+    {
+     "name": "nodeTag",
+     "kind": "function",
+     "filePath": "scripts/diagram.mjs",
+     "startLine": 100,
+     "id": "function:4d5bf78c20551c0b7ee621b3d7672b9a",
+     "qualifiedName": "nodeTag",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "diagram.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "nodeTag",
+      "kind": "function",
+      "filePath": "scripts/diagram.mjs",
+      "startLine": 100,
+      "id": "function:4d5bf78c20551c0b7ee621b3d7672b9a",
+      "qualifiedName": "nodeTag",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:4d5bf78c20551c0b7ee621b3d7672b9a"
+     ],
+     "callers": [
+      {
+       "id": "function:f49b6db460d43866171d91ae8a585c22",
+       "name": "renderGraph",
+       "kind": "function",
+       "filePath": "scripts/graph.mjs",
+       "startLine": 28,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        86
+       ],
+       "recursive": false
+      },
+      {
+       "id": "function:10b4078eb306a442596185bc2425703e",
+       "name": "renderDiagram",
+       "kind": "function",
+       "filePath": "scripts/diagram.mjs",
+       "startLine": 141,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        216
+       ],
+       "recursive": false
+      }
+     ],
+     "edges": [
+      {
+       "source": "function:f49b6db460d43866171d91ae8a585c22",
+       "target": "function:4d5bf78c20551c0b7ee621b3d7672b9a",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "nodeTag"
+       },
+       "line": 86,
+       "column": 4,
+       "provenance": null
+      },
+      {
+       "source": "function:10b4078eb306a442596185bc2425703e",
+       "target": "function:4d5bf78c20551c0b7ee621b3d7672b9a",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.9,
+        "resolvedBy": "exact-match",
+        "refName": "nodeTag"
+       },
+       "line": 216,
+       "column": 4,
+       "provenance": null
+      }
+     ],
+     "total": 2,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 2,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "renderDiagram",
+   "targets": [
+    {
+     "name": "renderDiagram",
+     "kind": "function",
+     "filePath": "scripts/diagram.mjs",
+     "startLine": 141,
+     "id": "function:10b4078eb306a442596185bc2425703e",
+     "qualifiedName": "renderDiagram",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "diagram.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "renderDiagram",
+      "kind": "function",
+      "filePath": "scripts/diagram.mjs",
+      "startLine": 141,
+      "id": "function:10b4078eb306a442596185bc2425703e",
+      "qualifiedName": "renderDiagram",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:10b4078eb306a442596185bc2425703e"
+     ],
+     "callers": [
+      {
+       "id": "function:9c705629df2cb116238ea359db93e80d",
+       "name": "drawDiagrams",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 122,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        127
+       ],
+       "recursive": false
+      }
+     ],
+     "edges": [
+      {
+       "source": "function:9c705629df2cb116238ea359db93e80d",
+       "target": "function:10b4078eb306a442596185bc2425703e",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.6,
+        "resolvedBy": "name-match",
+        "refName": "renderDiagram"
+       },
+       "line": 127,
+       "column": 4,
+       "provenance": null
+      }
+     ],
+     "total": 1,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 1,
+   "limit": 200,
+   "truncated": false
+  },
+  {
+   "symbol": "renderGraph",
+   "targets": [
+    {
+     "name": "renderGraph",
+     "kind": "function",
+     "filePath": "scripts/graph.mjs",
+     "startLine": 28,
+     "id": "function:f49b6db460d43866171d91ae8a585c22",
+     "qualifiedName": "renderGraph",
+     "language": "javascript"
+    }
+   ],
+   "ambiguous": false,
+   "aggregation": "definition",
+   "file": "graph.mjs",
+   "filteredOut": false,
+   "definitions": [
+    {
+     "definition": {
+      "name": "renderGraph",
+      "kind": "function",
+      "filePath": "scripts/graph.mjs",
+      "startLine": 28,
+      "id": "function:f49b6db460d43866171d91ae8a585c22",
+      "qualifiedName": "renderGraph",
+      "language": "javascript"
+     },
+     "roots": [
+      "function:f49b6db460d43866171d91ae8a585c22"
+     ],
+     "callers": [
+      {
+       "id": "function:9c705629df2cb116238ea359db93e80d",
+       "name": "drawDiagrams",
+       "kind": "function",
+       "filePath": "scripts/build.mjs",
+       "startLine": 122,
+       "relationships": [
+        "calls"
+       ],
+       "lines": [
+        127
+       ],
+       "recursive": false
+      }
+     ],
+     "edges": [
+      {
+       "source": "function:9c705629df2cb116238ea359db93e80d",
+       "target": "function:f49b6db460d43866171d91ae8a585c22",
+       "kind": "calls",
+       "metadata": {
+        "confidence": 0.6,
+        "resolvedBy": "name-match",
+        "refName": "renderGraph"
+       },
+       "line": 127,
+       "column": 4,
+       "provenance": null
+      }
+     ],
+     "total": 1,
+     "limit": 200,
+     "truncated": false
+    }
+   ],
+   "total": 1,
+   "limit": 200,
+   "truncated": false
+  }
+ ]
+}
