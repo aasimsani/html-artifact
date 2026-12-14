@@ -19,7 +19,10 @@ ul.mindmap .controls button { font: 12px var(--mono); padding: 2px 8px; border-r
 ul.mindmap li[data-tone="keep"] > .row .label { box-shadow: inset 3px 0 0 var(--sev-good); }
 ul.mindmap li[data-tone="maybe"] > .row .label { box-shadow: inset 3px 0 0 var(--sev-q); }
 ul.mindmap li[data-tone="drop"] > .row .label { opacity: .55; box-shadow: inset 3px 0 0 var(--sev-crit); text-decoration: line-through; }
-.mindmap-tools { display: flex; gap: 8px; margin: 0 0 10px; }
+ul.mindmap .level { flex: none; font: 12px var(--mono); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; }
+ul.mindmap .level:empty { display: none; }
+.mindmap-tools .levels { align-self: center; font: 12px var(--mono); color: var(--ink-3); }
+.mindmap-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .mindmap-tools button { font: 12px var(--mono); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--bg-elev); color: var(--ink-2); cursor: pointer; }
 .mindmap-tools button:disabled { opacity: .4; cursor: default; }
 @media (max-width: 480px) {
