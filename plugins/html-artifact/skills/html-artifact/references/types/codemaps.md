@@ -24,7 +24,7 @@ A call graph from CodeGraph, walked breadth first from one function.
 | `data-project` | The folder under `--root` that holds the `.codegraph` index, for a monorepo |
 | `data-json` | Saved CLI output to draw from instead of running `codegraph`, for offline builds and tests |
 
-The build runs `codegraph callees <symbol> -f <file> -j` once per function, from `codegraph` on `PATH` or the binary in `CODEGRAPH_BIN`. It keeps calls to functions and methods, and it drops plain references and class instantiations. A box shows the function name with `file:line` under it. Siblings keep the order of their call sites, and the map stops adding boxes at 25 and says how many it left out. A recursive call, or an edge back to a box at the same level or above, is dashed. An edge that CodeGraph matched by name alone is faint, because the call may go somewhere else.
+The build runs `codegraph callees <symbol> -f <file> -j` once per function, from `codegraph` on `PATH` or the binary in `CODEGRAPH_BIN`. It keeps calls to functions and methods, and it drops plain references and class instantiations. A box shows the function name with its file name and line under it, and clicking the box shows the full path. Siblings keep the order of their call sites, and the map stops adding boxes at 25 and says how many it left out. A recursive call, or an edge back to a box at the same level or above, is dashed. An edge that CodeGraph matched by name alone is faint, because the call may go somewhere else.
 
 A provenance line under the figure names the commit and date of the index. When the file has a newer commit than the index, the line says the map is stale.
 

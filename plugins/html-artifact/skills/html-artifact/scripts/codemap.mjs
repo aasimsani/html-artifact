@@ -15,6 +15,8 @@ import { SECRET_FILE, outside } from './lint.mjs';
 
 const MAX_CALLS = 25;
 const node = (id, label, sub, kinds = [], detail = '') => ({ id, label, sub, kinds, detail });
+// A box shows file:line, and the full path goes to the detail, because a path wraps a box into three lines.
+const fnNode = (c, kinds) => node(c.id, c.name, `${c.filePath.split('/').pop()}:${c.startLine}`, kinds, `${c.filePath}:${c.startLine}`);
 // A legend of [swatch class, words] pairs. Only the styles a figure uses get a row.
 const key = items => (items.length ? `<p class="legend">${items.map(([c, w]) => `<span><i class="sw ${c}"></i>${esc(w)}</span>`).join('')}</p>` : '');
 
@@ -45,7 +47,7 @@ export function renderCalls({ symbol, file, depth = 2, direction = 'callees' }, 
     return { svg: null, problems: [`data-symbol="${symbol}" matches ${first.targets.length} definitions. Add data-file to pick one`] };
   }
   const root = first.definitions[0].definition;
-  const nodes = new Map([[root.id, { ...node(root.id, root.name, `${root.filePath}:${root.startLine}`, ['focus']), level: 0 }]]);
+  const nodes = new Map([[root.id, { ...fnNode(root, ['focus']), level: 0 }]]);
   const edges = [], seen = new Set(), dropped = new Set();
   const queue = [[root, 0, first]];
   while (queue.length) {
@@ -59,7 +61,7 @@ export function renderCalls({ symbol, file, depth = 2, direction = 'callees' }, 
       const known = nodes.get(c.id);
       if (!known) {
         if (nodes.size >= MAX_CALLS) { dropped.add(c.id); continue; }
-        nodes.set(c.id, { ...node(c.id, c.name, `${c.filePath}:${c.startLine}`), level: level + 1 });
+        nodes.set(c.id, { ...fnNode(c), level: level + 1 });
         if (level + 1 < depth) queue.push([c, level + 1]);
       }
       const [from, to] = direction === 'callees' ? [fn.id, c.id] : [c.id, fn.id];
@@ -78,8 +80,9 @@ export function renderCalls({ symbol, file, depth = 2, direction = 'callees' }, 
   const facts = [`codegraph ${direction} of ${symbol}, depth ${depth}`,
     ...(stamp?.commit ? [`index at ${stamp.commit.slice(0, 7)}, ${stamp.date.slice(0, 10)}`] : []),
     ...(dropped.size ? [`+${dropped.size} more not shown`] : []),
-    ...(stale ? [`stale: ${file ?? root.filePath} changed ${changed.slice(0, 10)}`] : [])];
-  const svg = drawGraph({ nodes, edges, direction: 'TB' }, title, { legend })
+    ...(stale ? [`stale: ${file ?? root.filePath} changed after the index, on ${changed.slice(0, 10)}`] : [])];
+  // A call tree reads left to right, because one level often holds ten siblings and a column fits them.
+  const svg = drawGraph({ nodes, edges, direction: 'LR' }, title, { legend })
     + `<p class="provenance${stale ? ' stale' : ''}">${esc(facts.join(' · '))}</p>`;
   return { svg, problems };
 }

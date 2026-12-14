@@ -27,8 +27,11 @@ test('figure.calls walks callees to the given depth and labels each node with it
   const names = labels(svg);
   assert.equal(names.length, 24);
   for (const n of ['build', 'lint', 'fillCode', 'resolve', 'renderGraph', 'outside', 'bindValues']) assert.ok(names.includes(n), n);
-  assert.match(svg, /scripts\/build\.mjs:135/);
+  assert.match(svg, /<small>build\.mjs:135<\/small>/);
+  assert.match(svg, /data-detail="scripts\/build\.mjs:135"/);
   assert.match(svg, /role="img" aria-label="Build"/);
+  const box = Object.fromEntries([...svg.matchAll(/<foreignObject x="([\d.]+)"[^>]*><div class="fo"[^>]*>([^<]*)/g)].map(m => [m[2], +m[1]]));
+  assert.ok(box.lint > box.build && box.inner > box.lint, 'callees run left to right');
   // A node reached twice (detect and resolve both call read) is drawn once.
   assert.equal(names.filter(n => n === 'read').length, 1);
 });
@@ -56,7 +59,7 @@ test('the provenance line stamps the commit and date, and marks the map stale wh
   assert.match(fresh.svg, /<p class="provenance">[^<]*0e77802[^<]*2026-12-14/);
   assert.doesNotMatch(fresh.svg, /stale/);
   const stale = renderCalls({ symbol: 'build', file: 'scripts/build.mjs', depth: 1 }, 'Build', { run: recorded(CALLS), stamp: STAMP, changed: '2026-12-20T10:00:00Z' });
-  assert.match(stale.svg, /<p class="provenance stale">[^<]*scripts\/build\.mjs changed 2026-12-20/);
+  assert.match(stale.svg, /<p class="provenance stale">[^<]*scripts\/build\.mjs changed after the index, on 2026-12-20/);
 });
 
 test('callers point at the function they call', () => {
