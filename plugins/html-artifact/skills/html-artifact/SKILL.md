@@ -54,7 +54,7 @@ Pick the simplest component that shows the information's shape.
 | many rows the reader will search | `table data-sortable` |
 | a few headline numbers | `dl.stats` |
 | part-to-whole or a trend | `div.bar`, or an SVG chart that follows `references/rules/charts.md` |
-| numbers that live in a database, a file, a URL or a script's output | a `text/source` block, then `figure.chart`, `table`, `dl.stats` or `div.explorer` with `data-source` (see `types/data.md`). Never copy the numbers by hand |
+| numbers that live in a database, a file, a URL or a script's output | a `text/source` block, then `figure.chart`, `table`, `dl.stats` or `div.explorer` with `data-source` (see `types/data.md`, and `types/chart-overlays.md` for limits, bands, events and heat grids). Never copy the numbers by hand |
 | code that exists in the repo | `pre data-src="path" data-lines="a-b"`. The build fills it, so never retype it |
 | a code change | `pre.diff` with margin notes (see the code-review type) |
 | a cause and its effects | `ol.chain`, with the defect step toned crit |
@@ -160,6 +160,7 @@ Optional metas:
 | `references/types/testplan.md` | Test plan, QA checklist, release sign-off |
 | `references/types/explorer.md` | Data explorer for a CSV, JSON or log dump |
 | `references/types/data.md` | Any page whose numbers come from a database, a file, a URL or a script: sources, charts and bound blocks |
+| `references/types/chart-overlays.md` | A chart with a limit, a goal, a percentile band or incident events, or a heat grid of counts |
 | `references/types/erd.md` | Database schema |
 | `references/types/graph.md` | State machine, dependency graph, or any diagram the build should lay out itself |
 | `references/types/sequence.md` | Sequence diagram: calls, replies and the order they happen in |

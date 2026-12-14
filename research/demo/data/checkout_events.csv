@@ -1,0 +1,7 @@
+ts,label,kind
+2026-12-09 14:02:00,checkout v4.12,deploy
+2026-12-09 14:09:00,p99 alert fired,alert
+2026-12-09 14:11:00,on-call paged,alert
+2026-12-09 14:24:00,rollback started,action
+2026-12-09 14:31:00,v4.11 restored,deploy
+2026-12-09 14:38:00,mitigated,action

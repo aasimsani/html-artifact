@@ -1,7 +1,7 @@
 /* requires: shell */
 /* enhances: .chart */
-/* Charts the build draws from a data source: <figure class="chart" data-source="…" data-mark="line|area|bar|dot"
-   data-x="…" data-y="…" [data-series="…"]><figcaption>…</figcaption></figure>. The SVG keeps its natural
+/* Charts the build draws from a data source: <figure class="chart" data-source="…" data-mark="line|area|bar|dot|heat"
+   data-x="…" data-y="…" [data-series="…"] [data-refs data-bands data-dashed data-events data-value]><figcaption>…</figcaption></figure>. The SVG keeps its natural
    size so its text stays 12px, and a wide chart scrolls inside its own box. */
 .chart { margin: 24px 0; }
 .chart .scroll { overflow-x: auto; }
@@ -21,6 +21,29 @@
 .chart .area { fill: var(--c); fill-opacity: .16; stroke: none; }
 .chart .bar, .chart .dot { fill: var(--c); }
 .chart .value { fill: var(--ink); }
+.chart .line.dashed { stroke-dasharray: 6 4; }
+/* A reference line is context, so it is dashed and quieter than the data. A tone colours the line and its label. */
+.chart .ref { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .ref-label { fill: var(--ink-2); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.chart .t-crit { --tone: var(--sev-crit); } .chart .t-high { --tone: var(--sev-high); } .chart .t-med { --tone: var(--sev-med); }
+.chart .t-low { --tone: var(--sev-low); } .chart .t-good { --tone: var(--sev-good); } .chart .t-q { --tone: var(--sev-q); }
+.chart .ref[class*="t-"] { stroke: var(--tone); }
+.chart .ref-label[class*="t-"] { fill: var(--tone); }
+/* Bands step in lightness, not hue, and the narrowest band is the darkest. */
+.chart .b0 { --t: 14%; } .chart .b1 { --t: 26%; } .chart .b2 { --t: 40%; }
+.chart .band { fill: color-mix(in srgb, var(--accent) var(--t), var(--bg)); stroke: none; }
+.chart .event-rule { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .deploy { stroke: var(--ink-2); stroke-width: 2; }
+.chart .badge { fill: var(--bg-elev); stroke: var(--ink-2); stroke-width: 1.5; }
+.chart .badge-n { fill: var(--ink); }
+/* A heat cell's --t is its share of the ramp, from 12% for the smallest count to 100% for the biggest. */
+.chart .cell { fill: color-mix(in srgb, var(--accent) var(--t), var(--bg)); }
+.chart .key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; padding: 0; list-style: none; font: 12px var(--mono); color: var(--ink-2); }
+.chart .key .swatch { display: inline-block; width: 14px; height: 10px; margin-right: 6px; background: color-mix(in srgb, var(--accent) var(--t), var(--bg)); }
+.chart .key .deploy::before { content: ""; display: inline-block; width: 2px; height: 10px; margin-right: 6px; background: var(--ink-2); }
+.chart .key.heat { align-items: center; gap: 8px; }
+.chart .key .ramp { width: 120px; height: 10px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, var(--bg)), var(--accent)); }
+.chart .alt { margin-top: 8px; font-size: 14px; }
 /* A chart with data-select is an input: each bar is a button, and the picked one stays full strength. */
 .chart rect[role="button"] { cursor: pointer; }
 .chart rect[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

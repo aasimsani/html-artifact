@@ -44,8 +44,8 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | How does the answer change with my input? | `div.ask` bound to a `$param` in a `text/source` query | Every bound block re-renders, so the reader explores without a server. |
 | Which of these rows matter? | `div.explorer` with `data-facets` | Facets and search let the reader slice rows themselves. |
 | Where is it slow, or costly? | `figure.flame` · planned P8 — today `figure.chart data-mark="bar"` of the top frames | Width proportional to cost shows the hot path at a glance. |
-| Is it inside the limit? | `figure.chart data-refs` · planned P6 — today `figure.chart data-mark="line"` with the limit as a second series | A line against its threshold answers yes or no visually. |
-| Where are the hot spots in two dimensions? | `figure.chart data-mark="heat"` · planned P6 — today a `table` with toned cells | Colour intensity on a grid shows concentration. |
+| Is it inside the limit? | `figure.chart data-refs` | A line against its threshold answers yes or no visually. |
+| Where are the hot spots in two dimensions? | `figure.chart data-mark="heat"` | Colour intensity on a grid shows concentration. |
 | Which quadrant is each item in? | `div.quadrant` · planned P7 — today a `table` with a quadrant column | Two axes sort items into four actions. |
 | What is the main point? | `aside.callout` with a `data-tone` | A callout states the verdict before the detail. |
 
@@ -84,10 +84,10 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Correlation between two measures across accounts | `figure.chart data-mark="dot"` | The scatter shows the relationship and the outliers. |
 | Outliers the reader should investigate | `table data-sortable` filtered to the outliers, plus the scatter | The table gives the reader the ids to act on. |
 | Year-over-year comparison | `figure.chart data-mark="line" data-series="year"` with month on x | Aligned months make seasonality visible. |
-| Seasonality by weekday and hour | `figure.chart data-mark="heat"` · planned P6 — today a `table` of weekday by hour with toned cells | The grid shows the weekly rhythm. |
+| Seasonality by weekday and hour | `figure.chart data-mark="heat"` | The grid shows the weekly rhythm. |
 | A target and progress towards it | `div.bar` with done and remaining segments | Progress reads as a filled share of the whole. |
 | Forecast against actuals | `figure.chart data-mark="line" data-series` with actual and forecast series | The gap between lines is the forecast error. |
-| Uncertainty around a forecast | `figure.chart data-bands` · planned P6 — today `figure.chart data-mark="line"` with the low and high bounds as extra `data-y` columns | A band shows the range, where a single line overstates certainty. |
+| Uncertainty around a forecast | `figure.chart data-bands` | A band shows the range, where a single line overstates certainty. |
 | Pareto: which few causes most of the effect | `figure.chart data-mark="bar"` sorted, with the cumulative share in labels | The reader sees where the 80% line falls. |
 | Sparkline beside a number | `figure.chart data-mark="line"` in a small table cell, or `dl.stats` alone | A trend next to the value gives direction without a full chart. |
 | Ranking that changed between two dates | `table` with rank then, rank now and the change | A slope chart is harder to label than a table at this size. |
@@ -99,7 +99,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Numbers the reader filters by clicking a bar | `figure.chart` with `data-select` and a `refresh = page` source | Cross-filtering lets one chart drive the rest. |
 | Live numbers on a page the reader keeps open | `text/source` with `refresh = serve` | A local server re-runs the query while the page is open. |
 | Numbers from the reader's own connector | `text/source` with `from = connector` | Each viewer sees their own data on a published page. |
-| A metric with a goal line | `figure.chart data-refs` · planned P6 — today `figure.chart` with the goal as a flat second series | The goal is context, not data, so it should look different. |
+| A metric with a goal line | `figure.chart data-refs` | The goal is context, not data, so it should look different. |
 | Geography where location matters | A sorted `table` or `figure.chart data-mark="bar"` by region | A map of regions mostly shows land area. Use bars unless adjacency is the point. |
 | Flow volumes between stages, such as a Sankey | `figure.diagram` with volumes in the edge labels, plus a `table` | A Sankey is hard to label at phone width, and the table stays exact. |
 
@@ -262,13 +262,13 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | One request's spans across services | `figure.waterfall` · planned P8 — today `ol.timeline` with span durations | Bars on a shared axis show what ran in parallel. |
 | The critical path of a trace | `figure.waterfall` · planned P8 — today `ol.chain` of the critical spans | The critical path says what to optimise. |
 | Latency percentiles over time | `figure.chart data-mark="line"` with p50, p95 and p99 in `data-y` | Three lines show both typical and tail latency. |
-| Latency percentiles as a band | `figure.chart data-bands` · planned P6 — today three series in one `figure.chart` | A filled fan shows spread without three loose lines. |
-| Latency distribution over time | `figure.chart data-mark="heat"` · planned P6 — today `figure.chart data-mark="line"` with percentiles | A heatmap shows bimodal latency that percentiles hide. |
+| Latency percentiles as a band | `figure.chart data-bands` | A filled fan shows spread without three loose lines. |
+| Latency distribution over time | `figure.chart data-mark="heat"` | A heatmap shows bimodal latency that percentiles hide. |
 | A benchmark, before and after | `table` with p50, p95, p99 and change | Exact numbers are the evidence a benchmark needs. |
 | A benchmark distribution compared | `figure.chart data-mark="line" data-series` of an ECDF from the query | Cumulative curves compare whole distributions honestly. |
 | Throughput against latency | `figure.chart data-mark="dot"` with load on x | The knee in the curve is the capacity limit. |
 | Load test results | `dl.stats` for peak throughput and error rate, then the latency chart | Headline numbers first, then the curve. |
-| Utilisation against the limit | `figure.chart data-refs` · planned P6 — today `figure.chart data-mark="line"` with the limit as a series | Headroom is the distance to the line. |
+| Utilisation against the limit | `figure.chart data-refs` | Headroom is the distance to the line. |
 | Saturation, such as queue length | A second `figure.chart` stacked under utilisation | Two panels with one time axis avoid a dual axis. |
 | Queue depth against consumer lag | Two stacked `figure.chart` blocks with the same x | The units differ, so they get separate axes. |
 | Cache hit rate over time | `figure.chart data-mark="line"` | The drop is the incident. |
@@ -288,16 +288,16 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 |---|---|---|
 | The incident summary | `dl.stats` for duration, impact and detection time, then `ol.timeline` | Numbers first, then the story. |
 | Incident timeline | `ol.timeline` with detection, mitigation and recovery toned | The gaps between those points are the lessons. |
-| The metric during the incident | `figure.chart data-events` · planned P6 — today `figure.chart data-mark="line"` plus an `ol.timeline` | Markers on the line tie events to their effect. |
+| The metric during the incident | `figure.chart data-events` | Markers on the line tie events to their effect. |
 | Root cause chain | `ol.chain` with the defect toned crit | The chain shows how a trigger became impact. |
 | Contributing factors by category | `figure.fishbone` · planned P7 — today a `table` with category and factor | Categories make sure people, process and tools all get looked at. |
 | Five whys | `ol.chain` | Each why is one step deeper. |
 | Action items | `ul.checklist` with owners and dates | Postmortems fail when actions have no owner. |
 | Impact by customer segment | `table data-sortable` with segment, users and failed requests | The reader finds who to contact. |
 | SLO status across services | `table` with SLO, target, current and budget left, toned | Toned rows show who is burning budget. |
-| Error budget burn-down | `figure.chart data-refs` · planned P6 — today `figure.chart data-mark="area"` of budget remaining | Budget falling below the ideal line is the alert. |
+| Error budget burn-down | `figure.chart data-dashed` with the even-spend ideal as a dashed series | Budget falling below the ideal line is the alert. |
 | Burn-rate alert thresholds | `table` with window, burn rate and severity | The thresholds are configuration, so a table is exact. |
-| On-call load by person and week | `figure.chart data-mark="heat"` · planned P6 — today a `table` with toned cells | Hot cells show who is overloaded. |
+| On-call load by person and week | `figure.chart data-mark="heat"` | Hot cells show who is overloaded. |
 | Pages by service over time | `figure.chart data-mark="bar" data-series` | Stacked bars show which service pages most. |
 | Mean time to recover over quarters | `figure.chart data-mark="line"` | The trend is the question. |
 | Alert inventory | `table data-sortable` with alert, fires per week and action rate | Noisy alerts sort to the top. |
@@ -306,7 +306,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Dependency health | `table` with dependency, status and last incident, toned | Toned rows show what is degraded. |
 | Failure modes and effects | `table data-sortable` with mode, effect, likelihood and mitigation | Sorting by likelihood ranks the work. |
 | Chaos experiment results | `table.findings` with hypothesis, result and fix | Each experiment is a finding. |
-| Deploys overlaid on errors | `figure.chart data-events` · planned P6 — today `figure.chart` plus an `ol.timeline` of deploys | Markers show whether a deploy caused the spike. |
+| Deploys overlaid on errors | `figure.chart data-events` | Markers show whether a deploy caused the spike. |
 | Status across many checks | `dl.stats` with toned items | Toned tiles show red and green at a glance. |
 | A degraded-mode behaviour | `figure.diagram` with the fallback path as `..>` | The dotted path is what runs when a dependency fails. |
 | Blast radius of a failure | `figure.diagram` with affected nodes marked `[problem]` | The crit tone spreads from the failed node. |
