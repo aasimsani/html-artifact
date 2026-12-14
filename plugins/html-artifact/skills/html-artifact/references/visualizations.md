@@ -28,7 +28,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | What are the steps? | `ol.stepper` for 3–6, a numbered list for more | Numbered steps can be referred to and followed. |
 | What causes what? | `ol.chain` with the defect step toned crit | A chain shows the path from trigger to impact. |
 | How does a request move through the system? | `figure.flow` for a straight chain, `figure.diagram` with `text/diagram` for branches | The reader traces one path with their finger. |
-| Who talks to whom, and in what order? | `text/sequence` · planned P3 — today `figure.diagram` with numbered edge labels | Lifelines put time on the vertical axis. |
+| Who talks to whom, and in what order? | `text/sequence` | Lifelines put time on the vertical axis. |
 | What states can it be in? | `text/graph` with `[*]` for the start and end states and events on the arrows | States as boxes and events as arrows show every allowed move. |
 | What depends on what? | `text/graph`, which layers nodes by depth | Layers by depth show what breaks when a node fails. |
 | What is inside what? | `ul.mindmap` for ideas, `text/diagram` with `zone` lines · planned P4 — today `figure.diagram` with grouped grid rows | Nesting shows containment and boundaries. |
@@ -232,8 +232,8 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 
 | Scenario | Use | Why |
 |---|---|---|
-| A request and response exchange | `text/sequence` · planned P3 — today `figure.diagram` with numbered edge labels | Lifelines put each message in time order. |
-| An OAuth or login flow | `text/sequence` · planned P3 — today `ol.stepper` with actor names in bold | The order of redirects is the whole point. |
+| A request and response exchange | `text/sequence` | Lifelines put each message in time order. |
+| An OAuth or login flow | `text/sequence` | The order of redirects is the whole point. |
 | A webhook delivery with retries | `ol.timeline` of attempts with the dead-letter step toned crit | Retry spacing is visible on the timeline. |
 | Idempotency handling | `figure.diagram` with a "seen key?" branch | The branch shows why a retry doesn't double-charge. |
 | An API's resources and verbs | `table` with resources as rows and verbs as columns | A resource-by-verb grid shows the whole surface at once. |
@@ -249,8 +249,8 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | An SDK's call order | `ol.stepper` with code in each step | The reader follows the steps to get started. |
 | Pagination or cursor behaviour | `ol.stepper` of requests with the cursor values | Concrete cursors explain the contract. |
 | A GraphQL schema's types | `div.erd` with one entity per type | Types and their links read like a schema. |
-| Message ordering guarantees | `text/sequence` · planned P3 — today `ol.timeline` of messages per partition | Time order shows where reordering can happen. |
-| Telecom or SIP call flows | `text/sequence` · planned P3 — today a numbered `table` of messages with from, to and method | Call flows are sequence diagrams with protocol messages. |
+| Message ordering guarantees | `text/sequence` | Time order shows where reordering can happen. |
+| Telecom or SIP call flows | `text/sequence` | Call flows are sequence diagrams with protocol messages. |
 | Comparing API providers | `table.matrix` | Weighted criteria make vendor choice defensible. |
 
 ## Runtime, performance and cost
@@ -321,7 +321,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | STRIDE threats by component | `table` with component and one column per STRIDE letter | The grid shows which threat classes have no mitigation. |
 | Vulnerabilities by severity | `dl.stats` by severity, then `table.findings` | Counts first, then the list to fix. |
 | Dependency vulnerabilities | `table data-sortable` with package, severity, fixed version | Sorting by severity ranks the upgrades. |
-| An authentication flow | `text/sequence` · planned P3 — today `ol.stepper` with actors in bold | The order of token exchanges is the security argument. |
+| An authentication flow | `text/sequence` | The order of token exchanges is the security argument. |
 | Permissions by role | `table` with roles as columns and actions as rows | A grid shows over-granted roles. |
 | Who can access what data | `table` with data class, roles and justification | Auditors read rows. |
 | Secrets and their rotation | `table data-sortable` with secret, owner and last rotated | Sorting by age finds stale secrets. |

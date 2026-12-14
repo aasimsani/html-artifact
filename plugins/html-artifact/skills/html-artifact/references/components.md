@@ -123,7 +123,7 @@ For a state machine, a dependency graph or more than 12 nodes, write `script typ
 
 Both kinds add a legend when a line style, a colour or a shape carries meaning, and a `details.alt` with the same facts as text. Hovering or focusing a node dims everything it doesn't touch.
 
-Hand-draw SVG inside `figure.diagram` only for a shape the text can't express, such as a sequence diagram with lifelines. The kit adds arrowheads to every `.edge`, a Copy SVG button, and a detail panel for nodes that carry `data-detail`.
+A sequence diagram with lifelines has its own text block, `text/sequence`, which `types/sequence.md` documents. Hand-draw SVG inside `figure.diagram` only for a shape no text block can express, such as layered bands. The kit adds arrowheads to every `.edge`, a Copy SVG button, and a detail panel for nodes that carry `data-detail`.
 
 ```html
 <figure class="diagram">
