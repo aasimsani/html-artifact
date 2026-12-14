@@ -93,3 +93,28 @@ test('a .fo label inside foreignObject wraps to fit its box', async () => {
   assert.equal(r.align, 'center');
   assert.ok(r.pad >= 8, 'label needs 8px of padding');
 });
+
+test('a flow label fits its gap word by word and sits above the arrow', async () => {
+  const long = fixture(doc(`<figure class="flow"><ol>
+    <li>Staff in /admin<small>assign the role</small></li>
+    <li data-label="role_name = implementation">Room membership<small>no seat used</small></li>
+    <li data-label="room login">Consultant<small>past the IP allowlist</small></li>
+    <li data-label="Admin minus 7">Customer app<small>every write posts to Slack</small></li>
+  </ol></figure>`), 'long-label');
+  const p = await browser.open(long.url, { width: 1280 });
+  const r = await p.eval(`(() => { const ctx = document.createElement('canvas').getContext('2d');
+    return [...document.querySelectorAll('.flow li[data-label]')].map(li => {
+      const a = getComputedStyle(li, '::after'), b = getComputedStyle(li, '::before');
+      ctx.font = a.font;
+      const word = Math.max(...li.dataset.label.split(' ').map(w => ctx.measureText(w).width));
+      const gap = li.getBoundingClientRect().left - li.previousElementSibling.getBoundingClientRect().right;
+      const room = gap - parseFloat(a.paddingLeft) - parseFloat(a.paddingRight);
+      const labelBottom = parseFloat(a.top) + parseFloat(a.height), arrowTop = li.offsetHeight / 2 - parseFloat(b.height) / 2;
+      return { word, room, labelBottom, arrowTop };
+    }); })()`);
+  await p.close();
+  for (const g of r) {
+    assert.ok(g.room >= g.word, JSON.stringify(g));
+    assert.ok(g.labelBottom <= g.arrowTop, JSON.stringify(g));
+  }
+});
