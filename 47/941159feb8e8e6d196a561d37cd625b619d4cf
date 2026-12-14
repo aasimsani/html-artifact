@@ -1,0 +1,31 @@
+research/demo/p2-erd.html
+  s_eeae96ce1e9642::t_5700fc5eea1fd0 102,123,125,136,140
+research/demo/p4-zones.html
+  s_eeae96ce1e9642::t_5700fc5eea1fd0 10,25-32,40-56,64-68,72-83,91-95,99-110,118-123,128-141,145,818-837
+research/demo/p6-charts.html
+  s_eeae96ce1e9642::t_5700fc5eea1fd0 22-29,37,47,56,66,75,85,96
+research/roundup_technical-diagrams.html
+  s_eeae96ce1e9642::t_5700fc5eea1fd0 18,1055-1074
+research/demo/p1-graph.html
+  s_eeae96ce1e9642::t_5700fc5eea1fd0 9
+research/demo/p5-codemaps.html
+  s_eeae96ce1e9642::t_5700fc5eea1fd0 10,164,247
+research/demo/p3-sequence.html
+  s_eeae96ce1e9642::t_5700fc5eea1fd0 10,818-837
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "47941159feb8e8e6d196a561d37cd625b619d4cf",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
