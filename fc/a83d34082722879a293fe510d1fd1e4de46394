@@ -1,0 +1,39 @@
+plugins/html-artifact/skills/html-artifact/scripts/render.mjs
+  s_eeae96ce1e9642::t_88e4d727b47460 37-38
+plugins/html-artifact/skills/html-artifact/scripts/data.mjs
+  s_eeae96ce1e9642::t_db3ee63d493b71 123,208-222,228-230,232,244-245,260-262
+plugins/html-artifact/tests/serve.test.mjs
+  s_eeae96ce1e9642::t_fc5279cdef9a32 9,13-14,100-102
+  s_eeae96ce1e9642::t_da744f436b8d7c 1-8,10-11,15-99,103-107,127
+  s_eeae96ce1e9642::t_2d98c9460a263c 12,108-126
+plugins/html-artifact/tests/data.test.mjs
+  s_eeae96ce1e9642::t_8cc7cdc2b66337 219-225
+plugins/html-artifact/skills/html-artifact/components/live.js
+  s_eeae96ce1e9642::t_63f3802501ceb3 10-18,20,44-48,51,56-66
+plugins/html-artifact/skills/html-artifact/components/data.css
+  s_eeae96ce1e9642::t_63f3802501ceb3 8
+research/plan-live-data.md
+  s_eeae96ce1e9642::t_2902e59f744df3 47-54
+plugins/html-artifact/skills/html-artifact/scripts/serve.mjs
+  s_eeae96ce1e9642::t_9d218a186246a6 1-90
+plugins/html-artifact/skills/html-artifact/references/components.md
+  s_eeae96ce1e9642::t_14e47215b1bb9f 225-226
+plugins/html-artifact/skills/html-artifact/references/types/data.md
+  s_eeae96ce1e9642::t_f0247ab48194f6 49-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "fca83d34082722879a293fe510d1fd1e4de46394",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
