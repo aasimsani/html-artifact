@@ -68,6 +68,22 @@ export function renderGraph(src, title = 'Diagram') {
   if (count > 40) problems.push(`${count} nodes is too many to read. Keep a graph to 40, and split the rest into a second one`);
   problems.push(...sizeProblems(nodes, edges, 36));
 
+  const name = id => esc(nodes.get(id).label);
+  const alt = machine
+    ? `<details class="alt"><summary>As text</summary><table><thead><tr><th>From</th><th>Event</th><th>Guard</th><th>Action</th><th>To</th></tr></thead><tbody>${edges
+      .map(e => `<tr><td>${name(e.from)}</td>${transition(e.label).map(c => `<td>${esc(c)}</td>`).join('')}<td>${name(e.to)}</td></tr>`).join('')}</tbody></table></details>`
+    : outline(nodes, edges);
+  const states = [[START, 'start', 'initial state'], [END, 'end', 'final state']].filter(([id]) => nodes.has(id)).map(([, c, w]) => [c, w]);
+  // A state is a rounded box, so a state machine's boxes get rounder corners.
+  const svg = drawGraph({ nodes, edges, clusters, member, direction }, title, { rx: machine ? 14 : 6, legend: legend(nodes, edges, states), alt });
+  return { svg, problems };
+}
+
+// Lay out parsed nodes and edges and draw them, so a renderer that builds its graph from data (code maps,
+// lineage) draws the same boxes as text/graph. A node's kinds become classes on its box, a cluster is
+// { id, label } and `member` maps a node id to its cluster. The legend and the text alternative default to
+// the ones text/graph uses.
+export function drawGraph({ nodes, edges, clusters = [], member = new Map(), direction = 'TB' }, title, { rx = 6, legend: lg = legend(nodes, edges), alt = outline(nodes, edges) } = {}) {
   const res = layered({
     nodes: [...nodes.values()].map(n => (n.pseudo ? { id: n.id, w: 20, h: 20 } : { id: n.id, w: width(n), h: nodeHeight(n), cluster: member.get(n.id) })),
     edges: edges.map(e => ({ from: e.from, to: e.to, label: e.label ? { w: labelWidth(e.label), h: 18 } : undefined })),
@@ -82,18 +98,9 @@ export function renderGraph(src, title = 'Diagram') {
     const b = box.get(n.id), [cx, cy] = [r1(b.cx), r1(b.cy)];
     if (n.id === START) return `<g class="node start" data-id="${START}"><circle cx="${cx}" cy="${cy}" r="7"/></g>`;
     if (n.id === END) return `<g class="node end" data-id="${END}"><circle cx="${cx}" cy="${cy}" r="9"/><circle cx="${cx}" cy="${cy}" r="5"/></g>`;
-    // A state is a rounded box, so a state machine's boxes get rounder corners.
-    return nodeTag({ ...n, x: r1(b.x), y: r1(b.y), w: b.w, h: b.h }, machine ? 14 : 6);
+    return nodeTag({ ...n, x: r1(b.x), y: r1(b.y), w: b.w, h: b.h }, rx);
   });
-
   const W = Math.ceil(res.width), H = Math.ceil(res.height);
-  const name = id => esc(nodes.get(id).label);
-  const alt = machine
-    ? `<details class="alt"><summary>As text</summary><table><thead><tr><th>From</th><th>Event</th><th>Guard</th><th>Action</th><th>To</th></tr></thead><tbody>${edges
-      .map(e => `<tr><td>${name(e.from)}</td>${transition(e.label).map(c => `<td>${esc(c)}</td>`).join('')}<td>${name(e.to)}</td></tr>`).join('')}</tbody></table></details>`
-    : outline(nodes, edges);
-  const states = [[START, 'start', 'initial state'], [END, 'end', 'final state']].filter(([id]) => nodes.has(id)).map(([, c, w]) => [c, w]);
-  const svg = `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">\n`
-    + `${[...groups, ...paths, ...boxes, ...labels].join('\n')}\n</svg></div>${legend(nodes, edges, states)}${alt}`;
-  return { svg, problems };
+  return `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">\n`
+    + `${[...groups, ...paths, ...boxes, ...labels].join('\n')}\n</svg></div>${lg}${alt}`;
 }

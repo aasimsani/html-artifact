@@ -151,8 +151,8 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Table sizes and growth | `table data-sortable` with rows, bytes and growth | Sorting by growth finds the next problem table. |
 | Index usage | `table data-sortable` with scans, size and last used | Unused large indexes stand out after sorting. |
 | A slow query plan | `pre` with the plan, plus `ol.chain` of the costly nodes | The plan is evidence, and the chain explains it. |
-| Data lineage across models | `figure.lineage` · planned P5 — today `figure.diagram` with layered grid rows | Upstream on the left and downstream on the right show the blast radius. |
-| Column-level lineage for one model | `figure.lineage` · planned P5 — today a `table` with source column, transform and target column | The table stays exact when lines would tangle. |
+| Data lineage across models | `figure.lineage` with `data-focus` and `data-hops` | Upstream on the left and downstream on the right show the blast radius. |
+| Column-level lineage for one model | a `table` with source column, transform and target column | The table stays exact when lines would tangle. |
 | A medallion pipeline | `text/diagram` with `zone` lines | Zones show which layer each table belongs to. |
 | A streaming topology | `figure.diagram` with topics as `[queue]` nodes | Pills for topics and boxes for processors separate data from compute. |
 | Data quality test results | `table.findings`, or `dl.stats` of passed and failed | Failing checks get a row each, with the model they test. |
@@ -206,10 +206,10 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | A code change under review | `div.annotated` with a `pre.diff` and `ol.notes` | Notes sit beside the lines they discuss. |
 | Review findings | `table.findings` with one toned row per finding | Severity and file in one row make triage fast. |
 | Risk by file in a large change | `ol.risk` with `--w` per file | Bar width ranks where to review first. |
-| Where a change lands in the codebase | `figure.atlas data-changed` · planned P5 — today `table` of changed files grouped by module | Highlighted groups show the blast radius on the map. |
-| The shape of an unfamiliar repo | `figure.atlas` · planned P5 — today `ul.mindmap` of top-level modules | A map of modules orients a new reader. |
-| What a function calls | `figure.calls` · planned P5 — today `figure.diagram` with the callees in one row | The call graph shows what a change could break. |
-| Who calls a function | `figure.calls` · planned P5 — today `table` of callers with file and line | Callers are the blast radius of a signature change. |
+| Where a change lands in the codebase | `figure.atlas data-changed` | Highlighted groups show the blast radius on the map. |
+| The shape of an unfamiliar repo | `figure.atlas` | A map of modules orients a new reader. |
+| What a function calls | `figure.calls` | The call graph shows what a change could break. |
+| Who calls a function | `figure.calls data-direction="callers"` | Callers are the blast radius of a signature change. |
 | Module dependency layers | `text/graph` with `direction = LR` | Layers show which direction imports go. |
 | Circular imports | `text/graph` with the cycle edges marked `[problem]` | A cycle in the crit tone is the finding. |
 | A class hierarchy | `ul.mindmap`, or a nested list | Inheritance is a tree. |

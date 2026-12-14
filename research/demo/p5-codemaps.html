@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund rework — blast radius</title>
+<style data-component="shell">:root{color-scheme:light;--bg:#fafaf7;--bg-elev:#ffffff;--bg-sunken:#f3f2ed;--rule:#e2e0d6;--rule-strong:#cdcabd;--ink:#1e1d1a;--ink-2:#4a473f;--ink-3:#6f6b60;--ink-4:#a8a496;--accent:#4338ca;--accent-soft:#eef0fb;--sev-crit:#b91c1c;--sev-crit-bg:#fbecec;--sev-high:#b45309;--sev-high-bg:#fdf3e3;--sev-med:#8a6a08;--sev-med-bg:#fbf6dc;--sev-low:#1d4ed8;--sev-low-bg:#e9eefe;--sev-good:#166534;--sev-good-bg:#e3f1e6;--sev-q:#6d28d9;--sev-q-bg:#efe9fb;--diff-add:#dff3df;--diff-add-2:#b8e1b8;--diff-del:#f8d4d4;--diff-del-2:#ecb4b4;--diff-hunk:#e9e8e0;--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--serif:"Newsreader","Source Serif Pro",Charter,Georgia,serif;--shadow:0 8px 28px rgba(30,29,26,.14);}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}}:root[data-theme="dark"]{color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}[data-tone="crit"]{--tone:var(--sev-crit);--tone-bg:var(--sev-crit-bg);}[data-tone="high"]{--tone:var(--sev-high);--tone-bg:var(--sev-high-bg);}[data-tone="med"]{--tone:var(--sev-med);--tone-bg:var(--sev-med-bg);}[data-tone="low"]{--tone:var(--sev-low);--tone-bg:var(--sev-low-bg);}[data-tone="good"]{--tone:var(--sev-good);--tone-bg:var(--sev-good-bg);}[data-tone="q"]{--tone:var(--sev-q);--tone-bg:var(--sev-q-bg);}[data-tone="nit"]{--tone:var(--ink-3);--tone-bg:var(--bg-sunken);}*,*::before,*::after{box-sizing:border-box;}html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:24px;}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);font-feature-settings:"ss01","cv11";}.masthead{max-width:1240px;margin:0 auto;padding:56px 24px 8px;}.page{max-width:1240px;margin:0 auto;padding:0 24px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;}main{min-width:0;}main > section{padding:40px 0;border-top:1px solid var(--rule);}main > section:first-child{border-top:0;padding-top:16px;}nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding-top:16px;font-size:13px;}nav.toc a{display:block;padding:5px 10px;color:var(--ink-3);text-decoration:none;border-left:2px solid var(--rule);line-height:1.35;}nav.toc a:hover{color:var(--ink);}nav.toc a[aria-current="true"]{color:var(--ink);border-left-color:var(--accent);}h1{font:500 clamp(34px,5vw,54px)/1.06 var(--serif);letter-spacing:-.02em;margin:10px 0 18px;text-wrap:balance;}h2{font:500 clamp(26px,3.4vw,36px)/1.12 var(--serif);letter-spacing:-.015em;margin:6px 0 14px;text-wrap:balance;}h3{font:600 17px/1.35 var(--sans);margin:30px 0 8px;}h4{font:600 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:24px 0 8px;}.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0;}.lede{font:400 19px/1.5 var(--serif);color:var(--ink-2);max-width:68ch;margin:0 0 20px;}main p,main li{max-width:72ch;overflow-wrap:break-word;}main ul,main ol{padding-left:1.3em;}main li + li{margin-top:4px;}a{color:var(--accent);text-underline-offset:2px;}strong{font-weight:600;}hr{border:0;border-top:1px solid var(--rule);margin:32px 0;}blockquote{margin:12px 0;padding:2px 16px;max-width:72ch;border-left:3px solid var(--rule-strong);color:var(--ink-2);}code{font:.88em var(--mono);background:var(--bg-sunken);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere;}pre{font:13px/1.55 var(--mono);background:var(--bg-sunken);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:16px 0;overflow-x:auto;max-width:100%;}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal;}table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:16px 0;}th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--rule);}th{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);border-bottom:2px solid var(--rule-strong);}th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;}tbody tr:hover{background:var(--bg-sunken);}svg,img,video{max-width:100%;height:auto;}figure{margin:24px 0;}figcaption{font-size:13px;color:var(--ink-3);margin-top:8px;}[data-theme-toggle]{position:fixed;top:12px;right:12px;z-index:20;font:12px var(--mono);color:var(--ink-2);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:999px;padding:5px 12px;cursor:pointer;}[data-theme-toggle]:hover{color:var(--ink);}:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}@media (max-width:900px){.page{grid-template-columns:minmax(0,1fr);gap:0;}nav.toc{display:none;}.masthead{padding-top:48px;}}@media print{nav.toc,[data-theme-toggle]{display:none;}.page{display:block;}:root{--bg:#fff;--bg-sunken:#f5f5f5;--ink:#000;}main > section{break-inside:avoid-page;}}</style>
+<style data-component="review">main > section{position:relative;}.rv-check{position:absolute;top:40px;right:0;display:flex;gap:6px;align-items:center;font:12px var(--mono);color:var(--ink-3);cursor:pointer;user-select:none;}main > section:first-child > .rv-check{top:16px;}.rv-check input{accent-color:var(--accent);margin:0;}main > section.rv-done > :not(.rv-ui){opacity:.55;}main > section.rv-done > .eyebrow{text-decoration:line-through;}nav.toc a.rv-done::after{content:" ✓";color:var(--sev-good);}.rv-add{margin-top:20px;font:12px var(--mono);color:var(--ink-3);background:none;border:1px dashed var(--rule-strong);border-radius:6px;padding:6px 12px;cursor:pointer;}.rv-add:hover{color:var(--ink);border-color:var(--ink-3);}.rv-form{margin-top:16px;}.rv-editor{display:grid;gap:10px;}.rv-sevs{display:flex;flex-wrap:wrap;gap:6px;}.rv-pill{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-pill[aria-pressed="true"]{background:var(--tone-bg);color:var(--tone);border-color:var(--tone);}.rv-editor textarea,.rv-drawer textarea{width:100%;font:14px/1.5 var(--sans);color:var(--ink);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:6px;padding:8px 10px;resize:vertical;}.rv-actions,.rv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-btn{font:13px var(--sans);padding:5px 12px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);cursor:pointer;}.rv-primary{background:var(--accent);border-color:var(--accent);color:var(--bg);}.rv-danger{color:var(--sev-crit);}.rv-cards:not(:empty){display:grid;gap:10px;margin-top:20px;}.rv-card{border:1px solid var(--rule);border-left:3px solid var(--tone);background:var(--bg-elev);border-radius:6px;padding:10px 12px;font-size:14px;max-width:72ch;}.rv-card.rv-addressed{opacity:.55;}.rv-card.rv-outdated{border-style:dashed;border-left-style:solid;}.rv-card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-spacer{flex:1;}.rv-badge{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--tone);background:var(--tone-bg);padding:1px 7px;border-radius:4px;}.rv-flag{color:var(--ink-3);background:var(--bg-sunken);}.rv-link{font:12px var(--mono);color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;gap:4px;align-items:center;}.rv-link:hover{color:var(--ink);}.rv-quote{margin:8px 0 0;padding:2px 0 2px 10px;border-left:2px solid var(--rule-strong);color:var(--ink-2);font:italic 14px/1.5 var(--serif);}.rv-body{margin-top:6px;white-space:pre-wrap;overflow-wrap:break-word;}mark.rv-mark{background:var(--tone-bg);color:inherit;border-bottom:2px solid var(--tone);padding:0 1px;cursor:pointer;}mark.rv-mark:hover,mark.rv-mark.rv-flash{filter:brightness(.92);}:root[data-theme="dark"] mark.rv-mark:hover,:root[data-theme="dark"] mark.rv-mark.rv-flash{filter:brightness(1.25);}.rv-helper{position:fixed;z-index:40;font:600 12px var(--sans);padding:5px 10px;border-radius:6px;border:0;background:var(--ink);color:var(--bg);box-shadow:var(--shadow);cursor:pointer;}.rv-popover{position:fixed;z-index:41;width:min(380px,calc(100vw - 16px));background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:8px;padding:12px;box-shadow:var(--shadow);}.rv-popover .rv-quote{margin:0 0 10px;max-height:6em;overflow:auto;}.rv-helper[hidden],.rv-popover[hidden]{display:none;}.rv-tray{position:fixed;right:16px;bottom:16px;z-index:30;font:13px var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);box-shadow:var(--shadow);cursor:pointer;}.rv-tray b{margin-left:4px;padding:0 7px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;}.rv-drawer{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(480px,100vw);display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg-elev);border-left:1px solid var(--rule-strong);box-shadow:var(--shadow);transform:translateX(105%);visibility:hidden;transition:transform .2s cubic-bezier(.22,.61,.36,1),visibility 0s .2s;}.rv-drawer.rv-open{transform:none;visibility:visible;transition:transform .2s cubic-bezier(.22,.61,.36,1);}.rv-drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;}.rv-drawer select{font:13px var(--sans);padding:5px 8px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);}.rv-drawer textarea{flex:1;font:12.5px/1.5 var(--mono);resize:none;}.rv-close{border:0;font-size:20px;line-height:1;padding:2px 8px;}@media (max-width:900px){.rv-check{position:static;margin-bottom:8px;}}@media print{.rv-ui:not(.rv-cards){display:none !important;}}.rv-inline{font:12px var(--mono);color:var(--ink-2);display:inline-flex;gap:6px;align-items:center;}.rv-inline input{accent-color:var(--sev-crit);margin:0;}.rv-editor textarea.rv-suggestion{font:13px/1.5 var(--mono);background:var(--bg-sunken);}.rv-suggested{margin:8px 0 0;font-size:12.5px;}.rv-send-status{margin:0;font-size:13px;color:var(--ink-3);flex:1;min-width:160px;}.rv-kinds,.rv-qlabels{display:flex;flex-wrap:wrap;gap:6px;}.rv-kind{font:12px var(--sans);padding:3px 10px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-kind[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);}.rv-qlabel{font:12px var(--mono);padding:2px 9px;border-radius:999px;border:1px dashed var(--rule-strong);background:none;color:var(--ink-3);cursor:pointer;}.rv-qlabel[aria-pressed="true"]{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}.rv-editor textarea[hidden]{display:none;}mark.rv-mark[data-kind="delete"]{text-decoration:line-through;text-decoration-color:var(--sev-crit);}mark.rv-mark[data-kind="replace"]{border-bottom-style:dashed;}.rv-tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);}.rv-tabs button{font:600 13px var(--sans);padding:6px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-3);cursor:pointer;}.rv-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);}.rv-list{display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;}.rv-list[hidden],.rv-export[hidden]{display:none;}.rv-export{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;}.rv-list-item{display:grid;gap:3px;text-align:left;font:14px/1.4 var(--sans);color:var(--ink);padding:8px 10px;border:1px solid var(--rule);border-left:3px solid var(--tone);border-radius:6px;background:var(--bg);cursor:pointer;}.rv-list-item small{font:12px var(--mono);color:var(--ink-3);}.rv-list-item q{font:italic 14px var(--serif);color:var(--ink-2);}.rv-list-item .rv-badge{justify-self:start;}.rv-list-body{white-space:pre-wrap;}.rv-empty{color:var(--ink-3);font-size:14px;}.rv-general{align-self:flex-start;}.rv-notice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:var(--shadow);}.rv-changed-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 10px;padding:6px 10px;border-radius:6px;font-size:13px;color:var(--sev-high);background:var(--sev-high-bg);}.rv-diff{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;font-size:14px;line-height:1.6;background:var(--bg-elev);}.rv-diff[hidden]{display:none;}.rv-diff ins{text-decoration:none;background:var(--diff-add-2);}.rv-diff del{background:var(--diff-del-2);}.rv-tray{transition:opacity .15s,transform .15s;}.rv-tray.rv-tucked{opacity:0;transform:translateY(12px);pointer-events:none;}</style>
+<style data-component="code">:root{--hl-k:#6d28d9;--hl-s:#047857;--hl-c:#6f6b60;--hl-b:#0e7490;--hl-n:#b45309;--hl-d:#be185d;--hl-t:#1e40af;}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hl-k:#c4a8f5;--hl-s:#7bd88f;--hl-c:#9a968a;--hl-b:#67c6d8;--hl-n:#f2b46b;--hl-d:#f08fc0;--hl-t:#93b4f8;}}:root[data-theme="dark"]{--hl-k:#c4a8f5;--hl-s:#7bd88f;--hl-c:#9a968a;--hl-b:#67c6d8;--hl-n:#f2b46b;--hl-d:#f08fc0;--hl-t:#93b4f8;}pre[data-src]::before{content:attr(data-src);display:block;margin-bottom:8px;font:600 12px var(--mono);color:var(--ink-3);}pre[data-src][data-lines]::before{content:attr(data-src) ":" attr(data-lines);}pre.diff{padding:0;}pre.diff[data-file]::before{content:attr(data-file);display:block;position:sticky;left:0;padding:8px 16px;font:600 12px var(--mono);color:var(--ink-2);background:var(--bg-elev);border-bottom:1px solid var(--rule);}pre.diff code{display:block;padding:8px 0;}pre.diff .ln{display:block;min-width:max-content;padding:0 16px;}pre.diff .ln.add{background:var(--diff-add);}pre.diff .ln.del{background:var(--diff-del);}pre.diff .ln.hunk{background:var(--diff-hunk);color:var(--ink-3);}.hl-k{color:var(--hl-k);font-weight:500;}.hl-s{color:var(--hl-s);}.hl-c{color:var(--hl-c);font-style:italic;}.hl-b{color:var(--hl-b);}.hl-n{color:var(--hl-n);}.hl-d{color:var(--hl-d);font-weight:500;}.hl-t{color:var(--hl-t);}.annotated{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,2fr);gap:4px 14px;align-items:start;margin:20px 0;scroll-margin-top:24px;}.annotated > .anno-tools{grid-column:1;display:flex;justify-content:flex-end;}.annotated > pre,.annotated > .split{grid-column:1;margin:0;}.annotated > .notes{grid-column:2;grid-row:1 / span 3;}.annotated.viewed > pre,.annotated.viewed > .split{opacity:.6;}.anno-tools button{font:12px var(--mono);padding:2px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.ln a.mark,.notes .mark{display:inline-block;min-width:26px;margin-left:8px;padding:0 5px;border-radius:9px;text-align:center;font:600 12px/18px var(--mono);text-decoration:none;color:var(--bg);background:var(--ink-2);}.notes .mark{margin:0 6px 0 0;}.ln[data-note]{box-shadow:inset 3px 0 var(--ink-2);}.notes{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;}main .notes > li{margin:0;max-width:none;padding:8px 10px;border-left:3px solid var(--tone,var(--rule-strong));background:var(--tone-bg,var(--bg-elev));border-radius:0 6px 6px 0;scroll-margin-top:24px;}.notes > li > b{font:600 12px var(--mono);text-transform:uppercase;color:var(--tone,var(--ink-2));}.notes > li.active{outline:2px solid var(--tone,var(--accent));}.split{display:grid;grid-template-columns:1fr 1fr;overflow-x:auto;font:13px/1.55 var(--mono);background:var(--bg-sunken);border:1px solid var(--rule);border-radius:6px;}.split .side{padding:8px 0;min-width:0;overflow-x:auto;}.split .side.old{border-right:1px solid var(--rule);}.split .ln{display:block;min-width:max-content;padding:0 12px;white-space:pre;}.split .ln.add{background:var(--diff-add);}.split .ln.del{background:var(--diff-del);}.split .ln.hunk{background:var(--diff-hunk);color:var(--ink-3);}@media (max-width:900px){.annotated{grid-template-columns:minmax(0,1fr);}.annotated > .notes{grid-column:1;grid-row:auto;}}nav.files{margin:16px 0;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg-elev);font-size:14px;}.files-head{margin:0 0 6px;}.files-head .count{font:12px var(--mono);color:var(--ink-3);}nav.files ul{list-style:none;margin:0;padding:0;columns:2 260px;}nav.files li{margin:2px 0;}nav.files input{accent-color:var(--accent);margin-right:6px;}nav.files a{font:13px var(--mono);}table.findings td:first-child{font:600 13px var(--mono);white-space:nowrap;}table.findings tr[data-tone] td:nth-child(2){font:600 12px var(--mono);text-transform:uppercase;color:var(--tone);white-space:nowrap;}table.findings tr[data-tone] td:first-child{border-left:3px solid var(--tone);}.risk{list-style:none;margin:16px 0;padding:0;display:grid;gap:6px;}main .risk > li{max-width:none;margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:8px 10px;border:1px solid var(--rule);border-left:4px solid var(--tone,var(--ink-3));border-radius:6px;font-size:14px;color:var(--ink-2);background:linear-gradient(to right,var(--tone-bg,var(--bg-sunken)) calc(var(--w,0) * 1%),var(--bg-elev) 0);}.risk code{background:none;padding:0;font-weight:600;color:var(--ink);}</style>
+<style data-component="diagram">.flow > ol{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;}.flow > ol + ol{margin-top:20px;}main .flow li{--gap:56px;position:relative;flex:1 1 0;min-width:0;max-width:none;margin:0 0 0 var(--gap);padding:10px 12px;font:600 14px/1.3 var(--sans);overflow-wrap:anywhere;background:var(--tone-bg,var(--bg-elev));border:1px solid var(--tone,var(--rule-strong));border-radius:6px;}main .flow li:first-child{margin-left:0;}main .flow li[data-label]{--gap:112px;}.flow > ol:has(li[data-label]){padding-top:16px;}.flow li small{display:block;margin-top:4px;font:400 12px/1.4 var(--mono);color:var(--ink-3);}.flow li + li::before{content:"→";position:absolute;left:calc(-1 * var(--gap));width:var(--gap);top:50%;transform:translateY(-50%);text-align:center;font:20px/1 var(--sans);color:var(--ink-3);}.flow li[data-label]::after{content:attr(data-label);position:absolute;left:calc(-1 * var(--gap));width:var(--gap);bottom:calc(50% + 12px);box-sizing:border-box;padding:0 4px;text-align:center;font:12px/1.2 var(--mono);color:var(--ink-2);overflow-wrap:anywhere;}@media (max-width:700px){.flow > ol{flex-direction:column;}main .flow li{margin:40px 0 0;}main .flow li:first-child{margin-top:0;}.flow li + li::before{content:"↓";left:0;top:-32px;width:24px;transform:none;}.flow li[data-label]::after{left:28px;top:-28px;bottom:auto;width:auto;padding:0;text-align:left;}}.diagram{margin:24px 0;}.diagram svg{display:block;width:100%;height:auto;color:var(--ink-2);overflow:visible;}.diagram .node rect,.diagram .node path,.diagram .node ellipse,.diagram .node circle,.diagram .node polygon{fill:var(--bg-elev);stroke:currentColor;stroke-width:1.5;}.diagram .node.hot rect,.diagram .node.hot path,.diagram .node.hot ellipse{fill:var(--accent-soft);stroke:var(--accent);}.diagram .node.problem rect,.diagram .node.problem path,.diagram .node.problem ellipse{fill:var(--sev-crit-bg);stroke:var(--sev-crit);}.diagram .node.external rect,.diagram .node.external path{stroke-dasharray:5 4;}.diagram .node.store path,.diagram .node.store ellipse{fill:var(--bg-sunken);}.diagram .node[data-tone] rect,.diagram .node[data-tone] path{fill:var(--tone-bg);stroke:var(--tone);}.diagram .node[data-detail]{cursor:pointer;}.diagram .node:focus{outline:none;}.diagram .node:focus-visible rect,.diagram .node:focus-visible path,.diagram .node:focus-visible circle,.diagram .node.open rect,.diagram .node.open path{stroke-width:3;}.diagram svg.focusing :is(.node,.edge,[data-from]):not(.near){opacity:.2;}.diagram .cluster rect{fill:var(--bg-sunken);stroke:var(--rule-strong);stroke-width:1;}.diagram .cluster text{font-size:12px;fill:var(--ink-3);text-anchor:start;}.diagram .node.start circle,.diagram .node.end circle + circle{fill:var(--ink);stroke:none;}.diagram .node.end circle{fill:var(--bg-elev);stroke:var(--ink);}.diagram text{font:13px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:middle;}.diagram text.sub{fill:var(--ink-3);font-size:12px;}.diagram .edge{fill:none;stroke:currentColor;stroke-width:1.5;}.diagram .edge.async{stroke-dasharray:6 4;}.diagram .edge.fallback{stroke-dasharray:2 4;}.diagram .edge.hot{stroke:var(--accent);stroke-width:2.5;}.diagram .edge.problem{stroke:var(--sev-crit);}.diagram .label rect{fill:var(--bg-elev);stroke:none;}.diagram .label text{fill:var(--ink-2);font-size:12px;}.diagram .arrowhead{fill:currentColor;}.diagram .detail{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0;font-size:14px;max-width:72ch;}.diagram .detail b{display:block;font:600 12px var(--mono);text-transform:uppercase;color:var(--accent);}.diagram .tools{display:flex;gap:8px;margin-top:6px;}.diagram .copy-svg{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.diagram .scroll{overflow-x:auto;}.diagram .scroll svg{width:auto;max-width:none;}.diagram .zone rect{fill:none;stroke:var(--ink-3);stroke-width:1.25;}.diagram .zone.external rect{stroke-dasharray:6 4;}.diagram .zone.boundary rect{stroke:var(--sev-crit);stroke-width:1.5;stroke-dasharray:10 5;}.diagram .zone text{font-size:12px;fill:var(--ink-2);text-anchor:start;}.diagram .zone rect.tag{fill:var(--bg);stroke:none;}.diagram .zone text[text-anchor="end"]{text-anchor:end;}.diagram .zone.boundary text{fill:var(--sev-crit);}.diagram .legend svg{display:inline-block;width:28px;height:14px;margin-right:6px;vertical-align:middle;}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:var(--ink-3);}.legend .sw{display:inline-block;width:22px;height:0;margin-right:6px;vertical-align:middle;border-top:2px solid var(--ink-2);}.legend .sw.async{border-top-style:dashed;}.legend .sw.fallback{border-top-style:dotted;}.legend .sw.line.hot{border-top-color:var(--accent);}.legend .sw.line.problem{border-top-color:var(--sev-crit);}.legend .sw.box{width:16px;height:10px;border:1.5px solid var(--ink-2);border-radius:2px;background:var(--bg-elev);}.legend .sw.box.hot{border-color:var(--accent);background:var(--accent-soft);}.legend .sw.box.problem{border-color:var(--sev-crit);background:var(--sev-crit-bg);}.legend .sw.box.external{border-style:dashed;}.legend .sw.box.store{border-radius:50% / 30%;background:var(--bg-sunken);}.legend .sw.box.queue{border-radius:6px;}.legend .sw.start,.legend .sw.end{width:10px;height:10px;border:0;border-radius:50%;background:var(--ink);}.legend .sw.end{box-shadow:0 0 0 2px var(--bg-elev),0 0 0 3.5px var(--ink);}figure .alt{margin-top:8px;font-size:14px;}figure .alt summary{cursor:pointer;font:12px var(--mono);color:var(--ink-3);}figure .alt ul{margin:6px 0 0;padding-left:20px;}figure .alt table{margin-top:6px;}@media print{figure.diagram{break-inside:avoid;}.diagram .scroll{overflow:visible;}.diagram .scroll svg{width:100%;max-width:100%;height:auto;}.diagram .tools{display:none;}}.diagram .fo{box-sizing:border-box;width:100%;height:100%;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;font:600 13px/1.25 var(--sans);color:var(--ink);overflow-wrap:anywhere;overflow:hidden;}.diagram .fo small{font:400 12px/1.3 var(--mono);color:var(--ink-3);}</style>
+<style data-component="codemap">.diagram .node.focus rect,.diagram .node.focus path{stroke-width:3;}.diagram .node.far,.diagram .edge.far{opacity:.4;}.diagram .node.seed rect{fill:var(--bg-sunken);}.diagram .node.snapshot rect{stroke-dasharray:5 3;}.diagram .edge.back{stroke-dasharray:6 4;}.diagram .edge.faint{opacity:.45;}.legend .sw.box.focus{border-width:3px;}.legend .sw.box.far{opacity:.4;}.legend .sw.box.seed{background:var(--bg-sunken);}.legend .sw.box.snapshot{border-style:dashed;}.legend .sw.back{border-top-style:dashed;}.legend .sw.faint{opacity:.45;}figure .provenance{margin:6px 0 0;font:12px var(--mono);color:var(--ink-3);}figure .provenance.stale{color:var(--sev-high);}</style>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Change review · shopfront refunds · 2026-12-14</p>
+  <h1>The refund rework touches two API groups and one failing dbt model, and nothing in the web app.</h1>
+  <p class="lede">The build drew every figure on this page from a tool's own output: a CodeGraph recording, a dbt manifest with its run results, and an atlas map. Nobody placed a box, and each figure lists the same facts as text below it.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="atlas">
+  <p class="eyebrow">01 · Where it lands</p>
+  <h2>The change lands in the Orders and Payments groups of the API server.</h2>
+  <p>The first map shows the four containers and the third parties they call. The second opens every container one level, so each box is a group of files. A changed group turns hot, and the line under the map lists the files that no group owns.</p>
+  <figure class="atlas diagram" data-src="research/demo/data/atlas.html" data-depth="1" data-href="data/atlas.html"><div class="scroll"><svg viewBox="0 0 272 392" width="272" height="392" role="img" aria-label="shopfront at container level.">
+<path class="edge" d="M163,65C163,79 163,79 163,93C163,107 163,107 163,121" data-from="web" data-to="api"/>
+<path class="edge" d="M163,172C163,194.5 173,194.5 173,217C173,229 183,229 183,241" data-from="api" data-to="db"/>
+<path class="edge" d="M163,172C163,205 249.5,205 249.5,238C249.5,263.5 249.5,263.5 249.5,289C249.5,303 218.7,303 218.7,317C218.7,331 188,331 188,345" data-from="api" data-to="outside"/>
+<path class="edge" d="M69,289C69,303 128.5,303 128.5,317C128.5,331 188,331 188,345" data-from="worker" data-to="outside"/>
+<path class="edge" d="M117,172C117,182.5 63.5,182.5 63.5,193C63.5,215.5 29,215.5 29,238" data-from="api" data-to="worker"/>
+<path class="edge" d="M109,238C109,215.5 168.5,215.5 168.5,193C168.5,182.5 209,182.5 209,172" data-from="worker" data-to="api"/>
+<g class="node" data-id="web" data-detail="Next.js storefront and checkout"><rect x="115" y="14" width="96" height="51" rx="6"/><foreignObject x="115" y="14" width="96" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Web app<small>4 files</small></div></foreignObject></g>
+<g class="node" data-id="api" data-detail="REST API, auth and order logic"><rect x="109" y="121" width="108" height="51" rx="6"/><foreignObject x="109" y="121" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">API server<small>7 files</small></div></foreignObject></g>
+<g class="node" data-id="worker" data-detail="Background jobs on the queue"><rect x="21" y="238" width="96" height="51" rx="6"/><foreignObject x="21" y="238" width="96" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Worker<small>2 files</small></div></foreignObject></g>
+<g class="node store" data-id="db" data-detail="Orders, customers and payments"><path d="M135,248 a48,7 0 0 1 96,0 v31 a48,7 0 0 1 -96,0 z M135,248 a48,7 0 0 0 96,0"/><foreignObject x="135" y="253" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Postgres</div></foreignObject></g>
+<g class="node external" data-id="outside"><rect x="122" y="345" width="132" height="33" rx="6"/><foreignObject x="122" y="345" width="132" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Third parties</div></foreignObject></g>
+<g data-from="web" data-to="api"><g class="label"><rect x="124.5" y="84" width="77" height="18" rx="3"/><text x="163" y="93">calls · 9</text></g></g>
+<g data-from="api" data-to="db"><g class="label"><rect x="127" y="208" width="92" height="18" rx="3"/><text x="173" y="217">writes · 17</text></g></g>
+<g data-from="api" data-to="outside"><g class="label"><rect x="180.2" y="308" width="77" height="18" rx="3"/><text x="218.7" y="317">https · 5</text></g></g>
+<g data-from="worker" data-to="outside"><g class="label"><rect x="90" y="308" width="77" height="18" rx="3"/><text x="128.5" y="317">https · 3</text></g></g>
+<g data-from="api" data-to="worker"><g class="label"><rect x="14" y="184" width="99" height="18" rx="3"/><text x="63.5" y="193">enqueues · 3</text></g></g>
+<g data-from="worker" data-to="api"><g class="label"><rect x="158.5" y="184" width="20" height="18" rx="3"/><text x="168.5" y="193">6</text></g></g>
+</svg></div><p class="legend"><span><i class="sw line"></i>imports or calls, with a count</span><span><i class="sw box store"></i>data store</span><span><i class="sw box external"></i>third party</span></p><details class="alt"><summary>As text</summary><ul><li>Web app (4 files). Next.js storefront and checkout<ul><li>Web app → API server (calls · 9)</li></ul></li><li>API server (7 files). REST API, auth and order logic<ul><li>API server → Postgres (writes · 17)</li><li>API server → Third parties (https · 5)</li><li>API server → Worker (enqueues · 3)</li></ul></li><li>Worker (2 files). Background jobs on the queue<ul><li>Worker → Third parties (https · 3)</li><li>Worker → API server (6)</li></ul></li><li>Postgres. Orders, customers and payments</li><li>Third parties</li></ul></details><p class="provenance"><a href="data/atlas.html">Open the full map</a></p><figcaption>shopfront at container level.</figcaption></figure>
+  <figure class="atlas diagram" data-src="research/demo/data/atlas.html" data-depth="2" data-changed="api/orders/refund.ts api/payments/webhook.ts docs/refunds.md" data-href="data/atlas.html"><div class="scroll"><svg viewBox="0 0 884 827" width="884" height="827" role="img" aria-label="shopfront at group level, with this branch's changed groups marked.">
+<g class="cluster"><rect x="358.7" y="14" width="254" height="204" rx="8"/><text x="368.7" y="27">Web app</text></g>
+<g class="cluster"><rect x="232.1" y="246" width="287.7" height="353" rx="8"/><text x="242.1" y="259">API server</text></g>
+<g class="cluster"><rect x="14" y="502" width="200.1" height="222" rx="8"/><text x="24" y="515">Worker</text></g>
+<g class="cluster"><rect x="232.1" y="636" width="325.7" height="177" rx="8"/><text x="242.1" y="649">Third parties</text></g>
+<g class="cluster"><rect x="575.8" y="505" width="293.9" height="216" rx="8"/><text x="585.8" y="518">Postgres</text></g>
+<path class="edge" d="M550.7,97C550.7,111 498.7,111 498.7,125C498.7,139 446.7,139 446.7,153" data-from="pages" data-to="cart"/>
+<path class="edge" d="M446.7,204C446.7,214.5 452.3,214.5 452.3,225C452.3,251.5 457.9,251.5 457.9,278" data-from="cart" data-to="routes"/>
+<path class="edge" d="M550.7,97C550.7,111 558.9,111 558.9,125C558.9,139 567.2,139 567.2,153C567.2,178.5 567.2,178.5 567.2,204C567.2,241 457.9,241 457.9,278" data-from="pages" data-to="routes"/>
+<path class="edge" d="M550.7,97C550.7,125 586.2,125 586.2,153C586.2,178.5 586.2,178.5 586.2,204C586.2,241 572.6,241 572.6,278C572.6,303.5 572.6,303.5 572.6,329C572.6,343 560.1,343 560.1,357C560.1,371 547.5,371 547.5,385C547.5,410.5 547.5,410.5 547.5,436C547.5,485 408.1,485 408.1,534" data-from="pages" data-to="auth"/>
+<path class="edge" d="M457.9,329C457.9,343 401.6,343 401.6,357C401.6,371 345.3,371 345.3,385" data-from="routes" data-to="orders"/>
+<path class="edge" d="M457.9,329C457.9,357 411.8,357 411.8,385C411.8,410.5 411.8,410.5 411.8,436C411.8,446.5 352.9,446.5 352.9,457C352.9,495.5 294.1,495.5 294.1,534" data-from="routes" data-to="payments"/>
+<path class="edge" d="M457.9,329C457.9,357 439.1,357 439.1,385C439.1,410.5 439.1,410.5 439.1,436C439.1,446.5 423.6,446.5 423.6,457C423.6,495.5 408.1,495.5 408.1,534" data-from="routes" data-to="auth"/>
+<path class="edge" d="M345.3,436C345.3,458.5 319.7,458.5 319.7,481C319.7,507.5 294.1,507.5 294.1,534" data-from="orders" data-to="payments"/>
+<path class="edge" d="M345.3,436C345.3,446.5 491.5,446.5 491.5,457C491.5,497 637.8,497 637.8,537" data-from="orders" data-to="t:orders"/>
+<path class="edge" d="M294.1,585C294.1,595.5 491.9,595.5 491.9,606C491.9,634 689.7,634 689.7,662" data-from="payments" data-to="t:payments"/>
+<path class="edge" d="M408.1,585C408.1,595.5 606.9,595.5 606.9,606C606.9,634 805.7,634 805.7,662" data-from="auth" data-to="t:customers"/>
+<path class="edge" d="M294.1,585C294.1,595.5 395,595.5 395,606C395,637 495.8,637 495.8,668" data-from="payments" data-to="stripe"/>
+<path class="edge" d="M76,710C76,724 185.1,724 185.1,738C185.1,752 294.1,752 294.1,766" data-from="mail" data-to="postmark"/>
+<path class="edge" d="M345.3,436C345.3,446.5 248.7,446.5 248.7,457C248.7,495.5 152.1,495.5 152.1,534" data-from="orders" data-to="jobs"/>
+<path class="edge" d="M152.1,585C152.1,595.5 114.1,595.5 114.1,606C114.1,632.5 76,632.5 76,659" data-from="jobs" data-to="mail"/>
+<path class="edge" d="M345.3,436C345.3,458.5 376.7,458.5 376.7,481C376.7,507.5 408.1,507.5 408.1,534" data-from="orders" data-to="auth"/>
+<g class="node" data-id="pages" data-detail="Routes the storefront renders"><rect x="502.7" y="46" width="96" height="51" rx="6"/><foreignObject x="502.7" y="46" width="96" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Pages<small>2 files</small></div></foreignObject></g>
+<g class="node" data-id="cart" data-detail="Cart state and the checkout form"><rect x="372.7" y="153" width="148" height="51" rx="6"/><foreignObject x="372.7" y="153" width="148" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Cart &amp; checkout<small>1 file</small></div></foreignObject></g>
+<g class="node" data-id="routes" data-detail="HTTP handlers for every endpoint"><rect x="409.9" y="278" width="96" height="51" rx="6"/><foreignObject x="409.9" y="278" width="96" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Routes<small>2 files</small></div></foreignObject></g>
+<g class="node" data-id="auth" data-detail="Sessions and API keys"><rect x="360.1" y="534" width="96" height="51" rx="6"/><foreignObject x="360.1" y="534" width="96" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Auth<small>1 file</small></div></foreignObject></g>
+<g class="node hot" data-id="orders" data-detail="Order lifecycle and refunds"><rect x="297.3" y="385" width="96" height="51" rx="6"/><foreignObject x="297.3" y="385" width="96" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Orders<small>2 files</small></div></foreignObject></g>
+<g class="node hot" data-id="payments" data-detail="Charges through Stripe"><rect x="246.1" y="534" width="96" height="51" rx="6"/><foreignObject x="246.1" y="534" width="96" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Payments<small>1 file</small></div></foreignObject></g>
+<g class="node" data-id="jobs" data-detail="Queue consumers"><rect x="104.1" y="534" width="96" height="51" rx="6"/><foreignObject x="104.1" y="534" width="96" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Jobs<small>1 file</small></div></foreignObject></g>
+<g class="node" data-id="mail" data-detail="Receipt and refund emails"><rect x="28" y="659" width="96" height="51" rx="6"/><foreignObject x="28" y="659" width="96" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Mailers<small>1 file</small></div></foreignObject></g>
+<g class="node external" data-id="stripe" data-detail="Card payments"><rect x="447.8" y="668" width="96" height="33" rx="6"/><foreignObject x="447.8" y="668" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Stripe</div></foreignObject></g>
+<g class="node external" data-id="postmark" data-detail="Transactional email"><rect x="246.1" y="766" width="96" height="33" rx="6"/><foreignObject x="246.1" y="766" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Postmark</div></foreignObject></g>
+<g class="node store" data-id="t:orders"><path d="M589.8,544 a48,7 0 0 1 96,0 v31 a48,7 0 0 1 -96,0 z M589.8,544 a48,7 0 0 0 96,0"/><foreignObject x="589.8" y="549" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">orders</div></foreignObject></g>
+<g class="node store" data-id="t:customers"><path d="M755.7,669 a50,7 0 0 1 100,0 v31 a50,7 0 0 1 -100,0 z M755.7,669 a50,7 0 0 0 100,0"/><foreignObject x="755.7" y="674" width="100" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">customers</div></foreignObject></g>
+<g class="node store" data-id="t:payments"><path d="M641.7,669 a48,7 0 0 1 96,0 v31 a48,7 0 0 1 -96,0 z M641.7,669 a48,7 0 0 0 96,0"/><foreignObject x="641.7" y="674" width="96" height="33"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">payments</div></foreignObject></g>
+<g data-from="pages" data-to="cart"><g class="label"><rect x="488.7" y="116" width="20" height="18" rx="3"/><text x="498.7" y="125">6</text></g></g>
+<g data-from="cart" data-to="routes"><g class="label"><rect x="413.8" y="216" width="77" height="18" rx="3"/><text x="452.3" y="225">calls · 5</text></g></g>
+<g data-from="pages" data-to="routes"><g class="label"><rect x="520.4" y="116" width="77" height="18" rx="3"/><text x="558.9" y="125">calls · 3</text></g></g>
+<g data-from="pages" data-to="auth"><g class="label"><rect x="521.6" y="348" width="77" height="18" rx="3"/><text x="560.1" y="357">calls · 1</text></g></g>
+<g data-from="routes" data-to="orders"><g class="label"><rect x="359.6" y="348" width="84" height="18" rx="3"/><text x="401.6" y="357">calls · 11</text></g></g>
+<g data-from="routes" data-to="payments"><g class="label"><rect x="314.4" y="448" width="77" height="18" rx="3"/><text x="352.9" y="457">calls · 6</text></g></g>
+<g data-from="routes" data-to="auth"><g class="label"><rect x="413.6" y="448" width="20" height="18" rx="3"/><text x="423.6" y="457">8</text></g></g>
+<g data-from="orders" data-to="payments"><g class="label"><rect x="281.2" y="472" width="77" height="18" rx="3"/><text x="319.7" y="481">calls · 2</text></g></g>
+<g data-from="orders" data-to="t:orders"><g class="label"><rect x="449.5" y="448" width="84" height="18" rx="3"/><text x="491.5" y="457">writes · 9</text></g></g>
+<g data-from="payments" data-to="t:payments"><g class="label"><rect x="449.9" y="597" width="84" height="18" rx="3"/><text x="491.9" y="606">writes · 5</text></g></g>
+<g data-from="auth" data-to="t:customers"><g class="label"><rect x="568.4" y="597" width="77" height="18" rx="3"/><text x="606.9" y="606">reads · 3</text></g></g>
+<g data-from="payments" data-to="stripe"><g class="label"><rect x="356.5" y="597" width="77" height="18" rx="3"/><text x="395" y="606">https · 5</text></g></g>
+<g data-from="mail" data-to="postmark"><g class="label"><rect x="146.6" y="729" width="77" height="18" rx="3"/><text x="185.1" y="738">https · 3</text></g></g>
+<g data-from="orders" data-to="jobs"><g class="label"><rect x="199.2" y="448" width="99" height="18" rx="3"/><text x="248.7" y="457">enqueues · 3</text></g></g>
+<g data-from="jobs" data-to="mail"><g class="label"><rect x="75.6" y="597" width="77" height="18" rx="3"/><text x="114.1" y="606">calls · 4</text></g></g>
+<g data-from="orders" data-to="auth"><g class="label"><rect x="366.7" y="472" width="20" height="18" rx="3"/><text x="376.7" y="481">1</text></g></g>
+</svg></div><p class="legend"><span><i class="sw line"></i>imports or calls, with a count</span><span><i class="sw box hot"></i>changed</span><span><i class="sw box store"></i>data store</span><span><i class="sw box external"></i>third party</span></p><details class="alt"><summary>As text</summary><ul><li>Pages (2 files). Routes the storefront renders<ul><li>Pages → Cart &amp; checkout (6)</li><li>Pages → Routes (calls · 3)</li><li>Pages → Auth (calls · 1)</li></ul></li><li>Cart &amp; checkout (1 file). Cart state and the checkout form<ul><li>Cart &amp; checkout → Routes (calls · 5)</li></ul></li><li>Routes (2 files). HTTP handlers for every endpoint<ul><li>Routes → Orders (calls · 11)</li><li>Routes → Payments (calls · 6)</li><li>Routes → Auth (8)</li></ul></li><li>Auth (1 file). Sessions and API keys<ul><li>Auth → customers (reads · 3)</li></ul></li><li>Orders (2 files). Order lifecycle and refunds<ul><li>Orders → Payments (calls · 2)</li><li>Orders → orders (writes · 9)</li><li>Orders → Jobs (enqueues · 3)</li><li>Orders → Auth (1)</li></ul></li><li>Payments (1 file). Charges through Stripe<ul><li>Payments → payments (writes · 5)</li><li>Payments → Stripe (https · 5)</li></ul></li><li>Jobs (1 file). Queue consumers<ul><li>Jobs → Mailers (calls · 4)</li></ul></li><li>Mailers (1 file). Receipt and refund emails<ul><li>Mailers → Postmark (https · 3)</li></ul></li><li>Stripe. Card payments</li><li>Postmark. Transactional email</li><li>orders</li><li>customers</li><li>payments</li></ul></details><p class="provenance">2 groups changed · off the map: docs/refunds.md · <a href="data/atlas.html">Open the full map</a></p><figcaption>shopfront at group level, with this branch's changed groups marked.</figcaption></figure>
+  <p>Utilities and the UI kit are quiet hubs, so the map hides them and their edges. Inside the API server, the single import from Orders into Auth is under 15% of the strongest edge there, so it stays hidden too.</p>
+</section>
+
+<section id="calls">
+  <p class="eyebrow">02 · What could break</p>
+  <h2>The build entry point fans out to ten steps, and only resolve calls itself.</h2>
+  <p>These two figures replay a CodeGraph recording of this plugin's own build scripts. The first walks two levels of callees from <code>build</code>. A dashed edge is a recursive call, and a faint edge is one that CodeGraph matched by name alone. The recording predates the commit that added code maps to <code>build</code>, so the line under the figure marks it stale.</p>
+  <figure class="calls diagram" data-json="research/demo/data/calls.json" data-project="plugins/html-artifact/skills/html-artifact" data-symbol="build" data-file="scripts/build.mjs" data-depth="2"><div class="scroll"><svg viewBox="0 0 522 1007" width="522" height="1007" role="img" aria-label="What build calls, two levels down.">
+<path class="edge" d="M136,633.1C168,633.1 168,254.7 200,254.7" data-from="function:f816cac962561c0cd1282e04ddb0a959" data-to="function:2d358774f3b3b8aaf6203cc20986daca"/>
+<path class="edge" d="M136,633.1C166.3,633.1 166.3,379.8 196.5,379.8" data-from="function:f816cac962561c0cd1282e04ddb0a959" data-to="function:d0b3373825144ae81ab87150cb9312c7"/>
+<path class="edge" d="M136,633.1C164,633.1 164,448.8 192,448.8" data-from="function:f816cac962561c0cd1282e04ddb0a959" data-to="function:9c705629df2cb116238ea359db93e80d"/>
+<path class="edge" d="M136,633.1C166.3,633.1 166.3,517.8 196.5,517.8" data-from="function:f816cac962561c0cd1282e04ddb0a959" data-to="function:75a55aa9d21880826d0b7387614cdf42"/>
+<path class="edge" d="M136,633.1C166.3,633.1 166.3,586.8 196.5,586.8" data-from="function:f816cac962561c0cd1282e04ddb0a959" data-to="function:d0f80e8f16718c248e2cc2190debd47d"/>
+<path class="edge" d="M136,633.1C166.3,633.1 166.3,690.8 196.5,690.8" data-from="function:f816cac962561c0cd1282e04ddb0a959" data-to="function:9f9d814bb15e665cb8016126a628a1d9"/>
+<path class="edge" d="M136,633.1C166.3,633.1 166.3,759.8 196.5,759.8" data-from="function:f816cac962561c0cd1282e04ddb0a959" data-to="function:c4e352600034f07005eff710e51f2765"/>
+<path class="edge" d="M136,633.1C164,633.1 164,828.8 192,828.8" data-from="function:f816cac962561c0cd1282e04ddb0a959" data-to="function:62e43c0847c94d94c0df8e449d229497"/>
+<path class="edge" d="M136,633.1C166.3,633.1 166.3,897.8 196.5,897.8" data-from="function:f816cac962561c0cd1282e04ddb0a959" data-to="function:b74376e4dc350cc1710f955494b8f740"/>
+<path class="edge" d="M136,633.1C164,633.1 164,966.8 192,966.8" data-from="function:f816cac962561c0cd1282e04ddb0a959" data-to="function:f49ef6dad6904ecc21fd6941f1d6f2a7"/>
+<path class="edge" d="M308,254.7C347,254.7 347,39.5 386,39.5" data-from="function:2d358774f3b3b8aaf6203cc20986daca" data-to="function:da7942c6c85afc8a22598d15c90cb965"/>
+<path class="edge" d="M308,254.7C347,254.7 347,108.5 386,108.5" data-from="function:2d358774f3b3b8aaf6203cc20986daca" data-to="function:dd53657882d8925e9ed1b50fdd0df71d"/>
+<path class="edge" d="M308,254.7C347,254.7 347,177.5 386,177.5" data-from="function:2d358774f3b3b8aaf6203cc20986daca" data-to="function:9e312e7e2f5475573b8fa5d53c129826"/>
+<path class="edge" d="M308,254.7C347,254.7 347,246.5 386,246.5" data-from="function:2d358774f3b3b8aaf6203cc20986daca" data-to="function:e94cb8c305e7998a843ec7ed90ec3eee"/>
+<path class="edge" d="M311.5,379.8C348.8,379.8 348.8,315.5 386,315.5" data-from="function:d0b3373825144ae81ab87150cb9312c7" data-to="function:4fc72fea8568d4d3baa4a5aaac16e748"/>
+<path class="edge" d="M311.5,379.8C347,379.8 347,384.5 382.5,384.5" data-from="function:d0b3373825144ae81ab87150cb9312c7" data-to="function:f36fcec44d7178dbabd566a18d5eaeef"/>
+<path class="edge faint" d="M316,448.8C344,448.8 344,453.5 372,453.5" data-from="function:9c705629df2cb116238ea359db93e80d" data-to="function:10b4078eb306a442596185bc2425703e"/>
+<path class="edge faint" d="M316,448.8C349,448.8 349,522.5 382,522.5" data-from="function:9c705629df2cb116238ea359db93e80d" data-to="function:f49b6db460d43866171d91ae8a585c22"/>
+<path class="edge" d="M311.5,517.8C347,517.8 347,591.5 382.5,591.5" data-from="function:75a55aa9d21880826d0b7387614cdf42" data-to="function:9cb19015010dc824bec5756e9344af69"/>
+<path class="edge" d="M311.5,517.8C347,517.8 347,660.5 382.5,660.5" data-from="function:75a55aa9d21880826d0b7387614cdf42" data-to="function:c78fefecd4e350db43299e33861b87c3"/>
+<path class="edge" d="M311.5,517.8C347,517.8 347,729.5 382.5,729.5" data-from="function:75a55aa9d21880826d0b7387614cdf42" data-to="function:4b2e41e66dd765fea01773aeba442802"/>
+<path class="edge" d="M311.5,586.8C347,586.8 347,867.5 382.5,867.5" data-from="function:d0f80e8f16718c248e2cc2190debd47d" data-to="function:fc3d5a298ebcc376d3a900769d9836b8"/>
+<path class="edge" d="M311.5,586.8C347,586.8 347,798.5 382.5,798.5" data-from="function:d0f80e8f16718c248e2cc2190debd47d" data-to="function:336308e668b637e26ba190546471d6a5"/>
+<path class="edge" d="M311.5,690.8C347,690.8 347,867.5 382.5,867.5" data-from="function:9f9d814bb15e665cb8016126a628a1d9" data-to="function:fc3d5a298ebcc376d3a900769d9836b8"/>
+<path class="edge back" d="M270.8,665.3C270.8,629.3 294.8,629.3 294.8,665.3" data-from="function:9f9d814bb15e665cb8016126a628a1d9" data-to="function:9f9d814bb15e665cb8016126a628a1d9"/>
+<g class="node focus" data-id="function:f816cac962561c0cd1282e04ddb0a959" data-detail="scripts/build.mjs:135"><rect x="14" y="607.6" width="122" height="51" rx="6"/><foreignObject x="14" y="607.6" width="122" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">build<small>build.mjs:135</small></div></foreignObject></g>
+<g class="node" data-id="function:2d358774f3b3b8aaf6203cc20986daca" data-detail="scripts/lint.mjs:30"><rect x="200" y="229.2" width="108" height="51" rx="6"/><foreignObject x="200" y="229.2" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">lint<small>lint.mjs:30</small></div></foreignObject></g>
+<g class="node" data-id="function:d0b3373825144ae81ab87150cb9312c7" data-detail="scripts/build.mjs:95"><rect x="196.5" y="354.3" width="115" height="51" rx="6"/><foreignObject x="196.5" y="354.3" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">fillCode<small>build.mjs:95</small></div></foreignObject></g>
+<g class="node" data-id="function:9c705629df2cb116238ea359db93e80d" data-detail="scripts/build.mjs:122"><rect x="192" y="423.3" width="124" height="51" rx="6"/><foreignObject x="192" y="423.3" width="124" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">drawDiagrams<small>build.mjs:122</small></div></foreignObject></g>
+<g class="node" data-id="function:75a55aa9d21880826d0b7387614cdf42" data-detail="scripts/data.mjs:182"><rect x="196.5" y="492.3" width="115" height="51" rx="6"/><foreignObject x="196.5" y="492.3" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">bindData<small>data.mjs:182</small></div></foreignObject></g>
+<g class="node" data-id="function:d0f80e8f16718c248e2cc2190debd47d" data-detail="scripts/build.mjs:70"><rect x="196.5" y="561.3" width="115" height="51" rx="6"/><foreignObject x="196.5" y="561.3" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">detect<small>build.mjs:70</small></div></foreignObject></g>
+<g class="node" data-id="function:9f9d814bb15e665cb8016126a628a1d9" data-detail="scripts/build.mjs:36"><rect x="196.5" y="665.3" width="115" height="51" rx="6"/><foreignObject x="196.5" y="665.3" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">resolve<small>build.mjs:36</small></div></foreignObject></g>
+<g class="node" data-id="function:c4e352600034f07005eff710e51f2765" data-detail="scripts/build.mjs:52"><rect x="196.5" y="734.3" width="115" height="51" rx="6"/><foreignObject x="196.5" y="734.3" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">minCss<small>build.mjs:52</small></div></foreignObject></g>
+<g class="node" data-id="function:62e43c0847c94d94c0df8e449d229497" data-detail="scripts/build.mjs:80"><rect x="192" y="803.3" width="124" height="51" rx="6"/><foreignObject x="192" y="803.3" width="124" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">sectionTexts<small>build.mjs:80</small></div></foreignObject></g>
+<g class="node" data-id="function:b74376e4dc350cc1710f955494b8f740" data-detail="scripts/build.mjs:54"><rect x="196.5" y="872.3" width="115" height="51" rx="6"/><foreignObject x="196.5" y="872.3" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">minJs<small>build.mjs:54</small></div></foreignObject></g>
+<g class="node" data-id="function:f49ef6dad6904ecc21fd6941f1d6f2a7" data-detail="scripts/build.mjs:56"><rect x="192" y="941.3" width="124" height="51" rx="6"/><foreignObject x="192" y="941.3" width="124" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">insertBefore<small>build.mjs:56</small></div></foreignObject></g>
+<g class="node" data-id="function:da7942c6c85afc8a22598d15c90cb965" data-detail="scripts/lint.mjs:25"><rect x="386" y="14" width="108" height="51" rx="6"/><foreignObject x="386" y="14" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">inner<small>lint.mjs:25</small></div></foreignObject></g>
+<g class="node" data-id="function:dd53657882d8925e9ed1b50fdd0df71d" data-detail="scripts/lint.mjs:24"><rect x="386" y="83" width="108" height="51" rx="6"/><foreignObject x="386" y="83" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">isSentence<small>lint.mjs:24</small></div></foreignObject></g>
+<g class="node" data-id="function:9e312e7e2f5475573b8fa5d53c129826" data-detail="scripts/lint.mjs:22"><rect x="386" y="152" width="108" height="51" rx="6"/><foreignObject x="386" y="152" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">attr<small>lint.mjs:22</small></div></foreignObject></g>
+<g class="node" data-id="function:e94cb8c305e7998a843ec7ed90ec3eee" data-detail="scripts/lint.mjs:21"><rect x="386" y="221" width="108" height="51" rx="6"/><foreignObject x="386" y="221" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">words<small>lint.mjs:21</small></div></foreignObject></g>
+<g class="node" data-id="function:4fc72fea8568d4d3baa4a5aaac16e748" data-detail="scripts/lint.mjs:18"><rect x="386" y="290" width="108" height="51" rx="6"/><foreignObject x="386" y="290" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">outside<small>lint.mjs:18</small></div></foreignObject></g>
+<g class="node" data-id="function:f36fcec44d7178dbabd566a18d5eaeef" data-detail="scripts/build.mjs:93"><rect x="382.5" y="359" width="115" height="51" rx="6"/><foreignObject x="382.5" y="359" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">escape<small>build.mjs:93</small></div></foreignObject></g>
+<g class="node" data-id="function:10b4078eb306a442596185bc2425703e" data-detail="scripts/diagram.mjs:141"><rect x="372" y="428" width="136" height="51" rx="6"/><foreignObject x="372" y="428" width="136" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">renderDiagram<small>diagram.mjs:141</small></div></foreignObject></g>
+<g class="node" data-id="function:f49b6db460d43866171d91ae8a585c22" data-detail="scripts/graph.mjs:28"><rect x="382" y="497" width="116" height="51" rx="6"/><foreignObject x="382" y="497" width="116" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">renderGraph<small>graph.mjs:28</small></div></foreignObject></g>
+<g class="node" data-id="function:9cb19015010dc824bec5756e9344af69" data-detail="scripts/data.mjs:246"><rect x="382.5" y="566" width="115" height="51" rx="6"/><foreignObject x="382.5" y="566" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">runSources<small>data.mjs:246</small></div></foreignObject></g>
+<g class="node" data-id="function:c78fefecd4e350db43299e33861b87c3" data-detail="scripts/data.mjs:160"><rect x="382.5" y="635" width="115" height="51" rx="6"/><foreignObject x="382.5" y="635" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">bindBlocks<small>data.mjs:160</small></div></foreignObject></g>
+<g class="node" data-id="function:4b2e41e66dd765fea01773aeba442802" data-detail="scripts/data.mjs:169"><rect x="382.5" y="704" width="115" height="51" rx="6"/><foreignObject x="382.5" y="704" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">bindValues<small>data.mjs:169</small></div></foreignObject></g>
+<g class="node" data-id="function:fc3d5a298ebcc376d3a900769d9836b8" data-detail="scripts/build.mjs:29"><rect x="382.5" y="842" width="115" height="51" rx="6"/><foreignObject x="382.5" y="842" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">read<small>build.mjs:29</small></div></foreignObject></g>
+<g class="node" data-id="function:336308e668b637e26ba190546471d6a5" data-detail="scripts/build.mjs:63"><rect x="382.5" y="773" width="115" height="51" rx="6"/><foreignObject x="382.5" y="773" width="115" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">uses<small>build.mjs:63</small></div></foreignObject></g>
+</svg></div><p class="legend"><span><i class="sw box focus"></i>the mapped caller</span><span><i class="sw line"></i>call</span><span><i class="sw line back"></i>recursive or back call</span><span><i class="sw line faint"></i>name match only</span></p><details class="alt"><summary>As text</summary><ul><li>build (build.mjs:135). scripts/build.mjs:135<ul><li>build → lint</li><li>build → fillCode</li><li>build → drawDiagrams</li><li>build → bindData</li><li>build → detect</li><li>build → resolve</li><li>build → minCss</li><li>build → sectionTexts</li><li>build → minJs</li><li>build → insertBefore</li></ul></li><li>lint (lint.mjs:30). scripts/lint.mjs:30<ul><li>lint → inner</li><li>lint → isSentence</li><li>lint → attr</li><li>lint → words</li></ul></li><li>fillCode (build.mjs:95). scripts/build.mjs:95<ul><li>fillCode → outside</li><li>fillCode → escape</li></ul></li><li>drawDiagrams (build.mjs:122). scripts/build.mjs:122<ul><li>drawDiagrams → renderDiagram (faint)</li><li>drawDiagrams → renderGraph (faint)</li></ul></li><li>bindData (data.mjs:182). scripts/data.mjs:182<ul><li>bindData → runSources</li><li>bindData → bindBlocks</li><li>bindData → bindValues</li></ul></li><li>detect (build.mjs:70). scripts/build.mjs:70<ul><li>detect → read</li><li>detect → uses</li></ul></li><li>resolve (build.mjs:36). scripts/build.mjs:36<ul><li>resolve → read</li><li>resolve → resolve (back)</li></ul></li><li>minCss (build.mjs:52). scripts/build.mjs:52</li><li>sectionTexts (build.mjs:80). scripts/build.mjs:80</li><li>minJs (build.mjs:54). scripts/build.mjs:54</li><li>insertBefore (build.mjs:56). scripts/build.mjs:56</li><li>inner (lint.mjs:25). scripts/lint.mjs:25</li><li>isSentence (lint.mjs:24). scripts/lint.mjs:24</li><li>attr (lint.mjs:22). scripts/lint.mjs:22</li><li>words (lint.mjs:21). scripts/lint.mjs:21</li><li>outside (lint.mjs:18). scripts/lint.mjs:18</li><li>escape (build.mjs:93). scripts/build.mjs:93</li><li>renderDiagram (diagram.mjs:141). scripts/diagram.mjs:141</li><li>renderGraph (graph.mjs:28). scripts/graph.mjs:28</li><li>runSources (data.mjs:246). scripts/data.mjs:246</li><li>bindBlocks (data.mjs:160). scripts/data.mjs:160</li><li>bindValues (data.mjs:169). scripts/data.mjs:169</li><li>read (build.mjs:29). scripts/build.mjs:29</li><li>uses (build.mjs:63). scripts/build.mjs:63</li></ul></details><p class="provenance stale">codegraph callees of build, depth 2 · index at 0e77802, 2026-12-14 · stale: scripts/build.mjs changed after the index, on 2026-12-14</p><figcaption>What build calls, two levels down.</figcaption></figure>
+  <p>The second walks the other way. Two renderers draw boxes with <code>nodeTag</code>, so a change to its signature reaches both, and both reach the build through <code>drawDiagrams</code>.</p>
+  <figure class="calls diagram" data-json="research/demo/data/calls.json" data-project="plugins/html-artifact/skills/html-artifact" data-symbol="nodeTag" data-file="scripts/diagram.mjs" data-depth="2" data-direction="callers"><div class="scroll"><svg viewBox="0 0 536 148" width="536" height="148" role="img" aria-label="Who calls nodeTag.">
+<path class="edge" d="M320,39.5C353,39.5 353,74 386,74" data-from="function:f49b6db460d43866171d91ae8a585c22" data-to="function:4d5bf78c20551c0b7ee621b3d7672b9a"/>
+<path class="edge" d="M330,108.5C358,108.5 358,74 386,74" data-from="function:10b4078eb306a442596185bc2425703e" data-to="function:4d5bf78c20551c0b7ee621b3d7672b9a"/>
+<path class="edge faint" d="M138,74C171,74 171,39.5 204,39.5" data-from="function:9c705629df2cb116238ea359db93e80d" data-to="function:f49b6db460d43866171d91ae8a585c22"/>
+<path class="edge faint" d="M138,74C166,74 166,108.5 194,108.5" data-from="function:9c705629df2cb116238ea359db93e80d" data-to="function:10b4078eb306a442596185bc2425703e"/>
+<g class="node focus" data-id="function:4d5bf78c20551c0b7ee621b3d7672b9a" data-detail="scripts/diagram.mjs:100"><rect x="386" y="48.5" width="136" height="51" rx="6"/><foreignObject x="386" y="48.5" width="136" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">nodeTag<small>diagram.mjs:100</small></div></foreignObject></g>
+<g class="node" data-id="function:f49b6db460d43866171d91ae8a585c22" data-detail="scripts/graph.mjs:28"><rect x="204" y="14" width="116" height="51" rx="6"/><foreignObject x="204" y="14" width="116" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">renderGraph<small>graph.mjs:28</small></div></foreignObject></g>
+<g class="node" data-id="function:10b4078eb306a442596185bc2425703e" data-detail="scripts/diagram.mjs:141"><rect x="194" y="83" width="136" height="51" rx="6"/><foreignObject x="194" y="83" width="136" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">renderDiagram<small>diagram.mjs:141</small></div></foreignObject></g>
+<g class="node" data-id="function:9c705629df2cb116238ea359db93e80d" data-detail="scripts/build.mjs:122"><rect x="14" y="48.5" width="124" height="51" rx="6"/><foreignObject x="14" y="48.5" width="124" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">drawDiagrams<small>build.mjs:122</small></div></foreignObject></g>
+</svg></div><p class="legend"><span><i class="sw box focus"></i>the mapped callee</span><span><i class="sw line"></i>call</span><span><i class="sw line faint"></i>name match only</span></p><details class="alt"><summary>As text</summary><ul><li>nodeTag (diagram.mjs:100). scripts/diagram.mjs:100</li><li>renderGraph (graph.mjs:28). scripts/graph.mjs:28<ul><li>renderGraph → nodeTag</li></ul></li><li>renderDiagram (diagram.mjs:141). scripts/diagram.mjs:141<ul><li>renderDiagram → nodeTag</li></ul></li><li>drawDiagrams (build.mjs:122). scripts/build.mjs:122<ul><li>drawDiagrams → renderGraph (faint)</li><li>drawDiagrams → renderDiagram (faint)</li></ul></li></ul></details><p class="provenance stale">codegraph callers of nodeTag, depth 2 · index at 0e77802, 2026-12-14 · stale: scripts/diagram.mjs changed after the index, on 2026-12-14</p><figcaption>Who calls nodeTag.</figcaption></figure>
+</section>
+
+<section id="lineage">
+  <p class="eyebrow">03 · Data</p>
+  <h2>orders fails one of its four tests, and two exposures read from it.</h2>
+  <p>The full lineage comes from the dbt manifest and its run results. Tests aren't boxes. Each model counts the tests that cover it, and a model with a failing test gets the critical outline.</p>
+  <figure class="lineage diagram" data-src="research/demo/data/manifest.json" data-results="research/demo/data/run_results.json"><div class="scroll"><svg viewBox="0 0 1215 667" width="1215" height="667" role="img" aria-label="The shop project's lineage, with test results.">
+<g class="cluster"><rect x="14" y="303" width="348" height="349.7" rx="8"/><text x="24" y="316">staging</text></g>
+<g class="cluster"><rect x="390" y="85.8" width="605" height="179.2" rx="8"/><text x="400" y="98.8">finance</text></g>
+<g class="cluster"><rect x="851" y="282.9" width="128" height="97" rx="8"/><text x="861" y="295.9">marketing</text></g>
+<g class="cluster"><rect x="390" y="282.9" width="196" height="97" rx="8"/><text x="400" y="295.9">snapshots</text></g>
+<g class="cluster"><rect x="14" y="14" width="160" height="271" rx="8"/><text x="24" y="27">raw</text></g>
+<path class="edge" d="M148,77.5C188,77.5 188,360.5 228,360.5" data-from="source.shop.raw.orders" data-to="model.shop.stg_orders"/>
+<path class="edge" d="M160,239.5C188,239.5 188,555.4 216,555.4" data-from="source.shop.raw.customers" data-to="model.shop.stg_customers"/>
+<path class="edge" d="M160,613.2C188,613.2 188,555.4 216,555.4" data-from="seed.shop.country_codes" data-to="model.shop.stg_customers"/>
+<path class="edge" d="M156,158.5C188,158.5 188,429.5 220,429.5" data-from="source.shop.raw.payments" data-to="model.shop.stg_payments"/>
+<path class="edge" d="M336,360.5C370,360.5 370,143.3 404,143.3" data-from="model.shop.stg_orders" data-to="model.shop.int_order_payments"/>
+<path class="edge" d="M344,429.5C374,429.5 374,143.3 404,143.3" data-from="model.shop.stg_payments" data-to="model.shop.int_order_payments"/>
+<path class="edge" d="M572,143.3C600,143.3 600,217.4 628,217.4" data-from="model.shop.int_order_payments" data-to="model.shop.orders"/>
+<path class="edge" d="M348,555.4C376,555.4 376,215.3 404,215.3C488,215.3 488,215.3 572,215.3C600,215.3 600,217.4 628,217.4" data-from="model.shop.stg_customers" data-to="model.shop.orders"/>
+<path class="edge" d="M348,555.4C376,555.4 376,412.4 404,412.4C488,412.4 488,412.4 572,412.4C600,412.4 600,345.8 628,345.8C710.5,345.8 710.5,345.8 793,345.8C829,345.8 829,340.4 865,340.4" data-from="model.shop.stg_customers" data-to="model.shop.customers"/>
+<path class="edge" d="M793,217.4C829,217.4 829,340.4 865,340.4" data-from="model.shop.orders" data-to="model.shop.customers"/>
+<path class="edge" d="M793,217.4C821,217.4 821,169 849,169" data-from="model.shop.orders" data-to="model.shop.revenue_daily"/>
+<path class="edge" d="M348,555.4C376,555.4 376,340.4 404,340.4" data-from="model.shop.stg_customers" data-to="snapshot.shop.customers_snapshot"/>
+<path class="edge" d="M981,169C1009,169 1009,211.6 1037,211.6" data-from="model.shop.revenue_daily" data-to="exposure.shop.revenue_dashboard"/>
+<path class="edge" d="M793,217.4C821,217.4 821,241 849,241C915,241 915,241 981,241C1009,241 1009,211.6 1037,211.6" data-from="model.shop.orders" data-to="exposure.shop.revenue_dashboard"/>
+<path class="edge" d="M965,340.4C1013,340.4 1013,307.6 1061,307.6" data-from="model.shop.customers" data-to="exposure.shop.churn_model"/>
+<g class="node seed" data-id="seed.shop.country_codes" data-detail="seed.shop.country_codes"><rect x="28" y="587.7" width="132" height="51" rx="6"/><foreignObject x="28" y="587.7" width="132" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">country_codes<small>seed</small></div></foreignObject></g>
+<g class="node model" data-id="model.shop.stg_orders" data-detail="model.shop.stg_orders"><rect x="228" y="335" width="108" height="51" rx="6"/><foreignObject x="228" y="335" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">stg_orders<small>view</small></div></foreignObject></g>
+<g class="node model" data-id="model.shop.stg_customers" data-detail="model.shop.stg_customers"><rect x="216" y="529.9" width="132" height="51" rx="6"/><foreignObject x="216" y="529.9" width="132" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">stg_customers<small>view</small></div></foreignObject></g>
+<g class="node model" data-id="model.shop.stg_payments" data-detail="model.shop.stg_payments"><rect x="220" y="404" width="124" height="51" rx="6"/><foreignObject x="220" y="404" width="124" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">stg_payments<small>view · ✓1</small></div></foreignObject></g>
+<g class="node model" data-id="model.shop.int_order_payments" data-detail="model.shop.int_order_payments"><rect x="404" y="117.8" width="168" height="51" rx="6"/><foreignObject x="404" y="117.8" width="168" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">int_order_payments<small>table</small></div></foreignObject></g>
+<g class="node model problem" data-id="model.shop.orders" data-detail="model.shop.orders"><rect x="628" y="183.9" width="165" height="67" rx="6"/><foreignObject x="628" y="183.9" width="165" height="67"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">orders<small>incremental · ✓3 ✗1</small></div></foreignObject></g>
+<g class="node model" data-id="model.shop.customers" data-detail="model.shop.customers"><rect x="865" y="314.9" width="100" height="51" rx="6"/><foreignObject x="865" y="314.9" width="100" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">customers<small>table · ✓2</small></div></foreignObject></g>
+<g class="node model" data-id="model.shop.revenue_daily" data-detail="model.shop.revenue_daily"><rect x="849" y="143.5" width="132" height="51" rx="6"/><foreignObject x="849" y="143.5" width="132" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">revenue_daily<small>table</small></div></foreignObject></g>
+<g class="node snapshot" data-id="snapshot.shop.customers_snapshot" data-detail="snapshot.shop.customers_snapshot"><rect x="404" y="314.9" width="168" height="51" rx="6"/><foreignObject x="404" y="314.9" width="168" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">customers_snapshot<small>snapshot</small></div></foreignObject></g>
+<g class="node source store" data-id="source.shop.raw.orders" data-detail="source.shop.raw.orders"><path d="M40,53 a54,7 0 0 1 108,0 v49 a54,7 0 0 1 -108,0 z M40,53 a54,7 0 0 0 108,0"/><foreignObject x="40" y="58" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">raw.orders<small>source</small></div></foreignObject></g>
+<g class="node source store" data-id="source.shop.raw.customers" data-detail="source.shop.raw.customers"><path d="M28,215 a66,7 0 0 1 132,0 v49 a66,7 0 0 1 -132,0 z M28,215 a66,7 0 0 0 132,0"/><foreignObject x="28" y="220" width="132" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">raw.customers<small>source</small></div></foreignObject></g>
+<g class="node source store" data-id="source.shop.raw.payments" data-detail="source.shop.raw.payments"><path d="M32,134 a62,7 0 0 1 124,0 v49 a62,7 0 0 1 -124,0 z M32,134 a62,7 0 0 0 124,0"/><foreignObject x="32" y="139" width="124" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">raw.payments<small>source</small></div></foreignObject></g>
+<g class="node exposure" data-id="exposure.shop.revenue_dashboard" data-detail="exposure.shop.revenue_dashboard"><rect x="1037" y="186.1" width="164" height="51" rx="25.5"/><foreignObject x="1037" y="186.1" width="164" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Revenue dashboard<small>dashboard</small></div></foreignObject></g>
+<g class="node exposure" data-id="exposure.shop.churn_model" data-detail="exposure.shop.churn_model"><rect x="1061" y="282.1" width="116" height="51" rx="25.5"/><foreignObject x="1061" y="282.1" width="116" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Churn model<small>ml</small></div></foreignObject></g>
+</svg></div><p class="legend"><span><i class="sw box store source"></i>source</span><span><i class="sw box seed"></i>seed</span><span><i class="sw box"></i>model</span><span><i class="sw box snapshot"></i>snapshot</span><span><i class="sw box queue exposure"></i>exposure</span><span><i class="sw box problem"></i>failing tests</span></p><details class="alt"><summary>As text</summary><ul><li>country_codes (seed). seed.shop.country_codes<ul><li>country_codes → stg_customers</li></ul></li><li>stg_orders (view). model.shop.stg_orders<ul><li>stg_orders → int_order_payments</li></ul></li><li>stg_customers (view). model.shop.stg_customers<ul><li>stg_customers → orders</li><li>stg_customers → customers</li><li>stg_customers → customers_snapshot</li></ul></li><li>stg_payments (view · ✓1). model.shop.stg_payments<ul><li>stg_payments → int_order_payments</li></ul></li><li>int_order_payments (table). model.shop.int_order_payments<ul><li>int_order_payments → orders</li></ul></li><li>orders (incremental · ✓3 ✗1). model.shop.orders<ul><li>orders → customers</li><li>orders → revenue_daily</li><li>orders → Revenue dashboard</li></ul></li><li>customers (table · ✓2). model.shop.customers<ul><li>customers → Churn model</li></ul></li><li>revenue_daily (table). model.shop.revenue_daily<ul><li>revenue_daily → Revenue dashboard</li></ul></li><li>customers_snapshot (snapshot). snapshot.shop.customers_snapshot</li><li>raw.orders (source). source.shop.raw.orders<ul><li>raw.orders → stg_orders</li></ul></li><li>raw.customers (source). source.shop.raw.customers<ul><li>raw.customers → stg_customers</li></ul></li><li>raw.payments (source). source.shop.raw.payments<ul><li>raw.payments → stg_payments</li></ul></li><li>Revenue dashboard (dashboard). exposure.shop.revenue_dashboard</li><li>Churn model (ml). exposure.shop.churn_model</li></ul></details><figcaption>The shop project's lineage, with test results.</figcaption></figure>
+  <p>With a focus, everything more than one hop from orders is dimmed. The refund rework writes to orders, so these are the models and exposures to check first.</p>
+  <figure class="lineage diagram" data-src="research/demo/data/manifest.json" data-results="research/demo/data/run_results.json" data-focus="model.shop.orders" data-hops="1"><div class="scroll"><svg viewBox="0 0 1215 667" width="1215" height="667" role="img" aria-label="One hop around orders.">
+<g class="cluster"><rect x="14" y="303" width="348" height="349.7" rx="8"/><text x="24" y="316">staging</text></g>
+<g class="cluster"><rect x="390" y="85.8" width="605" height="179.2" rx="8"/><text x="400" y="98.8">finance</text></g>
+<g class="cluster"><rect x="851" y="282.9" width="128" height="97" rx="8"/><text x="861" y="295.9">marketing</text></g>
+<g class="cluster"><rect x="390" y="282.9" width="196" height="97" rx="8"/><text x="400" y="295.9">snapshots</text></g>
+<g class="cluster"><rect x="14" y="14" width="160" height="271" rx="8"/><text x="24" y="27">raw</text></g>
+<path class="edge far" d="M148,77.5C188,77.5 188,360.5 228,360.5" data-from="source.shop.raw.orders" data-to="model.shop.stg_orders"/>
+<path class="edge far" d="M160,239.5C188,239.5 188,555.4 216,555.4" data-from="source.shop.raw.customers" data-to="model.shop.stg_customers"/>
+<path class="edge far" d="M160,613.2C188,613.2 188,555.4 216,555.4" data-from="seed.shop.country_codes" data-to="model.shop.stg_customers"/>
+<path class="edge far" d="M156,158.5C188,158.5 188,429.5 220,429.5" data-from="source.shop.raw.payments" data-to="model.shop.stg_payments"/>
+<path class="edge far" d="M336,360.5C370,360.5 370,143.3 404,143.3" data-from="model.shop.stg_orders" data-to="model.shop.int_order_payments"/>
+<path class="edge far" d="M344,429.5C374,429.5 374,143.3 404,143.3" data-from="model.shop.stg_payments" data-to="model.shop.int_order_payments"/>
+<path class="edge" d="M572,143.3C600,143.3 600,217.4 628,217.4" data-from="model.shop.int_order_payments" data-to="model.shop.orders"/>
+<path class="edge" d="M348,555.4C376,555.4 376,215.3 404,215.3C488,215.3 488,215.3 572,215.3C600,215.3 600,217.4 628,217.4" data-from="model.shop.stg_customers" data-to="model.shop.orders"/>
+<path class="edge" d="M348,555.4C376,555.4 376,412.4 404,412.4C488,412.4 488,412.4 572,412.4C600,412.4 600,345.8 628,345.8C710.5,345.8 710.5,345.8 793,345.8C829,345.8 829,340.4 865,340.4" data-from="model.shop.stg_customers" data-to="model.shop.customers"/>
+<path class="edge" d="M793,217.4C829,217.4 829,340.4 865,340.4" data-from="model.shop.orders" data-to="model.shop.customers"/>
+<path class="edge" d="M793,217.4C821,217.4 821,169 849,169" data-from="model.shop.orders" data-to="model.shop.revenue_daily"/>
+<path class="edge far" d="M348,555.4C376,555.4 376,340.4 404,340.4" data-from="model.shop.stg_customers" data-to="snapshot.shop.customers_snapshot"/>
+<path class="edge" d="M981,169C1009,169 1009,211.6 1037,211.6" data-from="model.shop.revenue_daily" data-to="exposure.shop.revenue_dashboard"/>
+<path class="edge" d="M793,217.4C821,217.4 821,241 849,241C915,241 915,241 981,241C1009,241 1009,211.6 1037,211.6" data-from="model.shop.orders" data-to="exposure.shop.revenue_dashboard"/>
+<path class="edge far" d="M965,340.4C1013,340.4 1013,307.6 1061,307.6" data-from="model.shop.customers" data-to="exposure.shop.churn_model"/>
+<g class="node seed far" data-id="seed.shop.country_codes" data-detail="seed.shop.country_codes"><rect x="28" y="587.7" width="132" height="51" rx="6"/><foreignObject x="28" y="587.7" width="132" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">country_codes<small>seed</small></div></foreignObject></g>
+<g class="node model far" data-id="model.shop.stg_orders" data-detail="model.shop.stg_orders"><rect x="228" y="335" width="108" height="51" rx="6"/><foreignObject x="228" y="335" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">stg_orders<small>view</small></div></foreignObject></g>
+<g class="node model" data-id="model.shop.stg_customers" data-detail="model.shop.stg_customers"><rect x="216" y="529.9" width="132" height="51" rx="6"/><foreignObject x="216" y="529.9" width="132" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">stg_customers<small>view</small></div></foreignObject></g>
+<g class="node model far" data-id="model.shop.stg_payments" data-detail="model.shop.stg_payments"><rect x="220" y="404" width="124" height="51" rx="6"/><foreignObject x="220" y="404" width="124" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">stg_payments<small>view · ✓1</small></div></foreignObject></g>
+<g class="node model" data-id="model.shop.int_order_payments" data-detail="model.shop.int_order_payments"><rect x="404" y="117.8" width="168" height="51" rx="6"/><foreignObject x="404" y="117.8" width="168" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">int_order_payments<small>table</small></div></foreignObject></g>
+<g class="node model problem focus" data-id="model.shop.orders" data-detail="model.shop.orders"><rect x="628" y="183.9" width="165" height="67" rx="6"/><foreignObject x="628" y="183.9" width="165" height="67"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">orders<small>incremental · ✓3 ✗1</small></div></foreignObject></g>
+<g class="node model" data-id="model.shop.customers" data-detail="model.shop.customers"><rect x="865" y="314.9" width="100" height="51" rx="6"/><foreignObject x="865" y="314.9" width="100" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">customers<small>table · ✓2</small></div></foreignObject></g>
+<g class="node model" data-id="model.shop.revenue_daily" data-detail="model.shop.revenue_daily"><rect x="849" y="143.5" width="132" height="51" rx="6"/><foreignObject x="849" y="143.5" width="132" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">revenue_daily<small>table</small></div></foreignObject></g>
+<g class="node snapshot far" data-id="snapshot.shop.customers_snapshot" data-detail="snapshot.shop.customers_snapshot"><rect x="404" y="314.9" width="168" height="51" rx="6"/><foreignObject x="404" y="314.9" width="168" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">customers_snapshot<small>snapshot</small></div></foreignObject></g>
+<g class="node source store far" data-id="source.shop.raw.orders" data-detail="source.shop.raw.orders"><path d="M40,53 a54,7 0 0 1 108,0 v49 a54,7 0 0 1 -108,0 z M40,53 a54,7 0 0 0 108,0"/><foreignObject x="40" y="58" width="108" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">raw.orders<small>source</small></div></foreignObject></g>
+<g class="node source store far" data-id="source.shop.raw.customers" data-detail="source.shop.raw.customers"><path d="M28,215 a66,7 0 0 1 132,0 v49 a66,7 0 0 1 -132,0 z M28,215 a66,7 0 0 0 132,0"/><foreignObject x="28" y="220" width="132" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">raw.customers<small>source</small></div></foreignObject></g>
+<g class="node source store far" data-id="source.shop.raw.payments" data-detail="source.shop.raw.payments"><path d="M32,134 a62,7 0 0 1 124,0 v49 a62,7 0 0 1 -124,0 z M32,134 a62,7 0 0 0 124,0"/><foreignObject x="32" y="139" width="124" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">raw.payments<small>source</small></div></foreignObject></g>
+<g class="node exposure" data-id="exposure.shop.revenue_dashboard" data-detail="exposure.shop.revenue_dashboard"><rect x="1037" y="186.1" width="164" height="51" rx="25.5"/><foreignObject x="1037" y="186.1" width="164" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Revenue dashboard<small>dashboard</small></div></foreignObject></g>
+<g class="node exposure far" data-id="exposure.shop.churn_model" data-detail="exposure.shop.churn_model"><rect x="1061" y="282.1" width="116" height="51" rx="25.5"/><foreignObject x="1061" y="282.1" width="116" height="51"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Churn model<small>ml</small></div></foreignObject></g>
+</svg></div><p class="legend"><span><i class="sw box store source"></i>source</span><span><i class="sw box seed"></i>seed</span><span><i class="sw box"></i>model</span><span><i class="sw box snapshot"></i>snapshot</span><span><i class="sw box queue exposure"></i>exposure</span><span><i class="sw box problem"></i>failing tests</span><span><i class="sw box focus"></i>focus</span><span><i class="sw box far"></i>more than 1 hop away</span></p><details class="alt"><summary>As text</summary><ul><li>country_codes (seed). seed.shop.country_codes<ul><li>country_codes → stg_customers (far)</li></ul></li><li>stg_orders (view). model.shop.stg_orders<ul><li>stg_orders → int_order_payments (far)</li></ul></li><li>stg_customers (view). model.shop.stg_customers<ul><li>stg_customers → orders</li><li>stg_customers → customers</li><li>stg_customers → customers_snapshot (far)</li></ul></li><li>stg_payments (view · ✓1). model.shop.stg_payments<ul><li>stg_payments → int_order_payments (far)</li></ul></li><li>int_order_payments (table). model.shop.int_order_payments<ul><li>int_order_payments → orders</li></ul></li><li>orders (incremental · ✓3 ✗1). model.shop.orders<ul><li>orders → customers</li><li>orders → revenue_daily</li><li>orders → Revenue dashboard</li></ul></li><li>customers (table · ✓2). model.shop.customers<ul><li>customers → Churn model (far)</li></ul></li><li>revenue_daily (table). model.shop.revenue_daily<ul><li>revenue_daily → Revenue dashboard</li></ul></li><li>customers_snapshot (snapshot). snapshot.shop.customers_snapshot</li><li>raw.orders (source). source.shop.raw.orders<ul><li>raw.orders → stg_orders (far)</li></ul></li><li>raw.customers (source). source.shop.raw.customers<ul><li>raw.customers → stg_customers (far)</li></ul></li><li>raw.payments (source). source.shop.raw.payments<ul><li>raw.payments → stg_payments (far)</li></ul></li><li>Revenue dashboard (dashboard). exposure.shop.revenue_dashboard</li><li>Churn model (ml). exposure.shop.churn_model</li></ul></details><figcaption>One hop around orders.</figcaption></figure>
+</section>
+
+</main></div>
+<script type="application/json" data-component="sections">{"atlas":"01 · Where it lands The change lands in the Orders and Payments groups of the API server. The first map shows the four containers and the third parties they call. The second opens every container one level, so each box is a group of files. A changed group turns hot, and the line under the map lists the files that no group owns. Web app 4 files API server 7 files Worker 2 files Postgres Third parties calls · 9 writes · 17 https · 5 https · 3 enqueues · 3 6 imports or calls, with a count data store third party As text Web app (4 files). Next.js storefront and checkout Web app → API server (calls · 9) API server (7 files). REST API, auth and order logic API server → Postgres (writes · 17) API server → Third parties (https · 5) API server → Worker (enqueues · 3) Worker (2 files). Background jobs on the queue Worker → Third parties (https · 3) Worker → API server (6) Postgres. Orders, customers and payments Third parties Open the full map shopfront at container level. Web app API server Worker Third parties Postgres Pages 2 files Cart & checkout 1 file Routes 2 files Auth 1 file Orders 2 files Payments 1 file Jobs 1 file Mailers 1 file Stripe Postmark orders customers payments 6 calls · 5 calls · 3 calls · 1 calls · 11 calls · 6 8 calls · 2 writes · 9 writes · 5 reads · 3 https · 5 https · 3 enqueues · 3 calls · 4 1 imports or calls, with a count changed data store third party As text Pages (2 files). Routes the storefront renders Pages → Cart & checkout (6) Pages → Routes (calls · 3) Pages → Auth (calls · 1) Cart & checkout (1 file). Cart state and the checkout form Cart & checkout → Routes (calls · 5) Routes (2 files). HTTP handlers for every endpoint Routes → Orders (calls · 11) Routes → Payments (calls · 6) Routes → Auth (8) Auth (1 file). Sessions and API keys Auth → customers (reads · 3) Orders (2 files). Order lifecycle and refunds Orders → Payments (calls · 2) Orders → orders (writes · 9) Orders → Jobs (enqueues · 3) Orders → Auth (1) Payments (1 file). Charges through Stripe Payments → payments (writes · 5) Payments → Stripe (https · 5) Jobs (1 file). Queue consumers Jobs → Mailers (calls · 4) Mailers (1 file). Receipt and refund emails Mailers → Postmark (https · 3) Stripe. Card payments Postmark. Transactional email orders customers payments 2 groups changed · off the map: docs/refunds.md · Open the full map shopfront at group level, with this branch's changed groups marked. Utilities and the UI kit are quiet hubs, so the map hides them and their edges. Inside the API server, the single import from Orders into Auth is under 15% of the strongest edge there, so it stays hidden too.","calls":"02 · What could break The build entry point fans out to ten steps, and only resolve calls itself. These two figures replay a CodeGraph recording of this plugin's own build scripts. The first walks two levels of callees from build. A dashed edge is a recursive call, and a faint edge is one that CodeGraph matched by name alone. The recording predates the commit that added code maps to build, so the line under the figure marks it stale. build build.mjs:135 lint lint.mjs:30 fillCode build.mjs:95 drawDiagrams build.mjs:122 bindData data.mjs:182 detect build.mjs:70 resolve build.mjs:36 minCss build.mjs:52 sectionTexts build.mjs:80 minJs build.mjs:54 insertBefore build.mjs:56 inner lint.mjs:25 isSentence lint.mjs:24 attr lint.mjs:22 words lint.mjs:21 outside lint.mjs:18 escape build.mjs:93 renderDiagram diagram.mjs:141 renderGraph graph.mjs:28 runSources data.mjs:246 bindBlocks data.mjs:160 bindValues data.mjs:169 read build.mjs:29 uses build.mjs:63 the mapped caller call recursive or back call name match only As text build (build.mjs:135). scripts/build.mjs:135 build → lint build → fillCode build → drawDiagrams build → bindData build → detect build → resolve build → minCss build → sectionTexts build → minJs build → insertBefore lint (lint.mjs:30). scripts/lint.mjs:30 lint → inner lint → isSentence lint → attr lint → words fillCode (build.mjs:95). scripts/build.mjs:95 fillCode → outside fillCode → escape drawDiagrams (build.mjs:122). scripts/build.mjs:122 drawDiagrams → renderDiagram (faint) drawDiagrams → renderGraph (faint) bindData (data.mjs:182). scripts/data.mjs:182 bindData → runSources bindData → bindBlocks bindData → bindValues detect (build.mjs:70). scripts/build.mjs:70 detect → read detect → uses resolve (build.mjs:36). scripts/build.mjs:36 resolve → read resolve → resolve (back) minCss (build.mjs:52). scripts/build.mjs:52 sectionTexts (build.mjs:80). scripts/build.mjs:80 minJs (build.mjs:54). scripts/build.mjs:54 insertBefore (build.mjs:56). scripts/build.mjs:56 inner (lint.mjs:25). scripts/lint.mjs:25 isSentence (lint.mjs:24). scripts/lint.mjs:24 attr (lint.mjs:22). scripts/lint.mjs:22 words (lint.mjs:21). scripts/lint.mjs:21 outside (lint.mjs:18). scripts/lint.mjs:18 escape (build.mjs:93). scripts/build.mjs:93 renderDiagram (diagram.mjs:141). scripts/diagram.mjs:141 renderGraph (graph.mjs:28). scripts/graph.mjs:28 runSources (data.mjs:246). scripts/data.mjs:246 bindBlocks (data.mjs:160). scripts/data.mjs:160 bindValues (data.mjs:169). scripts/data.mjs:169 read (build.mjs:29). scripts/build.mjs:29 uses (build.mjs:63). scripts/build.mjs:63 codegraph callees of build, depth 2 · index at 0e77802, 2026-12-14 · stale: scripts/build.mjs changed after the index, on 2026-12-14 What build calls, two levels down. The second walks the other way. Two renderers draw boxes with nodeTag, so a change to its signature reaches both, and both reach the build through drawDiagrams. nodeTag diagram.mjs:100 renderGraph graph.mjs:28 renderDiagram diagram.mjs:141 drawDiagrams build.mjs:122 the mapped callee call name match only As text nodeTag (diagram.mjs:100). scripts/diagram.mjs:100 renderGraph (graph.mjs:28). scripts/graph.mjs:28 renderGraph → nodeTag renderDiagram (diagram.mjs:141). scripts/diagram.mjs:141 renderDiagram → nodeTag drawDiagrams (build.mjs:122). scripts/build.mjs:122 drawDiagrams → renderGraph (faint) drawDiagrams → renderDiagram (faint) codegraph callers of nodeTag, depth 2 · index at 0e77802, 2026-12-14 · stale: scripts/diagram.mjs changed after the index, on 2026-12-14 Who calls nodeTag.","lineage":"03 · Data orders fails one of its four tests, and two exposures read from it. The full lineage comes from the dbt manifest and its run results. Tests aren't boxes. Each model counts the tests that cover it, and a model with a failing test gets the critical outline. staging finance marketing snapshots raw country_codes seed stg_orders view stg_customers view stg_payments view · ✓1 int_order_payments table orders incremental · ✓3 ✗1 customers table · ✓2 revenue_daily table customers_snapshot snapshot raw.orders source raw.customers source raw.payments source Revenue dashboard dashboard Churn model ml source seed model snapshot exposure failing tests As text country_codes (seed). seed.shop.country_codes country_codes → stg_customers stg_orders (view). model.shop.stg_orders stg_orders → int_order_payments stg_customers (view). model.shop.stg_customers stg_customers → orders stg_customers → customers stg_customers → customers_snapshot stg_payments (view · ✓1). model.shop.stg_payments stg_payments → int_order_payments int_order_payments (table). model.shop.int_order_payments int_order_payments → orders orders (incremental · ✓3 ✗1). model.shop.orders orders → customers orders → revenue_daily orders → Revenue dashboard customers (table · ✓2). model.shop.customers customers → Churn model revenue_daily (table). model.shop.revenue_daily revenue_daily → Revenue dashboard customers_snapshot (snapshot). snapshot.shop.customers_snapshot raw.orders (source). source.shop.raw.orders raw.orders → stg_orders raw.customers (source). source.shop.raw.customers raw.customers → stg_customers raw.payments (source). source.shop.raw.payments raw.payments → stg_payments Revenue dashboard (dashboard). exposure.shop.revenue_dashboard Churn model (ml). exposure.shop.churn_model The shop project's lineage, with test results. With a focus, everything more than one hop from orders is dimmed. The refund rework writes to orders, so these are the models and exposures to check first. staging finance marketing snapshots raw country_codes seed stg_orders view stg_customers view stg_payments view · ✓1 int_order_payments table orders incremental · ✓3 ✗1 customers table · ✓2 revenue_daily table customers_snapshot snapshot raw.orders source raw.customers source raw.payments source Revenue dashboard dashboard Churn model ml source seed model snapshot exposure failing tests focus more than 1 hop away As text country_codes (seed). seed.shop.country_codes country_codes → stg_customers (far) stg_orders (view). model.shop.stg_orders stg_orders → int_order_payments (far) stg_customers (view). model.shop.stg_customers stg_customers → orders stg_customers → customers stg_customers → customers_snapshot (far) stg_payments (view · ✓1). model.shop.stg_payments stg_payments → int_order_payments (far) int_order_payments (table). model.shop.int_order_payments int_order_payments → orders orders (incremental · ✓3 ✗1). model.shop.orders orders → customers orders → revenue_daily orders → Revenue dashboard customers (table · ✓2). model.shop.customers customers → Churn model (far) revenue_daily (table). model.shop.revenue_daily revenue_daily → Revenue dashboard customers_snapshot (snapshot). snapshot.shop.customers_snapshot raw.orders (source). source.shop.raw.orders raw.orders → stg_orders (far) raw.customers (source). source.shop.raw.customers raw.customers → stg_customers (far) raw.payments (source). source.shop.raw.payments raw.payments → stg_payments (far) Revenue dashboard (dashboard). exposure.shop.revenue_dashboard Churn model (ml). exposure.shop.churn_model One hop around orders."}</script>
+<script data-component="shell">(() => {
+const HA = (window.HA = window.HA || {});
+HA.store = {
+get(key, fallback = null) {
+try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+},
+set(key, value) {
+try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked; state lives for this visit only */ }
+},
+};
+const blocks = new Map();
+const blockKey = name => `html-artifact:${location.pathname}:block:${name}`;
+HA.register = (name, block) => {
+blocks.set(name, block);
+const saved = HA.store.get(blockKey(name));
+if (saved !== null && block.restore) block.restore(saved);
+};
+HA.changed = name => { const b = blocks.get(name); if (b) HA.store.set(blockKey(name), b.state()); };
+HA.blocks = () => Object.fromEntries([...blocks].map(([name, b]) => [name, { state: b.state(), summary: b.summary ? b.summary() : null }]));
+const SCROLL = `html-artifact:scroll:${location.pathname}`;
+try {
+const y = sessionStorage.getItem(SCROLL);
+if (y !== null) { sessionStorage.removeItem(SCROLL); addEventListener('load', () => scrollTo(0, +y)); }
+} catch { /* storage blocked */ }
+const submit = window.__CLAUDE_SUBMIT_URL__;
+if (submit && 'EventSource' in window) {
+const events = new EventSource(submit.replace('/?', '/events?'));
+events.onmessage = e => {
+let data;
+try { data = JSON.parse(e.data); } catch { return; }
+if (data.type !== 'built' || data.path !== decodeURIComponent(location.pathname)) return;
+try { sessionStorage.setItem(SCROLL, String(scrollY)); } catch { /* storage blocked */ }
+location.reload();
+};
+}
+const root = document.documentElement;
+const THEME = 'html-artifact:theme';
+const saved = HA.store.get(THEME);
+if (saved) root.dataset.theme = saved;
+const toggle = document.querySelector('[data-theme-toggle]') || document.body.appendChild(Object.assign(
+document.createElement('button'), { type: 'button', textContent: 'Theme' }));
+toggle.setAttribute('data-theme-toggle', '');
+toggle.setAttribute('aria-label', 'Switch light or dark theme');
+toggle.addEventListener('click', () => {
+const dark = (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+root.dataset.theme = dark ? 'light' : 'dark';
+HA.store.set(THEME, root.dataset.theme);
+});
+const toc = document.querySelector('nav.toc');
+const sections = [...document.querySelectorAll('main > section[id]')];
+if (toc && !toc.querySelector('a')) {
+for (const s of sections) {
+const a = document.createElement('a');
+a.href = `#${s.id}`;
+const eyebrow = s.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim();
+a.textContent = eyebrow || (s.querySelector('h2') || s).textContent.trim();
+toc.appendChild(a);
+}
+}
+if (toc && 'IntersectionObserver' in window) {
+const links = new Map([...toc.querySelectorAll('a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
+const io = new IntersectionObserver(entries => {
+for (const e of entries) {
+if (!e.isIntersecting || !links.has(e.target.id)) continue;
+links.forEach(a => a.removeAttribute('aria-current'));
+links.get(e.target.id).setAttribute('aria-current', 'true');
+}
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => io.observe(s));
+}
+})();</script>
+<script data-component="review">(() => {
+const init = () => {
+performance.mark('ha:review-start');
+const HA = window.HA;
+const meta = name => document.querySelector(`meta[name="${name}"]`)?.content;
+const KEY = `html-artifact:${meta('artifact-id') || location.pathname}:review.v2`;
+const LABEL = meta('review-label') || 'Comments';
+const TONES = ['crit', 'low', 'q', 'good', 'nit', 'high', 'med'];
+const SEVS = (meta('review-severities') || 'Concern, Suggest, Question, Praise, Nit')
+.split(',').map(s => s.trim()).filter(Boolean)
+.map((label, i) => ({ id: label.toLowerCase().replace(/\W+/g, '-'), label, tone: TONES[i % TONES.length] }));
+const sevOf = id => SEVS.find(s => s.id === id) || SEVS[0];
+const QLABELS = (meta('review-labels') || 'needs a test: write a failing test before changing code | out of scope: remove this from the document | unclear: rewrite this so a newcomer understands it | needs evidence: back this claim with a source or mark it as a guess')
+.split('|').map(x => x.trim()).filter(Boolean)
+.map(x => { const i = x.indexOf(':'); return i < 0 ? { label: x, tip: '' } : { label: x.slice(0, i).trim(), tip: x.slice(i + 1).trim() }; });
+const KINDS = [['comment', 'Comment'], ['delete', 'Delete'], ['replace', 'Replace']];
+const GENERAL = '__general';
+const CONTEXT = 32;
+const state = HA.store.get(KEY, { reviewed: {}, comments: [] });
+const save = () => HA.store.set(KEY, state);
+const main = document.querySelector('main') || document.body;
+const sections = [...main.querySelectorAll(':scope > section[id]')];
+const toc = id => document.querySelector(`nav.toc a[href="#${CSS.escape(id)}"]`);
+const labelOf = sec => sec.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim()
+|| sec.querySelector('h2')?.textContent.trim() || sec.id;
+const h = (tag, props = {}, ...kids) => {
+const e = document.createElement(tag);
+for (const [k, v] of Object.entries(props)) k in e && k !== 'dataset' ? (e[k] = v) : e.setAttribute(k, v);
+e.append(...kids.filter(k => k !== null && k !== undefined));
+return e;
+};
+const textNodes = root => {
+const out = [];
+const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT,
+{ acceptNode: n => (n.parentElement.closest('.rv-ui, [data-ui]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+for (let n; (n = w.nextNode());) out.push(n);
+return out;
+};
+const collapse = raw => {
+let norm = '';
+const map = [];
+for (let i = 0; i < raw.length; i++) {
+const ws = /\s/.test(raw[i]);
+if (ws && norm.endsWith(' ')) continue;
+norm += ws ? ' ' : raw[i];
+map.push(i);
+}
+map.push(raw.length);
+return { norm, map };
+};
+const model = sec => {
+const nodes = textNodes(sec);
+const raw = nodes.map(n => n.textContent).join('');
+return { nodes, raw, ...collapse(raw) };
+};
+const offsetOf = (nodes, container, offset) => {
+const point = document.createRange();
+point.setStart(container, offset);
+let acc = 0;
+for (const n of nodes) {
+if (n === container) return acc + offset;
+if (point.comparePoint(n, 0) === 1) return acc;
+acc += n.length;
+}
+return acc;
+};
+const common = (a, b, fromEnd) => {
+let k = 0;
+while (k < a.length && k < b.length && (fromEnd ? a[a.length - 1 - k] === b[b.length - 1 - k] : a[k] === b[k])) k++;
+return k;
+};
+const locate = (norm, a) => {
+const exact = norm.indexOf(a.prefix + a.text + a.suffix);
+if (exact >= 0) return exact + a.prefix.length;
+let best = -1, bestScore = -1;
+for (let i = norm.indexOf(a.text); i >= 0; i = norm.indexOf(a.text, i + 1)) {
+const score = common(norm.slice(0, i), a.prefix, true) + common(norm.slice(i + a.text.length), a.suffix, false);
+if (score > bestScore) [best, bestScore] = [i, score];
+}
+return best;
+};
+const wrap = (nodes, start, end, make) => {
+let acc = 0;
+for (const n of nodes) {
+const ns = acc;
+acc += n.length;
+if (acc <= start || ns >= end) continue;
+const a = Math.max(start, ns) - ns, b = Math.min(end, acc) - ns;
+if (!n.textContent.slice(a, b).trim()) continue;
+let node = n;
+if (a > 0) node = node.splitText(a);
+if (b - a < node.length) node.splitText(b - a);
+const m = make();
+node.replaceWith(m);
+m.appendChild(node);
+}
+};
+const isCodeReview = !!document.querySelector('.annotated, pre.diff');
+const label = c => (c.kind === 'delete' ? 'Delete' : c.kind === 'replace' ? 'Replace' : sevOf(c.sev).label + (c.blocking ? ' · blocking' : ''));
+const editor = ({ sev = SEVS[0].id, body = '', blocking = false, suggestion = '', code = false, anchored = false,
+kind = 'comment', replacement = '', qlabel = null, onSave, onCancel, onDelete }) => {
+let chosen = sev;
+const pills = h('div', { className: 'rv-sevs', role: 'radiogroup', 'aria-label': 'Severity' },
+...SEVS.map(s => h('button', { type: 'button', className: 'rv-pill', 'data-sev': s.id, 'data-tone': s.tone,
+'aria-pressed': String(s.id === sev), textContent: s.label })));
+pills.addEventListener('click', e => {
+const b = e.target.closest('[data-sev]');
+if (!b) return;
+chosen = b.dataset.sev;
+pills.querySelectorAll('[data-sev]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+});
+const text = h('textarea', { rows: 3, placeholder: 'Comment (Markdown is fine)', 'aria-label': 'Comment' });
+text.value = body;
+let chosenKind = kind;
+const repl = h('textarea', { rows: 2, className: 'rv-replacement', placeholder: 'Replace with…', 'aria-label': 'Replacement text', hidden: kind !== 'replace' });
+repl.value = replacement;
+const kinds = anchored ? h('div', { className: 'rv-kinds', role: 'group', 'aria-label': 'Annotation type' },
+...KINDS.map(([k, l]) => h('button', { type: 'button', className: 'rv-kind', 'data-kind': k, 'aria-pressed': String(k === kind), textContent: l }))) : null;
+kinds?.addEventListener('click', e => {
+const b = e.target.closest('[data-kind]');
+if (!b) return;
+chosenKind = b.dataset.kind;
+kinds.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+repl.hidden = chosenKind !== 'replace';
+});
+let chosenLabel = qlabel;
+const qrow = QLABELS.length ? h('div', { className: 'rv-qlabels', role: 'group', 'aria-label': 'Quick labels' },
+...QLABELS.map(q => h('button', { type: 'button', className: 'rv-qlabel', 'aria-pressed': String(q.label === qlabel?.label), textContent: q.label }))) : null;
+qrow?.addEventListener('click', e => {
+const b = e.target.closest('.rv-qlabel');
+if (!b) return;
+const q = QLABELS.find(x => x.label === b.textContent);
+chosenLabel = chosenLabel?.label === q.label ? null : q;
+qrow.querySelectorAll('.rv-qlabel').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === chosenLabel?.label)));
+});
+const block = isCodeReview ? h('input', { type: 'checkbox', className: 'rv-blocking', checked: blocking }) : null;
+const sug = code ? h('textarea', { rows: 2, className: 'rv-suggestion', placeholder: 'Suggested code (optional)', 'aria-label': 'Suggested code' }) : null;
+if (sug) sug.value = suggestion;
+const fields = () => ({ sev: chosen, body: text.value.trim(),
+...(block ? { blocking: block.checked } : {}), ...(sug ? { suggestion: sug.value.replace(/\s+$/, '') } : {}),
+...(anchored ? { kind: chosenKind } : {}), ...(chosenKind === 'replace' ? { replacement: repl.value.trim() } : {}),
+label: chosenLabel?.label || null, tip: chosenLabel?.tip || null });
+const form = h('div', { className: 'rv-editor' }, kinds, pills, qrow, text, repl, sug,
+block ? h('label', { className: 'rv-inline' }, block, ' blocking') : null, h('div', { className: 'rv-actions' },
+h('button', { type: 'button', className: 'rv-btn rv-primary', 'data-action': 'save', textContent: 'Save' }),
+h('button', { type: 'button', className: 'rv-btn', 'data-action': 'cancel', textContent: 'Cancel' }),
+onDelete ? h('button', { type: 'button', className: 'rv-btn rv-danger', 'data-action': 'delete', textContent: 'Delete' }) : null));
+form.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+if (act === 'save') onSave(fields());
+if (act === 'cancel') onCancel();
+if (act === 'delete') onDelete();
+});
+form.addEventListener('keydown', e => {
+if (e.key === 'Escape') onCancel();
+if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onSave(fields());
+});
+setTimeout(() => text.focus(), 0);
+return form;
+};
+const card = c => {
+const s = sevOf(c.sev);
+const el = h('div', { className: `rv-card${c.outdated ? ' rv-outdated' : ''}${c.addressed ? ' rv-addressed' : ''}`, 'data-tone': s.tone, 'data-id': c.id },
+h('div', { className: 'rv-card-head' },
+h('span', { className: 'rv-badge', 'data-tone': s.tone, textContent: label(c) }),
+c.outdated ? h('span', { className: 'rv-badge rv-flag', textContent: 'outdated', title: 'The highlighted text is no longer on the page' }) : null,
+h('span', { className: 'rv-spacer' }),
+c.anchor && !c.outdated ? h('button', { type: 'button', className: 'rv-link', 'data-action': 'jump', textContent: 'Jump' }) : null,
+h('button', { type: 'button', className: 'rv-link', 'data-action': 'edit', textContent: 'Edit' }),
+h('label', { className: 'rv-link' }, h('input', { type: 'checkbox', 'data-action': 'addressed', checked: !!c.addressed }), ' Done')),
+c.anchor ? h('blockquote', { className: 'rv-quote', textContent: c.anchor.text }) : null,
+c.body ? h('div', { className: 'rv-body', textContent: c.body }) : null,
+c.suggestion ? h('pre', { className: 'rv-suggested' }, h('code', { textContent: c.suggestion })) : null,
+c.kind === 'replace' ? h('div', { className: 'rv-body' }, h('b', { textContent: 'Replace with: ' }), c.replacement || '') : null,
+c.label ? h('span', { className: 'rv-badge rv-flag', textContent: c.label }) : null);
+return el;
+};
+const render = () => {
+for (const sec of sections) {
+sec.querySelectorAll('mark.rv-mark').forEach(m => m.replaceWith(...m.childNodes));
+sec.normalize();
+const mine = state.comments.filter(c => c.sectionId === sec.id);
+for (const c of mine.filter(c => c.anchor)) {
+const m = model(sec);
+const at = locate(m.norm, c.anchor);
+c.outdated = at < 0;
+if (at < 0) continue;
+wrap(m.nodes, m.map[at], m.map[at + c.anchor.text.length - 1] + 1, () =>
+h('mark', { className: 'rv-mark', 'data-tone': sevOf(c.sev).tone, 'data-kind': c.kind || 'comment', 'data-id': c.id, tabIndex: 0 }));
+}
+const cards = sec.querySelector(':scope > .rv-cards');
+cards.replaceChildren(...mine.map(card));
+const done = !!state.reviewed[sec.id];
+sec.classList.toggle('rv-done', done);
+sec.querySelector(':scope > .rv-check input').checked = done;
+toc(sec.id)?.classList.toggle('rv-done', done);
+}
+const open = state.comments.filter(c => !c.addressed).length;
+tray.replaceChildren(`${LABEL} `, h('b', { textContent: String(open) }));
+if (typeof tuck === 'function') tuck();
+if (drawer.classList.contains('rv-open')) { output.value = exportAs(format.value); if (!list.querySelector('.rv-editor')) renderList(); }
+};
+const commit = () => { save(); render(); };
+for (const sec of sections) {
+const check = h('label', { className: 'rv-ui rv-check' }, h('input', { type: 'checkbox' }), ' Reviewed');
+check.querySelector('input').addEventListener('change', e => {
+if (e.target.checked) state.reviewed[sec.id] = true; else delete state.reviewed[sec.id];
+commit();
+});
+const cards = h('div', { className: 'rv-ui rv-cards' });
+const add = h('button', { type: 'button', className: 'rv-ui rv-add', textContent: '+ Comment' });
+add.addEventListener('click', () => {
+const close = () => form.remove();
+const form = h('div', { className: 'rv-ui rv-form' }, editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: sec.id, ...f, ts: Date.now() });
+close();
+commit();
+},
+}));
+add.before(form);
+});
+sec.prepend(check);
+sec.append(cards, add);
+cards.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+const id = e.target.closest('.rv-card')?.dataset.id;
+const c = state.comments.find(x => x.id === id);
+if (!c) return;
+if (act === 'jump') {
+const m = sec.querySelector(`mark.rv-mark[data-id="${id}"]`);
+m?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+}
+if (act === 'edit') openPopover({ comment: c, x: e.clientX, y: e.clientY });
+if (act === 'addressed') { c.addressed = e.target.checked; commit(); }
+});
+}
+const helper = h('button', { type: 'button', className: 'rv-ui rv-helper', textContent: '+ Comment', hidden: true });
+const popover = h('div', { className: 'rv-ui rv-popover', role: 'dialog', 'aria-label': 'Comment on selection', hidden: true });
+let pending = null;
+const place = (el, x, y) => {
+el.hidden = false;
+const w = el.offsetWidth, ht = el.offsetHeight;
+el.style.left = `${Math.max(8, Math.min(x, innerWidth - w - 8))}px`;
+el.style.top = `${y + ht + 8 > innerHeight ? Math.max(8, y - ht - 28) : y}px`;
+};
+const closePopover = () => { popover.hidden = true; popover.replaceChildren(); pending = null; };
+function openPopover({ comment, anchor, sectionId, x, y }) {
+helper.hidden = true;
+const quote = comment?.anchor?.text || anchor?.text;
+const ed = editor({
+sev: comment?.sev, body: comment?.body, blocking: comment?.blocking, suggestion: comment?.suggestion,
+code: !!(comment?.anchor || anchor)?.code, anchored: !!(comment?.anchor || anchor),
+kind: comment?.kind, replacement: comment?.replacement, qlabel: comment?.label ? { label: comment.label, tip: comment.tip } : null,
+onCancel: closePopover,
+onDelete: comment ? () => { state.comments = state.comments.filter(c => c !== comment); closePopover(); commit(); } : null,
+onSave: f => {
+if (comment) Object.assign(comment, f);
+else state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId, ...f, anchor, ts: Date.now() });
+closePopover();
+getSelection().removeAllRanges();
+commit();
+},
+});
+popover.replaceChildren(quote ? h('blockquote', { className: 'rv-quote', textContent: quote }) : '', ed);
+place(popover, x, y);
+}
+const onSelect = () => setTimeout(() => {
+const sel = getSelection();
+if (!sel.rangeCount || sel.isCollapsed || !sel.toString().trim()) { helper.hidden = true; return; }
+const r = sel.getRangeAt(0);
+const node = r.commonAncestorContainer;
+const host = (node.nodeType === 1 ? node : node.parentElement);
+const sec = host.closest('main > section[id]');
+if (!sec || host.closest('.rv-ui, [data-ui]')) { helper.hidden = true; return; }
+const m = model(sec);
+const start = offsetOf(m.nodes, r.startContainer, r.startOffset);
+const end = offsetOf(m.nodes, r.endContainer, r.endOffset);
+const c = collapse(m.raw.slice(0, start)).norm.length;
+const text = collapse(m.raw.slice(start, end)).norm.trim();
+if (!text) { helper.hidden = true; return; }
+const found = m.norm.indexOf(text, Math.max(0, c - 1));
+const lead = found < 0 ? c : found;
+pending = { sectionId: sec.id, anchor: {
+text, prefix: m.norm.slice(Math.max(0, lead - CONTEXT), lead), suffix: m.norm.slice(lead + text.length, lead + text.length + CONTEXT),
+...(host.closest('pre') ? { code: true } : {}),
+} };
+const rects = r.getClientRects();
+const last = rects[rects.length - 1] || r.getBoundingClientRect();
+place(helper, last.right - 20, last.bottom + 6);
+}, 0);
+document.addEventListener('mouseup', e => { if (!e.target.closest?.('.rv-helper, .rv-popover')) onSelect(); });
+document.addEventListener('keyup', e => { if (e.shiftKey) onSelect(); });
+helper.addEventListener('click', () => {
+if (!pending) return;
+const { left, top } = helper.getBoundingClientRect();
+openPopover({ ...pending, x: left, y: top });
+});
+main.addEventListener('click', e => {
+const m = e.target.closest('mark.rv-mark');
+const c = m && state.comments.find(x => x.id === m.dataset.id);
+if (c && getSelection().isCollapsed) openPopover({ comment: c, x: e.clientX, y: e.clientY + 12 });
+});
+main.addEventListener('keydown', e => {
+if (e.key === 'Enter' && e.target.matches('mark.rv-mark')) e.target.click();
+});
+document.addEventListener('mousedown', e => {
+if (!popover.hidden && !e.target.closest('.rv-popover, mark.rv-mark, .rv-card')) closePopover();
+});
+const exportAs = fmt => {
+const title = document.querySelector('h1')?.textContent.trim() || document.title;
+const general = { id: GENERAL, isGeneral: true };
+const bySection = [general, ...sections].map(sec => [sec, state.comments.filter(c => c.sectionId === sec.id)]).filter(([, cs]) => cs.length);
+const secLabel = sec => (sec.isGeneral ? 'General' : labelOf(sec));
+if (fmt === 'json') {
+return JSON.stringify({
+artifact: { title, path: location.pathname, id: meta('artifact-id') || null },
+exportedAt: new Date().toISOString(),
+reviewed: sections.filter(s => state.reviewed[s.id]).map(s => s.id),
+blocks: HA.blocks ? HA.blocks() : {},
+comments: bySection.flatMap(([sec, cs]) => cs.map(c => ({
+id: c.id, section: sec.id, sectionLabel: secLabel(sec), kind: c.kind || 'comment', severity: sevOf(c.sev).label, blocking: !!c.blocking,
+body: c.body, replacement: c.replacement ?? null, suggestion: c.suggestion || null, label: c.label || null, tip: c.tip || null,
+quote: c.anchor?.text ?? null, prefix: c.anchor?.prefix ?? null, suffix: c.anchor?.suffix ?? null,
+outdated: !!c.outdated, addressed: !!c.addressed,
+}))),
+}, null, 2);
+}
+if (fmt === 'bullets') {
+return bySection.map(([sec, cs]) => `*${secLabel(sec)}* — ${cs.length} item${cs.length > 1 ? 's' : ''}\n` + cs.map(c =>
+`  • [${label(c)}] ${c.anchor ? `"${c.anchor.text.slice(0, 60)}${c.anchor.text.length > 60 ? '…' : ''}" ` : ''}${c.body.split('\n')[0]}`).join('\n')).join('\n\n');
+}
+const blockList = Object.entries(HA.blocks ? HA.blocks() : {});
+const blocksMd = blockList.length ? `\n### Interactive state\n\n${blockList.map(([n, b]) => `- **${n}**: ${b.summary ?? JSON.stringify(b.state)}`).join('\n')}\n` : '';
+return `## ${title} — review notes\n\n` + bySection.map(([sec, cs]) => `### ${secLabel(sec)}\n\n` + cs.map(c =>
+`**[${label(c)}]**${c.outdated ? ' _(outdated: the highlighted text is no longer on the page)_' : ''}${c.addressed ? ' _(done)_' : ''}\n\n` +
+(c.anchor ? `> ${c.anchor.text}\n\n` : '') + (c.kind === 'replace' ? `Replace with: ${c.replacement || ''}\n\n` : '')
++ (c.kind === 'delete' && !c.body ? 'Remove this text.\n' : '') + (c.body ? `${c.body}\n` : '')
++ (c.label ? `\n_${c.label}. Agent tip: ${c.tip}_\n` : '')
++ (c.suggestion ? `\n\`\`\`suggestion\n${c.suggestion}\n\`\`\`\n` : '')).join('\n')).join('\n') + blocksMd;
+};
+const tray = h('button', { type: 'button', className: 'rv-ui rv-tray', 'aria-haspopup': 'dialog' });
+const format = h('select', { 'aria-label': 'Export format' },
+h('option', { value: 'markdown', textContent: 'Markdown' }), h('option', { value: 'bullets', textContent: 'Slack bullets' }),
+h('option', { value: 'json', textContent: 'JSON for an agent' }));
+const output = h('textarea', { readOnly: true, 'aria-label': 'Export output' });
+const copyBtn = h('button', { type: 'button', className: 'rv-btn', textContent: 'Copy' });
+const sendBtn = h('button', { type: 'button', className: 'rv-btn rv-primary rv-send', textContent: 'Send to Claude' });
+const sendStatus = h('p', { className: 'rv-send-status', 'aria-live': 'polite' });
+const clearBtn = h('button', { type: 'button', className: 'rv-btn rv-danger', textContent: 'Clear all' });
+const generalBtn = h('button', { type: 'button', className: 'rv-btn rv-general', textContent: '+ General comment' });
+const shareBtn = h('button', { type: 'button', className: 'rv-btn rv-share', textContent: 'Copy share link' });
+const tabs = h('div', { className: 'rv-tabs', role: 'tablist' },
+h('button', { type: 'button', role: 'tab', 'data-tab': 'list', 'aria-selected': 'true', textContent: 'Comments' }),
+h('button', { type: 'button', role: 'tab', 'data-tab': 'export', 'aria-selected': 'false', textContent: 'Export' }));
+const list = h('div', { className: 'rv-list', role: 'tabpanel' });
+const exportPane = h('div', { className: 'rv-export', role: 'tabpanel', hidden: true });
+const closeBtn = h('button', { type: 'button', className: 'rv-btn rv-close', 'aria-label': 'Close', textContent: '×' });
+const drawer = h('aside', { className: 'rv-ui rv-drawer', role: 'dialog', 'aria-label': `${LABEL} export` },
+h('div', { className: 'rv-drawer-head' }, h('strong', { textContent: LABEL }), closeBtn),
+h('div', { className: 'rv-row' }, sendBtn, sendStatus), tabs, list, exportPane);
+exportPane.append(h('div', { className: 'rv-row' }, format, copyBtn, shareBtn, clearBtn), output);
+const docOrder = () => {
+const pos = c => {
+const m = c.anchor && document.querySelector(`mark.rv-mark[data-id="${c.id}"]`);
+const sIdx = c.sectionId === GENERAL ? -1 : sections.findIndex(x => x.id === c.sectionId);
+return [sIdx, m ? 0 : 1, m];
+};
+return [...state.comments].sort((a, b) => {
+const [sa, ua, ma] = pos(a), [sb, ub, mb] = pos(b);
+if (sa !== sb) return sa - sb;
+if (ua !== ub) return ua - ub;
+return ma && mb ? (ma.compareDocumentPosition(mb) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0;
+});
+};
+const renderList = () => {
+const items = docOrder().map(c => {
+const sec = sections.find(x => x.id === c.sectionId);
+const item = h('button', { type: 'button', className: `rv-list-item${c.addressed ? ' rv-addressed' : ''}`, 'data-id': c.id, 'data-tone': sevOf(c.sev).tone },
+h('span', { className: 'rv-badge', 'data-tone': sevOf(c.sev).tone, textContent: label(c) }),
+h('small', { textContent: c.sectionId === GENERAL ? 'General' : sec ? labelOf(sec) : '' }),
+c.anchor ? h('q', { textContent: c.anchor.text }) : null,
+c.body ? h('span', { className: 'rv-list-body', textContent: c.body }) : null);
+return item;
+});
+list.replaceChildren(generalBtn, ...(items.length ? items : [h('p', { className: 'rv-empty', textContent: 'No comments yet. Select text on the page, or use + Comment under a section.' })]));
+};
+list.addEventListener('click', e => {
+const item = e.target.closest('.rv-list-item');
+if (!item) return;
+const m = document.querySelector(`mark.rv-mark[data-id="${item.dataset.id}"]`);
+const target = m || document.querySelector(`.rv-card[data-id="${item.dataset.id}"]`);
+toggleDrawer(false);
+target?.scrollIntoView({ block: 'center' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+});
+tabs.addEventListener('click', e => {
+const t = e.target.closest('[data-tab]');
+if (!t) return;
+tabs.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+list.hidden = t.dataset.tab !== 'list';
+exportPane.hidden = t.dataset.tab !== 'export';
+});
+generalBtn.addEventListener('click', () => {
+const close = () => { form.remove(); generalBtn.hidden = false; };
+const form = editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: GENERAL, ...f, ts: Date.now() });
+close();
+commit();
+},
+});
+generalBtn.hidden = true;
+generalBtn.after(form);
+});
+const toggleDrawer = open => {
+drawer.classList.toggle('rv-open', open);
+if (open) { output.value = exportAs(format.value); renderList(); closeBtn.focus(); }
+};
+tray.addEventListener('click', () => toggleDrawer(!drawer.classList.contains('rv-open')));
+closeBtn.addEventListener('click', () => toggleDrawer(false));
+format.addEventListener('change', () => { output.value = exportAs(format.value); });
+const copyText = async text => {
+try { await navigator.clipboard.writeText(text); return true; } catch {
+const t = h('textarea', {}); t.value = text; document.body.append(t); t.select();
+const ok = document.execCommand('copy'); t.remove(); return ok;
+}
+};
+sendBtn.addEventListener('click', async () => {
+const payload = exportAs('json');
+const url = window.__CLAUDE_SUBMIT_URL__;
+sendStatus.textContent = 'Sending…';
+if (url) {
+try {
+const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload });
+if (res.ok) { sendStatus.textContent = 'Sent to Claude.'; return; }
+} catch { /* fall through to the clipboard */ }
+}
+await copyText(payload);
+sendStatus.textContent = url ? 'Claude wasn\'t listening, so the review is on your clipboard. Paste it into the chat.'
+: 'Copied to your clipboard. Paste it into the chat.';
+});
+copyBtn.addEventListener('click', async () => {
+try { await navigator.clipboard.writeText(output.value); } catch { output.select(); document.execCommand('copy'); }
+copyBtn.textContent = 'Copied';
+setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+});
+clearBtn.addEventListener('click', () => {
+if (clearBtn.dataset.armed) {
+state.comments = [];
+state.reviewed = {};
+delete clearBtn.dataset.armed;
+clearBtn.textContent = 'Clear all';
+commit();
+} else {
+clearBtn.dataset.armed = '1';
+clearBtn.textContent = 'Click again to clear';
+}
+});
+document.addEventListener('keydown', e => {
+if (e.key !== 'Escape') return;
+if (!popover.hidden) closePopover();
+else if (drawer.classList.contains('rv-open')) toggleDrawer(false);
+});
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+const shareLink = async () => {
+const packed = await pipe(new TextEncoder().encode(JSON.stringify({ comments: state.comments, reviewed: state.reviewed })), new CompressionStream('deflate-raw'));
+return `${location.href.split('#')[0]}#ha=${b64(packed)}`;
+};
+const importShared = async () => {
+const m = location.hash.match(/^#ha=([\w-]+)/);
+if (!m) return;
+try {
+const data = JSON.parse(new TextDecoder().decode(await pipe(unb64(m[1]), new DecompressionStream('deflate-raw'))));
+const known = new Set(state.comments.map(c => c.id));
+const added = (data.comments || []).filter(c => !known.has(c.id));
+state.comments.push(...added);
+Object.assign(state.reviewed, data.reviewed || {});
+commit();
+notice(`Merged ${added.length} comment${added.length === 1 ? '' : 's'} from a shared link.`);
+} catch { notice('This share link could not be read.'); }
+history.replaceState(null, '', location.pathname + location.search);
+};
+const notice = text => {
+const n = h('div', { className: 'rv-ui rv-notice', role: 'status', textContent: text });
+document.body.append(n);
+setTimeout(() => n.remove(), 4000);
+};
+shareBtn.addEventListener('click', async () => {
+const ok = await copyText(await shareLink());
+shareBtn.textContent = ok ? 'Link copied' : 'Copy failed';
+setTimeout(() => { shareBtn.textContent = 'Copy share link'; }, 1400);
+});
+const SEEN = `html-artifact:${location.pathname}:seen`;
+const built = (() => { try { return JSON.parse(document.querySelector('script[data-component="sections"]')?.textContent || '{}'); } catch { return {}; } })();
+const seen = HA.store.get(SEEN, {});
+const wordDiff = (a, b) => {
+const x = a.split(/(\s+)/), y = b.split(/(\s+)/);
+if (x.length * y.length > 4e6) return [['del', a], ['ins', b]];
+const L = Array.from({ length: x.length + 1 }, () => new Uint32Array(y.length + 1));
+for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+const out = [];
+const push = (t, v) => { if (out.length && out[out.length - 1][0] === t) out[out.length - 1][1] += v; else out.push([t, v]); };
+let i = 0, j = 0;
+while (i < x.length && j < y.length) {
+if (x[i] === y[j]) { push('eq', x[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) push('del', x[i++]); else push('ins', y[j++]);
+}
+while (i < x.length) push('del', x[i++]);
+while (j < y.length) push('ins', y[j++]);
+return out;
+};
+for (const sec of sections) {
+const now = built[sec.id];
+if (now === undefined) continue;
+const before = seen[sec.id];
+if (before === undefined) { seen[sec.id] = now; continue; }
+if (before === now) continue;
+sec.classList.add('rv-changed');
+const diff = h('div', { className: 'rv-ui rv-diff', hidden: true },
+...wordDiff(before, now).map(([t, v]) => (t === 'eq' ? v : h(t, { textContent: v }))));
+const showBtn = h('button', { type: 'button', className: 'rv-link rv-changed-btn', textContent: 'Show changes' });
+const seenBtn = h('button', { type: 'button', className: 'rv-link', textContent: 'Mark as seen' });
+const bar = h('div', { className: 'rv-ui rv-changed-bar' }, h('span', { textContent: 'Changed since you last looked.' }), showBtn, seenBtn);
+showBtn.addEventListener('click', () => { diff.hidden = !diff.hidden; showBtn.textContent = diff.hidden ? 'Show changes' : 'Hide changes'; });
+seenBtn.addEventListener('click', () => { seen[sec.id] = now; HA.store.set(SEEN, seen); bar.remove(); diff.remove(); sec.classList.remove('rv-changed'); });
+sec.querySelector(':scope > .rv-check').after(bar, diff);
+}
+HA.store.set(SEEN, seen);
+const narrow = matchMedia('(max-width: 700px)');
+const tuck = () => tray.classList.toggle('rv-tucked', narrow.matches && scrollY < innerHeight * 0.6
+&& !state.comments.length && !drawer.classList.contains('rv-open'));
+addEventListener('scroll', tuck, { passive: true });
+narrow.addEventListener('change', tuck);
+document.body.append(helper, popover, tray, drawer);
+render();
+tuck();
+importShared();
+performance.measure('ha:review-init', 'ha:review-start');
+HA.review = { export: exportAs, shareLink, state: () => JSON.parse(JSON.stringify(state)), clear: () => { state.comments = []; state.reviewed = {}; commit(); } };
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();</script>
+<script data-component="code">(() => {
+const KEYWORDS = 'async await def class return raise if elif else for while try except finally with from import in not and or None True False lambda yield pass break continue as is self cls global nonlocal del assert const let var function new this typeof instanceof export default interface type enum public private SELECT FROM WHERE JOIN LEFT RIGHT INNER OUTER ON GROUP BY ORDER HAVING LIMIT INSERT UPDATE DELETE SET VALUES INTO AS IS NULL COUNT AND OR NOT';
+const BUILTINS = 'str int bool list dict set tuple float bytes len range isinstance sum type hasattr getattr setattr repr print object Exception ValueError TypeError RuntimeError KeyError Optional Literal Any Callable Decimal datetime timedelta date console JSON Promise Array Object Map';
+const words = s => s.split(' ').join('|');
+const MASTER = new RegExp(
+'(#[^\\n]*|--\\s[^\\n]*|//[^\\n]*)'
++ '|([fFrRbB]{0,2}"(?:[^"\\\\\\n]|\\\\.)*"|[fFrRbB]{0,2}\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)'
++ '|(@[A-Za-z_][\\w.]*)'
++ `|\\b(${words(KEYWORDS)})\\b`
++ `|\\b(${words(BUILTINS)})\\b`
++ '|(\\b\\d+(?:\\.\\d+)?\\b)'
++ '|(\\b[A-Z][a-z0-9_]+[A-Z]?[A-Za-z0-9_]*\\b)', 'g');
+const CLASS = [null, 'c', 's', 'd', 'k', 'b', 'n', 't'];
+const highlight = el => {
+const text = el.textContent;
+const out = document.createDocumentFragment();
+let last = 0;
+MASTER.lastIndex = 0;
+for (let m; (m = MASTER.exec(text));) {
+if (m.index > last) out.append(text.slice(last, m.index));
+const span = document.createElement('span');
+span.className = `hl-${CLASS[m.findIndex((v, i) => i > 0 && v !== undefined)]}`;
+span.textContent = m[0];
+out.append(span);
+last = m.index + m[0].length;
+}
+out.append(text.slice(last));
+el.replaceChildren(out);
+};
+document.querySelectorAll('pre:not(.diff) > code[class*="language-"]:not(.language-text):not(.language-json):not(.language-yaml)').forEach(highlight);
+document.querySelectorAll('pre.diff > code').forEach(code => {
+code.replaceChildren(...code.textContent.replace(/\n$/, '').split('\n').map(line => {
+const span = document.createElement('span');
+span.className = `ln ${line.startsWith('@@') ? 'hunk' : line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : 'ctx'}`;
+span.textContent = line || ' ';
+return span;
+}));
+});
+const HA = (window.HA = window.HA || {});
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text !== undefined ? { textContent: text } : {});
+const ui = node => { node.dataset.ui = ''; return node; };
+const boxes = [...document.querySelectorAll('.annotated')];
+boxes.forEach((box, n) => {
+box.id = box.id || `file-${n + 1}`;
+box.querySelectorAll('pre.diff .ln').forEach(line => {
+const m = line.textContent.match(/\s*⟦([\w-]+)⟧\s*$/);
+if (!m) return;
+line.textContent = line.textContent.slice(0, m.index);
+line.dataset.note = m[1];
+line.append(ui(Object.assign(el('a', 'mark', m[1]), { href: `#${m[1]}` })));
+});
+box.querySelectorAll('ol.notes > li[id]').forEach(li => li.prepend(ui(el('span', 'mark', li.id))));
+box.addEventListener('click', e => {
+const a = e.target.closest('a.mark');
+if (!a) return;
+e.preventDefault();
+document.querySelectorAll('.notes li.active').forEach(x => x.classList.remove('active'));
+const note = document.getElementById(a.getAttribute('href').slice(1));
+note?.classList.add('active');
+note?.scrollIntoView({ block: 'nearest' });
+});
+const pre = box.querySelector('pre.diff');
+if (!pre) return;
+const tools = ui(el('div', 'anno-tools'));
+const toggle = el('button', 'split-toggle', 'Split view');
+toggle.type = 'button';
+tools.append(toggle);
+pre.before(tools);
+let split = null;
+toggle.addEventListener('click', () => {
+if (!split) {
+const old = el('div', 'side old'), neu = el('div', 'side new');
+const lines = [...pre.querySelectorAll('.ln')];
+const copy = (line, side) => { const c = line.cloneNode(true); side.append(c); };
+const blank = side => side.append(el('span', 'ln pad', ' '));
+for (let i = 0; i < lines.length;) {
+const kind = lines[i].classList[1];
+if (kind === 'del' || kind === 'add') {
+const dels = [], adds = [];
+while (i < lines.length && lines[i].classList.contains('del')) dels.push(lines[i++]);
+while (i < lines.length && lines[i].classList.contains('add')) adds.push(lines[i++]);
+for (let k = 0; k < Math.max(dels.length, adds.length); k++) {
+dels[k] ? copy(dels[k], old) : blank(old);
+adds[k] ? copy(adds[k], neu) : blank(neu);
+}
+} else { copy(lines[i], old); copy(lines[i], neu); i++; }
+}
+split = el('div', 'split');
+split.append(old, neu);
+pre.after(split);
+split.hidden = true;
+}
+const toSplit = split.hidden;
+split.hidden = !toSplit;
+pre.hidden = toSplit;
+toggle.textContent = toSplit ? 'Unified view' : 'Split view';
+});
+});
+if (boxes.length) {
+const key = `html-artifact:${location.pathname}:viewed`;
+const viewed = HA.store ? HA.store.get(key, {}) : {};
+const nav = ui(el('nav', 'files'));
+nav.setAttribute('aria-label', 'Files in this review');
+const count = el('span', 'count');
+const head = el('p', 'files-head');
+head.append(el('b', '', 'Files '), count);
+const list = el('ul');
+const show = () => {
+boxes.forEach(b => b.classList.toggle('viewed', !!viewed[b.dataset.file]));
+count.textContent = `${boxes.filter(b => viewed[b.dataset.file]).length} / ${boxes.length} viewed`;
+};
+boxes.forEach(b => {
+const li = el('li');
+const box = Object.assign(el('input'), { type: 'checkbox', checked: !!viewed[b.dataset.file] });
+box.setAttribute('aria-label', `Viewed ${b.dataset.file}`);
+box.addEventListener('change', () => { viewed[b.dataset.file] = box.checked; HA.store?.set(key, viewed); show(); });
+li.append(box, Object.assign(el('a', '', b.dataset.file), { href: `#${b.id}` }));
+list.append(li);
+});
+nav.append(head, list);
+boxes[0].before(nav);
+show();
+}
+HA.highlight = highlight;
+})();</script>
+<script data-component="diagram">(() => {
+const HA = window.HA;
+const SVG = 'http://www.w3.org/2000/svg';
+const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'dominant-baseline', 'opacity'];
+const serialize = svg => {
+const clone = svg.cloneNode(true);
+const src = [svg, ...svg.querySelectorAll('*')];
+const dst = [clone, ...clone.querySelectorAll('*')];
+src.forEach((el, i) => {
+const cs = getComputedStyle(el);
+for (const p of PAINT) {
+const v = cs.getPropertyValue(p);
+if (v && v !== 'none' && v !== 'normal' && v !== 'auto' || (p === 'fill' && v === 'none')) dst[i].setAttribute(p, v);
+}
+dst[i].removeAttribute('class');
+dst[i].removeAttribute('tabindex');
+dst[i].removeAttribute('role');
+});
+clone.setAttribute('xmlns', SVG);
+return clone.outerHTML;
+};
+document.querySelectorAll('figure.diagram').forEach((fig, n) => {
+const svg = fig.querySelector('svg');
+if (!svg) return;
+const id = `ha-arrow-${n}`;
+const defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(SVG, 'defs'), svg.firstChild);
+const marker = document.createElementNS(SVG, 'marker');
+Object.entries({ id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' })
+.forEach(([k, v]) => marker.setAttribute(k, v));
+const head = document.createElementNS(SVG, 'path');
+head.setAttribute('d', 'M0,0 L10,5 L0,10 z');
+head.setAttribute('class', 'arrowhead');
+marker.append(head);
+defs.append(marker);
+svg.querySelectorAll('.edge').forEach(e => { if (!e.getAttribute('marker-end')) e.setAttribute('marker-end', `url(#${id})`); });
+const panel = document.createElement('div');
+panel.className = 'detail';
+panel.dataset.ui = '';
+panel.hidden = true;
+panel.setAttribute('aria-live', 'polite');
+const open = node => {
+const was = node.classList.contains('open');
+svg.querySelectorAll('.node.open').forEach(x => x.classList.remove('open'));
+if (was) { panel.hidden = true; return; }
+node.classList.add('open');
+const title = document.createElement('b');
+title.textContent = (node.querySelector('text') || node.querySelector('.fo')?.firstChild)?.textContent.trim() || '';
+panel.replaceChildren(title, node.dataset.detail);
+panel.hidden = false;
+};
+const clear = () => {
+svg.classList.remove('focusing');
+svg.querySelectorAll('.near').forEach(x => x.classList.remove('near'));
+};
+const near = id => {
+const ids = new Set([id]);
+svg.querySelectorAll('[data-from]').forEach(el => {
+const hit = el.dataset.from === id || el.dataset.to === id;
+el.classList.toggle('near', hit);
+if (hit) ids.add(el.dataset.from).add(el.dataset.to);
+});
+svg.querySelectorAll('.node[data-id]').forEach(n => n.classList.toggle('near', ids.has(n.dataset.id)));
+svg.classList.add('focusing');
+};
+svg.querySelectorAll('.node[data-id]').forEach(node => {
+node.setAttribute('tabindex', '0');
+for (const on of ['mouseenter', 'focus']) node.addEventListener(on, () => near(node.dataset.id));
+for (const off of ['mouseleave', 'blur']) node.addEventListener(off, clear);
+node.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
+});
+svg.querySelectorAll('.node[data-detail]').forEach(node => {
+node.setAttribute('tabindex', '0');
+node.setAttribute('role', 'button');
+node.addEventListener('click', () => open(node));
+node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(node); } });
+});
+const tools = document.createElement('div');
+tools.className = 'tools';
+tools.dataset.ui = '';
+const copy = document.createElement('button');
+copy.type = 'button';
+copy.className = 'copy-svg';
+copy.textContent = 'Copy SVG';
+copy.addEventListener('click', async () => {
+const text = serialize(svg);
+try { await navigator.clipboard.writeText(text); } catch {
+const t = Object.assign(document.createElement('textarea'), { value: text });
+document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+}
+copy.textContent = 'Copied';
+setTimeout(() => { copy.textContent = 'Copy SVG'; }, 1200);
+});
+tools.append(copy);
+(fig.querySelector('figcaption') || svg).after(panel, tools);
+});
+HA.diagram = { serialize };
+})();</script>
+</body>
+</html>

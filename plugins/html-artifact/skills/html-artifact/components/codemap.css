@@ -1,0 +1,19 @@
+/* requires: diagram */
+/* enhances: .calls, .lineage, .atlas */
+/* Code maps: figure.calls, figure.lineage and figure.atlas. The build draws each one as a figure.diagram,
+   and these rules add the styles only code maps use. */
+.diagram .node.focus rect, .diagram .node.focus path { stroke-width: 3; }
+.diagram .node.far, .diagram .edge.far { opacity: .4; }
+.diagram .node.seed rect { fill: var(--bg-sunken); }
+.diagram .node.snapshot rect { stroke-dasharray: 5 3; }
+.diagram .edge.back { stroke-dasharray: 6 4; }
+.diagram .edge.faint { opacity: .45; }
+.legend .sw.box.focus { border-width: 3px; }
+.legend .sw.box.far { opacity: .4; }
+.legend .sw.box.seed { background: var(--bg-sunken); }
+.legend .sw.box.snapshot { border-style: dashed; }
+.legend .sw.back { border-top-style: dashed; }
+.legend .sw.faint { opacity: .45; }
+/* The provenance line under a code map says where the drawing came from, and a stale one says why. */
+figure .provenance { margin: 6px 0 0; font: 12px var(--mono); color: var(--ink-3); }
+figure .provenance.stale { color: var(--sev-high); }

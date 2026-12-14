@@ -122,6 +122,8 @@ The build prints a ✗ line for a diagram it can't draw well: an unknown node, m
 
 For a state machine, a dependency graph or more than 12 nodes, write `script type="text/graph"` instead. It takes the same node and edge lines without grid rows, and the build lays the nodes out itself. `types/graph.md` covers `direction`, `cluster` and the `[*]` start and end states.
 
+For a call graph, dbt lineage or a map of the codebase, write `figure.calls`, `figure.lineage` or `figure.atlas` instead, and the build draws it from the tool's own output. `types/codemaps.md` covers their attributes.
+
 Both kinds add a legend when a line style, a colour or a shape carries meaning, and a `details.alt` with the same facts as text. Hovering or focusing a node dims everything it doesn't touch.
 
 A sequence diagram with lifelines has its own text block, `text/sequence`, which `types/sequence.md` documents. Hand-draw SVG inside `figure.diagram` only for a shape no text block can express, such as layered bands. The kit adds arrowheads to every `.edge`, a Copy SVG button, and a detail panel for nodes that carry `data-detail`.

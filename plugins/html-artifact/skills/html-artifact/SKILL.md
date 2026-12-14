@@ -62,6 +62,7 @@ Pick the simplest component that shows the information's shape.
 | steps someone will test and tick off | `div.testplan` (see `types/testplan.md`) |
 | a dataset to filter and search | `div.explorer` |
 | a database schema | `div.erd`, filled by a `from = schema` source when the database is at hand |
+| a call graph, dbt lineage or a map of the repo | `figure.calls`, `figure.lineage` or `figure.atlas` (see `types/codemaps.md`). The build draws them from CodeGraph, a dbt manifest or an /atlas map, so never draw them by hand |
 | a network, a cluster or a trust boundary | `text/diagram` with `zone` lines (see `types/network.md`) |
 | ideas to grow, prune and reorganise | `ul.mindmap`, with `data-levels` when each depth has a name |
 | causes by category, a problem's domain, a 2x2, a story map or an iceberg | `figure.fishbone`, `figure.cynefin`, `div.quadrant`, `figure.storymap` or `figure.iceberg` (see `types/frameworks.md`) |
@@ -168,6 +169,7 @@ Optional metas:
 | `references/types/sequence.md` | Sequence diagram: calls, replies and the order they happen in |
 | `references/types/network.md` | Network map: VPCs, subnets, clusters, namespaces and trust boundaries |
 | `references/types/perf.md` | Flame graph of a profile, waterfall of a trace |
+| `references/types/codemaps.md` | Call graph from CodeGraph, dbt lineage, or a slice of an /atlas codebase map |
 | `references/types/mindmap.md` | Mind map, idea tree |
 | `references/types/frameworks.md` | Fishbone, Cynefin map, 2x2 quadrant, iceberg, story map |
 | `references/types/brainstorm.md` | Brainstorm grid of alternatives |

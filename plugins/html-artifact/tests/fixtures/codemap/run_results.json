@@ -1,0 +1,38 @@
+{
+ "metadata": {
+  "dbt_schema_version": "https://schemas.getdbt.com/dbt/run-results/v6.json",
+  "generated_at": "2026-12-01T09:05:00Z"
+ },
+ "results": [
+  {
+   "unique_id": "test.shop.unique_orders_order_id",
+   "status": "pass",
+   "failures": 0
+  },
+  {
+   "unique_id": "test.shop.not_null_orders_order_id",
+   "status": "pass",
+   "failures": 0
+  },
+  {
+   "unique_id": "test.shop.accepted_values_orders_status",
+   "status": "fail",
+   "failures": 3
+  },
+  {
+   "unique_id": "test.shop.relationships_orders_customer_id",
+   "status": "pass",
+   "failures": 0
+  },
+  {
+   "unique_id": "test.shop.unique_customers_customer_id",
+   "status": "pass",
+   "failures": 0
+  },
+  {
+   "unique_id": "test.shop.not_null_stg_payments_amount",
+   "status": "pass",
+   "failures": 0
+  }
+ ]
+}
