@@ -1,0 +1,98 @@
+/* requires: shell */
+/* enhances: .fishbone, .cynefin, .iceberg, .storymap, .quadrant */
+/* Thinking frameworks. The build draws figure.fishbone, figure.cynefin, figure.iceberg and
+   figure.storymap from text (scripts/frameworks.mjs). The fishbone, the Cynefin map and the story map
+   are followed by a details.alt text version, which replaces the picture on a phone. */
+
+:is(.fishbone, .cynefin, .storymap) .scroll { overflow-x: auto; }
+:is(.fishbone, .cynefin) .scroll svg { display: block; max-width: none; height: auto; }
+:is(.fishbone, .cynefin) text { fill: var(--ink); font: 13px var(--sans); }
+
+.fishbone .spine { stroke: var(--ink-2); stroke-width: 3; }
+.fishbone .rib-line { stroke: var(--ink-3); stroke-width: 2; }
+.fishbone .twig { stroke: var(--rule-strong); stroke-width: 1.5; fill: none; }
+.fishbone .head rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.fishbone text.problem { font: 600 14px var(--sans); }
+.fishbone text.cat { font: 600 14px var(--sans); fill: var(--accent); }
+.fishbone text.sub { font-size: 12px; fill: var(--ink-2); }
+
+.cynefin .domain > rect { fill: var(--bg-elev); stroke: var(--rule-strong); stroke-width: 1.5; }
+.cynefin text.name { font: 600 15px var(--sans); }
+.cynefin text.response, .cynefin text.half { font: 12px var(--mono); fill: var(--ink-3); }
+.cynefin text.half { text-transform: uppercase; letter-spacing: .08em; }
+.cynefin .item rect { fill: var(--accent-soft); stroke: var(--accent); }
+.cynefin .item text { font: 12px var(--mono); }
+.cynefin .confused ellipse { fill: var(--bg-sunken); stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.cynefin .confused text { font-size: 12px; fill: var(--ink-2); }
+.cynefin .confused text.name { font: 600 14px var(--sans); fill: var(--ink); }
+.cynefin .cliff { fill: none; stroke: var(--sev-crit); stroke-width: 3.5; stroke-linejoin: round; }
+.cynefin .move { fill: none; stroke: var(--ink-2); stroke-width: 1.75; }
+.cynefin .arrowhead { fill: var(--ink-2); }
+.cynefin .move-label rect { fill: var(--bg); }
+.cynefin .move-label text { font: 12px var(--mono); fill: var(--ink-2); }
+.cynefin .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+.cynefin .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cynefin .swatch { flex: none; }
+
+/* div.quadrant is plain HTML. data-q places each list, CSS writes data-name above it, and the axis
+   labels come from data-x and data-y, so the page reads the same before any script runs. */
+.quadrant { display: grid; grid-template-columns: auto 1fr 1fr; grid-template-rows: 1fr 1fr auto; grid-template-areas: "y tl tr" "y bl br" ". x x"; gap: 6px; margin: 24px 0; }
+.quadrant::before, .quadrant::after { font: 12px var(--mono); color: var(--ink-3); text-align: center; }
+.quadrant::before { content: attr(data-y) " →"; grid-area: y; writing-mode: vertical-rl; transform: rotate(180deg); }
+.quadrant::after { content: attr(data-x) " →"; grid-area: x; }
+main .quadrant > ul { margin: 0; padding: 10px 12px 12px 30px; min-height: 96px; font-size: 14px; background: var(--bg-elev); border: 1px solid var(--rule-strong); border-radius: 8px; }
+.quadrant > ul::before { content: attr(data-name); display: block; margin: 0 0 4px -18px; font: 600 14px var(--sans); }
+.quadrant > [data-q="tl"] { grid-area: tl; }
+.quadrant > [data-q="tr"] { grid-area: tr; }
+.quadrant > [data-q="bl"] { grid-area: bl; }
+.quadrant > [data-q="br"] { grid-area: br; }
+.quadrant[data-preset="eisenhower"]:not([data-x])::after { content: "← more urgent"; }
+.quadrant[data-preset="eisenhower"]:not([data-y])::before { content: "more important →"; }
+.quadrant[data-preset="eisenhower"] > [data-q="tl"]:not([data-name])::before { content: "Do"; }
+.quadrant[data-preset="eisenhower"] > [data-q="tr"]:not([data-name])::before { content: "Schedule"; }
+.quadrant[data-preset="eisenhower"] > [data-q="bl"]:not([data-name])::before { content: "Delegate"; }
+.quadrant[data-preset="eisenhower"] > [data-q="br"]:not([data-name])::before { content: "Delete"; }
+.quadrant[data-preset="impact-effort"]:not([data-x])::after { content: "Effort →"; }
+.quadrant[data-preset="impact-effort"]:not([data-y])::before { content: "Impact →"; }
+.quadrant[data-preset="impact-effort"] > [data-q="tl"]:not([data-name])::before { content: "Quick wins"; }
+.quadrant[data-preset="impact-effort"] > [data-q="tr"]:not([data-name])::before { content: "Big bets"; }
+.quadrant[data-preset="impact-effort"] > [data-q="bl"]:not([data-name])::before { content: "Fill-ins"; }
+.quadrant[data-preset="impact-effort"] > [data-q="br"]:not([data-name])::before { content: "Money pit"; }
+
+/* The iceberg narrows toward its tip, and each band below the waterline sits deeper in the accent. */
+.iceberg .berg { display: flex; flex-direction: column; align-items: center; }
+.iceberg .band { width: 100%; padding: 10px 16px; border: 1px solid var(--rule-strong); font-size: 14px; background: var(--bg-elev); }
+.iceberg .band b { font: 600 15px var(--sans); margin-right: 10px; }
+.iceberg .band .q { font: 12px var(--mono); color: var(--ink-3); }
+.iceberg .band ul { margin: 6px 0 0; }
+.iceberg .events { width: 46%; border-radius: 48px 48px 0 0; padding-top: 16px; text-align: center; }
+.iceberg .events ul { text-align: left; }
+.iceberg .patterns { width: 64%; border-bottom: 0; background: color-mix(in srgb, var(--accent) 8%, var(--bg-elev)); }
+.iceberg .structures { width: 82%; border-bottom: 0; background: color-mix(in srgb, var(--accent) 14%, var(--bg-elev)); }
+.iceberg .models { border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--accent) 20%, var(--bg-elev)); }
+main .iceberg .waterline { align-self: stretch; max-width: none; margin: 0; border-top: 2px dashed var(--accent); text-align: right; font: 12px/1.6 var(--mono); color: var(--accent); }
+
+/* A story map is a table. Activities and steps head the columns, and each release is a row of stories. */
+.storymap table { margin: 0; border-collapse: separate; border-spacing: 6px; font-size: 13px; }
+.storymap th, .storymap td { padding: 0; border: 0; vertical-align: top; min-width: 132px; }
+.storymap th.activity, .storymap th.step { padding: 6px 10px; border-radius: 6px; text-transform: none; letter-spacing: 0; }
+.storymap th.activity { font: 600 14px var(--sans); color: var(--bg); background: var(--accent); }
+.storymap th.step { font: 600 13px var(--sans); color: var(--ink); background: var(--accent-soft); border: 1px solid var(--accent); }
+.storymap th.release { min-width: 0; max-width: 120px; padding: 8px 8px 0 0; border-top: 2px dashed var(--rule-strong); font: 600 12px var(--mono); color: var(--ink-2); }
+.storymap tbody td { border-top: 2px dashed var(--rule-strong); padding-top: 6px; }
+.storymap tbody tr:hover { background: none; }
+.storymap td ul { list-style: none; margin: 0; padding: 0; }
+main .storymap td li { margin: 0 0 6px; padding: 6px 8px; background: var(--bg-elev); border: 1px solid var(--rule-strong); border-radius: 4px; }
+
+/* The text version is a closed "As text" disclosure on a wide screen, and the whole figure on a phone. */
+:is(.fishbone, .cynefin, .storymap) details.alt { margin-top: 8px; font-size: 14px; }
+:is(.fishbone, .cynefin, .storymap) details.alt > summary { cursor: pointer; font: 12px var(--mono); color: var(--ink-3); }
+:is(.fishbone, .cynefin, .storymap) details.alt details { margin: 8px 0; }
+:is(.fishbone, .cynefin, .storymap) details.alt details > summary { font-weight: 600; cursor: pointer; }
+:is(.fishbone, .cynefin, .storymap) details.alt ul { margin: 4px 0; }
+@media (max-width: 560px) {
+  :is(.fishbone, .cynefin, .storymap) :is(.scroll, .legend) { display: none; }
+  :is(.fishbone, .cynefin, .storymap) details.alt > summary { display: none; }
+  :is(.fishbone, .cynefin, .storymap) details.alt::details-content { content-visibility: visible; }
+  .iceberg .band { width: 100%; border-radius: 0; text-align: left; }
+}

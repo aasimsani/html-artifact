@@ -112,3 +112,47 @@ test('the tree survives a reload', async () => {
   await again.close();
   assert.equal(state[0].children[0].children[0].text, 'Write blog post');
 });
+
+// An opportunity solution tree: each depth of the tree is one named level.
+const OST = `
+<ul class="mindmap" data-id="ost" data-levels="Outcome, Opportunity, Solution">
+  <li>Raise trial conversion
+    <ul>
+      <li>Setup takes too long
+        <ul><li>Import from CSV<ul><li>Spike the parser</li></ul></li></ul>
+      </li>
+      <li>Pricing is unclear</li>
+    </ul>
+  </li>
+</ul>`;
+const LEVELS = `Object.fromEntries([...document.querySelectorAll('ul.mindmap li')].map(li => [
+  li.querySelector(':scope > .row > .label').textContent, li.querySelector(':scope > .row > .level')?.textContent ?? null]))`;
+
+test('data-levels badges every node with the name of its depth, and lists the levels above the tree', async () => {
+  const fx = fixture(doc(OST));
+  const [r] = await verify([fx.file]);
+  assert.deepEqual(r.problems, []);
+  const p = await browser.open(fx.url);
+  const levels = await p.eval(LEVELS);
+  const key = await p.eval(`document.querySelector('.mindmap-tools .levels').textContent`);
+  const state = await p.eval(`HA.blocks()['mindmap:ost'].state[0].children[0].text`);
+  await p.close();
+  assert.deepEqual(levels, {
+    'Raise trial conversion': 'Outcome', 'Setup takes too long': 'Opportunity', 'Import from CSV': 'Solution',
+    'Spike the parser': '', 'Pricing is unclear': 'Opportunity',
+  });
+  assert.equal(key, 'Outcome → Opportunity → Solution');
+  assert.equal(state, 'Setup takes too long');
+});
+
+test('a node moved to another depth takes that depth\'s level name', async () => {
+  const fx = fixture(doc(OST));
+  const p = await browser.open(fx.url);
+  await p.eval(`(() => {
+    const label = [...document.querySelectorAll('ul.mindmap .label')].find(l => l.textContent === 'Pricing is unclear');
+    label.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+  })()`);
+  const levels = await p.eval(LEVELS);
+  await p.close();
+  assert.equal(levels['Pricing is unclear'], 'Solution');
+});

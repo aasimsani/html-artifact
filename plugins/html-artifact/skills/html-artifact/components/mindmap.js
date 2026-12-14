@@ -1,7 +1,8 @@
 // requires: shell
 // Mind map: an editable outline (ul.mindmap) with per-node rename, add child/sibling,
 // delete with undo, indent/outdent, sibling reordering, and a keep / maybe / drop mark.
-// State is the full tree as JSON: [{text, mark, children: […]}].
+// State is the full tree as JSON: [{text, mark, children: […]}]. data-levels="Outcome, Opportunity"
+// names each depth, and every node shows the name of the depth it sits at.
 (() => {
   const HA = window.HA;
   const ui = n => { n.dataset.ui = ''; return n; };
@@ -18,6 +19,7 @@
     const id = root.dataset.id || `mindmap-${idx}`;
     const name = `mindmap:${id}`;
     let undoSlot = null;
+    const levels = (root.dataset.levels || '').split(',').map(s => s.trim()).filter(Boolean);
 
     const ownerLi = ul => (ul.parentElement.tagName === 'LI' ? ul.parentElement : null);
 
@@ -93,7 +95,7 @@
       controls.append(mark, addChildBtn, addSiblingBtn, deleteBtn);
 
       const row = el('div', 'row');
-      row.append(toggle, label, controls);
+      row.append(toggle, ...(levels.length ? [ui(el('span', 'level'))] : []), label, controls);
       li.prepend(row);
       updateToggle(li);
       if (childUl) [...childUl.children].forEach(enhanceLi);
@@ -179,12 +181,27 @@
 
     [...root.children].forEach(enhanceLi);
 
+    // Every change to the tree's shape re-reads each node's depth. A badge is written only when its
+    // name changes, so the observer's own writes settle after one pass.
+    const relevel = () => root.querySelectorAll('li').forEach(li => {
+      const badge = li.querySelector(':scope > .row > .level');
+      let depth = 0;
+      for (let ul = li.parentElement; ul !== root; ul = ul.parentElement.parentElement) depth++;
+      const name = levels[depth] ?? '';
+      if (badge && badge.textContent !== name) badge.textContent = name;
+    });
+    if (levels.length) {
+      relevel();
+      new MutationObserver(relevel).observe(root, { childList: true, subtree: true });
+    }
+
     const tools = el('div', 'mindmap-tools');
     const undoBtn = el('button', '', 'Undo delete');
     undoBtn.type = 'button';
     undoBtn.disabled = true;
     undoBtn.addEventListener('click', undoDelete);
     tools.append(undoBtn);
+    if (levels.length) tools.append(el('span', 'levels', levels.join(' → ')));
     root.before(tools);
 
     root.addEventListener('dblclick', e => {

@@ -5,7 +5,8 @@
 ul.mindmap, ul.mindmap ul { list-style: none; margin: 0; padding: 0; }
 ul.mindmap { margin: 20px 0; font: 14px var(--sans); }
 ul.mindmap ul { margin-left: 24px; padding-left: 20px; border-left: 1.5px solid var(--rule-strong); }
-ul.mindmap li { position: relative; margin: 2px 0; }
+/* The level badge widens a row, so a node drops the 72ch cap that main li carries. */
+main ul.mindmap li { position: relative; margin: 2px 0; max-width: none; }
 ul.mindmap li::before { content: ""; position: absolute; left: -20px; top: 16px; width: 20px; height: 1.5px; background: var(--rule-strong); }
 ul.mindmap > li::before { display: none; }
 ul.mindmap .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; }
@@ -19,7 +20,10 @@ ul.mindmap .controls button { font: 12px var(--mono); padding: 2px 8px; border-r
 ul.mindmap li[data-tone="keep"] > .row .label { box-shadow: inset 3px 0 0 var(--sev-good); }
 ul.mindmap li[data-tone="maybe"] > .row .label { box-shadow: inset 3px 0 0 var(--sev-q); }
 ul.mindmap li[data-tone="drop"] > .row .label { opacity: .55; box-shadow: inset 3px 0 0 var(--sev-crit); text-decoration: line-through; }
-.mindmap-tools { display: flex; gap: 8px; margin: 0 0 10px; }
+ul.mindmap .level { flex: none; font: 12px var(--mono); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; }
+ul.mindmap .level:empty { display: none; }
+.mindmap-tools .levels { align-self: center; font: 12px var(--mono); color: var(--ink-3); }
+.mindmap-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .mindmap-tools button { font: 12px var(--mono); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--bg-elev); color: var(--ink-2); cursor: pointer; }
 .mindmap-tools button:disabled { opacity: .4; cursor: default; }
 @media (max-width: 480px) {

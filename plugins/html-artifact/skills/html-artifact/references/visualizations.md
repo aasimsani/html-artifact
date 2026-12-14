@@ -46,7 +46,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Where is it slow, or costly? | `figure.flame` · planned P8 — today `figure.chart data-mark="bar"` of the top frames | Width proportional to cost shows the hot path at a glance. |
 | Is it inside the limit? | `figure.chart data-refs` | A line against its threshold answers yes or no visually. |
 | Where are the hot spots in two dimensions? | `figure.chart data-mark="heat"` | Colour intensity on a grid shows concentration. |
-| Which quadrant is each item in? | `div.quadrant` · planned P7 — today a `table` with a quadrant column | Two axes sort items into four actions. |
+| Which quadrant is each item in? | `div.quadrant` | Two axes sort items into four actions. |
 | What is the main point? | `aside.callout` with a `data-tone` | A callout states the verdict before the detail. |
 
 ## Ten rules that make a visual grokkable
@@ -290,7 +290,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Incident timeline | `ol.timeline` with detection, mitigation and recovery toned | The gaps between those points are the lessons. |
 | The metric during the incident | `figure.chart data-events` | Markers on the line tie events to their effect. |
 | Root cause chain | `ol.chain` with the defect toned crit | The chain shows how a trigger became impact. |
-| Contributing factors by category | `figure.fishbone` · planned P7 — today a `table` with category and factor | Categories make sure people, process and tools all get looked at. |
+| Contributing factors by category | `figure.fishbone` | Categories make sure people, process and tools all get looked at. |
 | Five whys | `ol.chain` | Each why is one step deeper. |
 | Action items | `ul.checklist` with owners and dates | Postmortems fail when actions have no owner. |
 | Impact by customer segment | `table data-sortable` with segment, users and failed requests | The reader finds who to contact. |
@@ -329,7 +329,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Audit log for a sensitive change | `ol.timeline` | Who did what and when is the audit question. |
 | Attack path through the system | `ol.chain` with each hop | The chain shows the steps an attacker takes. |
 | Risk register | `table data-sortable` with likelihood, impact and owner | Sorting by score ranks the risks. |
-| Risk by likelihood and impact | `div.quadrant` · planned P7 — today a `table` with likelihood and impact columns | The quadrant groups risks into accept, mitigate or avoid. |
+| Risk by likelihood and impact | `div.quadrant` | The quadrant groups risks into accept, mitigate or avoid. |
 | Pen test findings | `table.findings` | Each finding has a severity and an owner. |
 
 ## Delivery, releases and migrations
@@ -389,10 +389,10 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | User research findings | `table` with finding, evidence and frequency | Frequency ranks the findings. |
 | Quotes from interviews | `blockquote` per quote, grouped under the finding | Quotes are the evidence, so they sit under the claim. |
 | A persona | `dl.stats` for facts, then bullets for goals and pains | A short card beats a decorated poster. |
-| A story map with releases | `div.storymap` · planned P7 — today a `table` with activities as columns and releases as rows | The backbone and release slices show the walking skeleton. |
-| An opportunity solution tree | `ul.mindmap data-levels` · planned P7 — today `ul.mindmap` | Outcome, opportunities and solutions are levels of one tree. |
-| An impact map | `ul.mindmap data-levels` · planned P7 — today `ul.mindmap` with why, who, how and what | Each level answers one question. |
-| Feature prioritisation by value and effort | `div.quadrant` · planned P7 — today `table.matrix` | Quick wins land in one corner. |
+| A story map with releases | `figure.storymap` | The backbone and release slices show the walking skeleton. |
+| An opportunity solution tree | `ul.mindmap data-levels` | Outcome, opportunities and solutions are levels of one tree. |
+| An impact map | `ul.mindmap data-levels` | Each level answers one question. |
+| Feature prioritisation by value and effort | `div.quadrant` | Quick wins land in one corner. |
 | RICE or weighted scoring | `table.matrix` with weights | Readers adjust weights and see the winner change. |
 | A feature comparison with competitors | `table` with features as rows and products as columns | Checkmarks across a row show gaps. |
 | Pricing tiers | `table` with tiers as columns | Buyers compare across a row. |
@@ -413,12 +413,12 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Three or four full alternatives | `div.variants` | Each option gets pros and cons on its own card. |
 | A decision the reader must make | `div.ask` with `data-default` and `data-if` consequences | The reader sees what each choice changes. |
 | A reversible versus irreversible decision | `div.ask` with a `data-tone` on the irreversible option | The tone warns before the click. |
-| Urgent versus important tasks | `div.quadrant` · planned P7 — today a `table` with do, schedule, delegate and drop groups | Eisenhower quadrants turn into actions. |
-| Impact versus effort | `div.quadrant` · planned P7 — today `table.matrix` with impact and effort | Quick wins and money pits separate. |
-| A problem's domain, such as clear, complicated, complex or chaotic | `figure.cynefin` · planned P7 — today a `table` with domain, items and response | The domain decides the approach, so name it first. |
-| Moves between Cynefin domains | `figure.cynefin` · planned P7 — today an `ol.chain` of "moves to X because Y" steps | Arrows between domains show the drift. |
+| Urgent versus important tasks | `div.quadrant data-preset="eisenhower"` | Eisenhower quadrants turn into actions. |
+| Impact versus effort | `div.quadrant data-preset="impact-effort"` | Quick wins and money pits separate. |
+| A problem's domain, such as clear, complicated, complex or chaotic | `figure.cynefin` | The domain decides the approach, so name it first. |
+| Moves between Cynefin domains | `figure.cynefin` | Arrows between domains show the drift. |
 | A strategy's evolution, such as a Wardley map | A `table` with component, evolution stage, visibility and dependencies | Free-placement maps don't survive phone width. |
-| Goals, initiatives and metrics | `ul.mindmap data-levels` · planned P7 — today `ul.mindmap` | The tree links each initiative to a goal. |
+| Goals, initiatives and metrics | `ul.mindmap data-levels` | The tree links each initiative to a goal. |
 | OKR status | `table` with objective, key result, target, current and tone | Toned rows show which results are off track. |
 | Pros and cons of one option | Two `ul` lists, or `div.variants` with one variant | Two short lists are enough. |
 | A SWOT analysis | `table` with two rows and two columns | Four boxes in a grid read in any order. |
@@ -430,7 +430,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | A budget allocation | `div.bar` of the split, then a `table` | The bar shows the proportions, and the table gives exact amounts. |
 | Headcount plan | `table` with team, now and planned | Plans are numbers per team. |
 | Market sizing | `ol.chain` of the estimate's factors | Each factor is a multiplication step. |
-| Competitive positioning on two axes | `div.quadrant` · planned P7 — today `figure.chart data-mark="dot"` with labelled points | Two axes place competitors. |
+| Competitive positioning on two axes | `div.quadrant` | Two axes place competitors. |
 | A decision log | `table` with date, decision, owner and link | Readers search past decisions by date. |
 | An argument structured top-down | Minto pyramid as `h2` answer, then grouped `h3` points | The structure is the argument. |
 
@@ -438,13 +438,13 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 
 | Scenario | Use | Why |
 |---|---|---|
-| Cause and effect with categories | `figure.fishbone` · planned P7 — today a `table` with 6M categories as rows | Categories make sure no class of cause is skipped. |
+| Cause and effect with categories | `figure.fishbone` | Categories make sure no class of cause is skipped. |
 | A single causal chain | `ol.chain` | One trigger to one impact reads top to bottom. |
 | Five whys | `ol.chain` with "why" in each step | Each step goes one level deeper. |
 | An issue tree | `ul.mindmap` | The tree breaks a problem into disjoint parts. |
 | A hypothesis tree with evidence | `ul.mindmap` with tones for confirmed and ruled out | Tones show which branches are closed. |
 | Ruling out suspects in a debug session | `table` with suspect, evidence and verdict | Each suspect gets a verdict. |
-| An iceberg: events, patterns, structures and mental models | `figure.iceberg` · planned P7 — today four stacked `aside.callout` blocks | Layers below the waterline explain the visible events. |
+| An iceberg: events, patterns, structures and mental models | `figure.iceberg` | Layers below the waterline explain the visible events. |
 | A feedback loop | `figure.diagram` with the loop's edges and a sign on each | The loop shows reinforcing or balancing behaviour. |
 | Abstraction laddering | A numbered list from concrete to abstract | Order is the ladder. |
 | A conflict between two needs | `table` with need, want and assumption per side | The table exposes the shared goal. |
