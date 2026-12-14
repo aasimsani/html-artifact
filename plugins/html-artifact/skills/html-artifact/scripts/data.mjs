@@ -15,6 +15,7 @@ import { extname, join, resolve as absolute } from 'node:path';
 import { SECRET_FILE, outside } from './lint.mjs';
 import { renderChart } from './chart.mjs';
 import { esc, format, parseFormats, pick, renderTable, renderStats, rowObjects, note } from './render.mjs';
+import { ENGINES, schemaSql, schemaRows, renderErd } from './schema.mjs';
 
 // A param from a number input arrives as a number, and an unset chart selection as null.
 const lit = s => (s === null ? 'NULL' : typeof s === 'number' ? String(s) : `'${String(s).replace(/'/g, "''")}'`);
@@ -115,6 +116,7 @@ const MAX_ROWS = 10000;
 export function runSource(spec, root, { tmp = mkdtempSync(join(tmpdir(), 'ha-src-')), earlier = {}, save, vars = {} } = {}) {
   const [kind, ...rest] = (spec.from || '').split(/\s+/);
   const max = Number(spec.max_rows) || MAX_ROWS;
+  if (kind === 'schema') return readSchema(rest, root, tmp, spec);
   if (kind && !FROM[kind]) throw new Error(`from = ${kind} is not a source kind. Use ${Object.keys(FROM).join(', ')}`);
   const setup = kind ? FROM[kind](rest.join(' '), root, tmp, spec) : '';
   const views = Object.entries(earlier).map(([id, file]) => `CREATE TEMP VIEW ${id} AS SELECT * FROM ${lit(file)};`).join('\n');
@@ -130,6 +132,14 @@ export function runSource(spec, root, { tmp = mkdtempSync(join(tmpdir(), 'ha-src
   const columns = described.map(d => ({ name: d.column_name, type: d.column_type }));
   const fix = columns.map(c => NUMERIC.test(c.type));
   return { failed, columns, rows: rows.map(r => columns.map((c, i) => (fix[i] && r[c.name] !== null ? Number(r[c.name]) : r[c.name]))) };
+}
+
+// from = schema <engine> <file or env:NAME> reads the database's tables and keys, one row per column, so a
+// div.erd can draw them. A later query can't read this source, because the build saves no rows for it.
+function readSchema([engine, ...arg], root, tmp, spec) {
+  if (!ENGINES.includes(engine)) throw new Error(`from = schema ${engine ?? ''} names no engine. Use ${ENGINES.join(', ')}`);
+  const [columns, keys] = duckdb(`${FROM[engine](arg.join(' '), root, tmp, spec)}\n${schemaSql(engine)}`);
+  return { failed: false, ...schemaRows(columns, keys, spec) };
 }
 
 // DuckDB's first error line names the problem. A missing community extension gets the fallback that works.
@@ -157,7 +167,8 @@ const BIND = {
     problems.push(...drawn.problems);
     return (drawn.svg || '') + body;
   },
-  div: (snap, fmt, body) => `<script type="application/json">${JSON.stringify(rowObjects(snap)).replace(/</g, '\\u003c')}</script>${body}`,
+  // A div.erd gets one table.entity per table of a from = schema source.
+  div: (snap, fmt, body, open, problems) => /class="[^"]*\berd\b/.test(open) ? renderErd(snap, problems) + body : `<script type="application/json">${JSON.stringify(rowObjects(snap)).replace(/</g, '\\u003c')}</script>${body}`,
 };
 const formats = open => parseFormats(open.match(/\sdata-format="([^"]*)"/)?.[1]);
 

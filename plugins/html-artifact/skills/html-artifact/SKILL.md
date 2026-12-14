@@ -61,7 +61,7 @@ Pick the simplest component that shows the information's shape.
 | a choice the reader must make | `div.ask` with options and a `data-default`, in the section it changes. Say what an option changes in a `data-if` block |
 | steps someone will test and tick off | `div.testplan` (see `types/testplan.md`) |
 | a dataset to filter and search | `div.explorer` |
-| a database schema | `div.erd` |
+| a database schema | `div.erd`, filled by a `from = schema` source when the database is at hand |
 | a network, a cluster or a trust boundary | `text/diagram` with `zone` lines (see `types/network.md`) |
 | ideas to grow, prune and reorganise | `ul.mindmap`, with `data-levels` when each depth has a name |
 | causes by category, a problem's domain, a 2x2, a story map or an iceberg | `figure.fishbone`, `figure.cynefin`, `div.quadrant`, `figure.storymap` or `figure.iceberg` (see `types/frameworks.md`) |
@@ -163,7 +163,7 @@ Optional metas:
 | `references/types/explorer.md` | Data explorer for a CSV, JSON or log dump |
 | `references/types/data.md` | Any page whose numbers come from a database, a file, a URL or a script: sources, charts and bound blocks |
 | `references/types/chart-overlays.md` | A chart with a limit, a goal, a percentile band or incident events, or a heat grid of counts |
-| `references/types/erd.md` | Database schema |
+| `references/types/erd.md` | Database schema, written by hand or read from the database |
 | `references/types/graph.md` | State machine, dependency graph, or any diagram the build should lay out itself |
 | `references/types/sequence.md` | Sequence diagram: calls, replies and the order they happen in |
 | `references/types/network.md` | Network map: VPCs, subnets, clusters, namespaces and trust boundaries |
