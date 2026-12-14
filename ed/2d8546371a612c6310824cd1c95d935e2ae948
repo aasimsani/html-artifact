@@ -1,0 +1,27 @@
+plugins/html-artifact/tests/frameworks.test.mjs
+  s_eeae96ce1e9642::t_ea03c394385ab5 171-172,177
+  s_eeae96ce1e9642::t_f61e222c85ea16 3,128-170,173-176,178-223
+plugins/html-artifact/skills/html-artifact/scripts/frameworks.mjs
+  s_eeae96ce1e9642::t_101acf4aaa5715 224,226,279,293-294,297-298
+  s_eeae96ce1e9642::t_3b97ef3178ed27 155-223,225,227-278,280-292,295-296,299-314
+plugins/html-artifact/skills/html-artifact/scripts/build.mjs
+  s_eeae96ce1e9642::t_ea03c394385ab5 18,122
+plugins/html-artifact/skills/html-artifact/components/frameworks.css
+  s_eeae96ce1e9642::t_ea03c394385ab5 2-9,19-36,38-42,44-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "ed2d8546371a612c6310824cd1c95d935e2ae948",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
