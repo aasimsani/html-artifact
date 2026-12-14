@@ -1,0 +1,34 @@
+plugins/html-artifact/skills/html-artifact/components/diagram.js
+  s_eeae96ce1e9642::t_e9912e5f593c12 7
+plugins/html-artifact/tests/diagram-zones.test.mjs
+  s_eeae96ce1e9642::t_60ba5f4f4a11e9 1,4-6,200-237
+  s_eeae96ce1e9642::t_9b0e8533e52db7 2-3,7-108,111-112,115-159
+  s_eeae96ce1e9642::t_8c37180dc581a6 110
+  s_eeae96ce1e9642::t_1cae56dede770f 160-167,169-171,173,179-199,238
+  s_eeae96ce1e9642::t_2638af9f8f9f2f 109,113-114,168,172,174-178
+plugins/html-artifact/skills/html-artifact/components/diagram.css
+  s_eeae96ce1e9642::t_e9912e5f593c12 62-71
+plugins/html-artifact/skills/html-artifact/scripts/diagram.mjs
+  s_eeae96ce1e9642::t_7df8bc66fc0334 284-285
+  s_eeae96ce1e9642::t_b39d475ca3165c 10-11,20-22,41,47-53,71,81-82,85,90,92,154,169-170,191-198,203-212,239-240,243-247,263-283,286-292,294-303
+  s_eeae96ce1e9642::t_1007f3c8c64fd5 214,242,256
+  s_eeae96ce1e9642::t_efdc22247c08a0 177,293
+  s_eeae96ce1e9642::t_2638af9f8f9f2f 253-254
+  s_eeae96ce1e9642::t_940633b0b1b502 255,257-260,304-329
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "5d6ee179770d47d17952da881f95eabddd15fd86",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}

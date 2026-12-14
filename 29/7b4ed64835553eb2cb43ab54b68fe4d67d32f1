@@ -1,0 +1,31 @@
+plugins/html-artifact/skills/html-artifact/components/diagram.css
+  s_eeae96ce1e9642::t_95923d7f510151 64,68-69
+plugins/html-artifact/tests/diagram-zones.test.mjs
+  s_eeae96ce1e9642::t_6261c36fe4417c 73,174,191,236,238-239,249
+  s_eeae96ce1e9642::t_6dc8bb5d07aa65 168-170
+  s_eeae96ce1e9642::t_139a059c47153c 161-167,171-172
+  s_eeae96ce1e9642::t_e229d0b33446b0 185
+plugins/html-artifact/skills/html-artifact/components/diagram.js
+  s_eeae96ce1e9642::t_95923d7f510151 7
+plugins/html-artifact/skills/html-artifact/scripts/diagram.mjs
+  s_eeae96ce1e9642::t_d89ac44822f6f5 194-197,199,205-206
+  s_eeae96ce1e9642::t_1d15e9a5ad916f 245-248
+  s_eeae96ce1e9642::t_95923d7f510151 258,262,264-265
+  s_eeae96ce1e9642::t_dda55ae88aeb7b 191-193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "297b4ed64835553eb2cb43ab54b68fe4d67d32f1",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
