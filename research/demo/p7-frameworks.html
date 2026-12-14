@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="demo-p7-frameworks">
+<title>Checkout reliability review — thinking frameworks demo</title>
+<style data-component="shell">:root{color-scheme:light;--bg:#fafaf7;--bg-elev:#ffffff;--bg-sunken:#f3f2ed;--rule:#e2e0d6;--rule-strong:#cdcabd;--ink:#1e1d1a;--ink-2:#4a473f;--ink-3:#6f6b60;--ink-4:#a8a496;--accent:#4338ca;--accent-soft:#eef0fb;--sev-crit:#b91c1c;--sev-crit-bg:#fbecec;--sev-high:#b45309;--sev-high-bg:#fdf3e3;--sev-med:#8a6a08;--sev-med-bg:#fbf6dc;--sev-low:#1d4ed8;--sev-low-bg:#e9eefe;--sev-good:#166534;--sev-good-bg:#e3f1e6;--sev-q:#6d28d9;--sev-q-bg:#efe9fb;--diff-add:#dff3df;--diff-add-2:#b8e1b8;--diff-del:#f8d4d4;--diff-del-2:#ecb4b4;--diff-hunk:#e9e8e0;--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--serif:"Newsreader","Source Serif Pro",Charter,Georgia,serif;--shadow:0 8px 28px rgba(30,29,26,.14);}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}}:root[data-theme="dark"]{color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}[data-tone="crit"]{--tone:var(--sev-crit);--tone-bg:var(--sev-crit-bg);}[data-tone="high"]{--tone:var(--sev-high);--tone-bg:var(--sev-high-bg);}[data-tone="med"]{--tone:var(--sev-med);--tone-bg:var(--sev-med-bg);}[data-tone="low"]{--tone:var(--sev-low);--tone-bg:var(--sev-low-bg);}[data-tone="good"]{--tone:var(--sev-good);--tone-bg:var(--sev-good-bg);}[data-tone="q"]{--tone:var(--sev-q);--tone-bg:var(--sev-q-bg);}[data-tone="nit"]{--tone:var(--ink-3);--tone-bg:var(--bg-sunken);}*,*::before,*::after{box-sizing:border-box;}html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:24px;}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);font-feature-settings:"ss01","cv11";}.masthead{max-width:1240px;margin:0 auto;padding:56px 24px 8px;}.page{max-width:1240px;margin:0 auto;padding:0 24px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;}main{min-width:0;}main > section{padding:40px 0;border-top:1px solid var(--rule);}main > section:first-child{border-top:0;padding-top:16px;}nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding-top:16px;font-size:13px;}nav.toc a{display:block;padding:5px 10px;color:var(--ink-3);text-decoration:none;border-left:2px solid var(--rule);line-height:1.35;}nav.toc a:hover{color:var(--ink);}nav.toc a[aria-current="true"]{color:var(--ink);border-left-color:var(--accent);}h1{font:500 clamp(34px,5vw,54px)/1.06 var(--serif);letter-spacing:-.02em;margin:10px 0 18px;text-wrap:balance;}h2{font:500 clamp(26px,3.4vw,36px)/1.12 var(--serif);letter-spacing:-.015em;margin:6px 0 14px;text-wrap:balance;}h3{font:600 17px/1.35 var(--sans);margin:30px 0 8px;}h4{font:600 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:24px 0 8px;}.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0;}.lede{font:400 19px/1.5 var(--serif);color:var(--ink-2);max-width:68ch;margin:0 0 20px;}main p,main li{max-width:72ch;overflow-wrap:break-word;}main ul,main ol{padding-left:1.3em;}main li + li{margin-top:4px;}a{color:var(--accent);text-underline-offset:2px;}strong{font-weight:600;}hr{border:0;border-top:1px solid var(--rule);margin:32px 0;}blockquote{margin:12px 0;padding:2px 16px;max-width:72ch;border-left:3px solid var(--rule-strong);color:var(--ink-2);}code{font:.88em var(--mono);background:var(--bg-sunken);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere;}pre{font:13px/1.55 var(--mono);background:var(--bg-sunken);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:16px 0;overflow-x:auto;max-width:100%;}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal;}table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:16px 0;}th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--rule);}th{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);border-bottom:2px solid var(--rule-strong);}th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;}tbody tr:hover{background:var(--bg-sunken);}svg,img,video{max-width:100%;height:auto;}figure{margin:24px 0;}figcaption{font-size:13px;color:var(--ink-3);margin-top:8px;}[data-theme-toggle]{position:fixed;top:12px;right:12px;z-index:20;font:12px var(--mono);color:var(--ink-2);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:999px;padding:5px 12px;cursor:pointer;}[data-theme-toggle]:hover{color:var(--ink);}:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}@media (max-width:900px){.page{grid-template-columns:minmax(0,1fr);gap:0;}nav.toc{display:none;}.masthead{padding-top:48px;}}@media print{nav.toc,[data-theme-toggle]{display:none;}.page{display:block;}:root{--bg:#fff;--bg-sunken:#f5f5f5;--ink:#000;}main > section{break-inside:avoid-page;}}</style>
+<style data-component="review">main > section{position:relative;}.rv-check{position:absolute;top:40px;right:0;display:flex;gap:6px;align-items:center;font:12px var(--mono);color:var(--ink-3);cursor:pointer;user-select:none;}main > section:first-child > .rv-check{top:16px;}.rv-check input{accent-color:var(--accent);margin:0;}main > section.rv-done > :not(.rv-ui){opacity:.55;}main > section.rv-done > .eyebrow{text-decoration:line-through;}nav.toc a.rv-done::after{content:" ✓";color:var(--sev-good);}.rv-add{margin-top:20px;font:12px var(--mono);color:var(--ink-3);background:none;border:1px dashed var(--rule-strong);border-radius:6px;padding:6px 12px;cursor:pointer;}.rv-add:hover{color:var(--ink);border-color:var(--ink-3);}.rv-form{margin-top:16px;}.rv-editor{display:grid;gap:10px;}.rv-sevs{display:flex;flex-wrap:wrap;gap:6px;}.rv-pill{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-pill[aria-pressed="true"]{background:var(--tone-bg);color:var(--tone);border-color:var(--tone);}.rv-editor textarea,.rv-drawer textarea{width:100%;font:14px/1.5 var(--sans);color:var(--ink);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:6px;padding:8px 10px;resize:vertical;}.rv-actions,.rv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-btn{font:13px var(--sans);padding:5px 12px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);cursor:pointer;}.rv-primary{background:var(--accent);border-color:var(--accent);color:var(--bg);}.rv-danger{color:var(--sev-crit);}.rv-cards:not(:empty){display:grid;gap:10px;margin-top:20px;}.rv-card{border:1px solid var(--rule);border-left:3px solid var(--tone);background:var(--bg-elev);border-radius:6px;padding:10px 12px;font-size:14px;max-width:72ch;}.rv-card.rv-addressed{opacity:.55;}.rv-card.rv-outdated{border-style:dashed;border-left-style:solid;}.rv-card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-spacer{flex:1;}.rv-badge{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--tone);background:var(--tone-bg);padding:1px 7px;border-radius:4px;}.rv-flag{color:var(--ink-3);background:var(--bg-sunken);}.rv-link{font:12px var(--mono);color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;gap:4px;align-items:center;}.rv-link:hover{color:var(--ink);}.rv-quote{margin:8px 0 0;padding:2px 0 2px 10px;border-left:2px solid var(--rule-strong);color:var(--ink-2);font:italic 14px/1.5 var(--serif);}.rv-body{margin-top:6px;white-space:pre-wrap;overflow-wrap:break-word;}mark.rv-mark{background:var(--tone-bg);color:inherit;border-bottom:2px solid var(--tone);padding:0 1px;cursor:pointer;}mark.rv-mark:hover,mark.rv-mark.rv-flash{filter:brightness(.92);}:root[data-theme="dark"] mark.rv-mark:hover,:root[data-theme="dark"] mark.rv-mark.rv-flash{filter:brightness(1.25);}.rv-helper{position:fixed;z-index:40;font:600 12px var(--sans);padding:5px 10px;border-radius:6px;border:0;background:var(--ink);color:var(--bg);box-shadow:var(--shadow);cursor:pointer;}.rv-popover{position:fixed;z-index:41;width:min(380px,calc(100vw - 16px));background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:8px;padding:12px;box-shadow:var(--shadow);}.rv-popover .rv-quote{margin:0 0 10px;max-height:6em;overflow:auto;}.rv-helper[hidden],.rv-popover[hidden]{display:none;}.rv-tray{position:fixed;right:16px;bottom:16px;z-index:30;font:13px var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);box-shadow:var(--shadow);cursor:pointer;}.rv-tray b{margin-left:4px;padding:0 7px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;}.rv-drawer{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(480px,100vw);display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg-elev);border-left:1px solid var(--rule-strong);box-shadow:var(--shadow);transform:translateX(105%);visibility:hidden;transition:transform .2s cubic-bezier(.22,.61,.36,1),visibility 0s .2s;}.rv-drawer.rv-open{transform:none;visibility:visible;transition:transform .2s cubic-bezier(.22,.61,.36,1);}.rv-drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;}.rv-drawer select{font:13px var(--sans);padding:5px 8px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);}.rv-drawer textarea{flex:1;font:12.5px/1.5 var(--mono);resize:none;}.rv-close{border:0;font-size:20px;line-height:1;padding:2px 8px;}@media (max-width:900px){.rv-check{position:static;margin-bottom:8px;}}@media print{.rv-ui:not(.rv-cards){display:none !important;}}.rv-inline{font:12px var(--mono);color:var(--ink-2);display:inline-flex;gap:6px;align-items:center;}.rv-inline input{accent-color:var(--sev-crit);margin:0;}.rv-editor textarea.rv-suggestion{font:13px/1.5 var(--mono);background:var(--bg-sunken);}.rv-suggested{margin:8px 0 0;font-size:12.5px;}.rv-send-status{margin:0;font-size:13px;color:var(--ink-3);flex:1;min-width:160px;}.rv-kinds,.rv-qlabels{display:flex;flex-wrap:wrap;gap:6px;}.rv-kind{font:12px var(--sans);padding:3px 10px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-kind[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);}.rv-qlabel{font:12px var(--mono);padding:2px 9px;border-radius:999px;border:1px dashed var(--rule-strong);background:none;color:var(--ink-3);cursor:pointer;}.rv-qlabel[aria-pressed="true"]{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}.rv-editor textarea[hidden]{display:none;}mark.rv-mark[data-kind="delete"]{text-decoration:line-through;text-decoration-color:var(--sev-crit);}mark.rv-mark[data-kind="replace"]{border-bottom-style:dashed;}.rv-tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);}.rv-tabs button{font:600 13px var(--sans);padding:6px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-3);cursor:pointer;}.rv-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);}.rv-list{display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;}.rv-list[hidden],.rv-export[hidden]{display:none;}.rv-export{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;}.rv-list-item{display:grid;gap:3px;text-align:left;font:14px/1.4 var(--sans);color:var(--ink);padding:8px 10px;border:1px solid var(--rule);border-left:3px solid var(--tone);border-radius:6px;background:var(--bg);cursor:pointer;}.rv-list-item small{font:12px var(--mono);color:var(--ink-3);}.rv-list-item q{font:italic 14px var(--serif);color:var(--ink-2);}.rv-list-item .rv-badge{justify-self:start;}.rv-list-body{white-space:pre-wrap;}.rv-empty{color:var(--ink-3);font-size:14px;}.rv-general{align-self:flex-start;}.rv-notice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:var(--shadow);}.rv-changed-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 10px;padding:6px 10px;border-radius:6px;font-size:13px;color:var(--sev-high);background:var(--sev-high-bg);}.rv-diff{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;font-size:14px;line-height:1.6;background:var(--bg-elev);}.rv-diff[hidden]{display:none;}.rv-diff ins{text-decoration:none;background:var(--diff-add-2);}.rv-diff del{background:var(--diff-del-2);}.rv-tray{transition:opacity .15s,transform .15s;}.rv-tray.rv-tucked{opacity:0;transform:translateY(12px);pointer-events:none;}</style>
+<style data-component="frameworks">:is(.fishbone,.cynefin,.storymap) .scroll{overflow-x:auto;}:is(.fishbone,.cynefin) .scroll svg{display:block;max-width:none;height:auto;}:is(.fishbone,.cynefin) text{fill:var(--ink);font:13px var(--sans);}.fishbone .spine{stroke:var(--ink-2);stroke-width:3;}.fishbone .rib-line{stroke:var(--ink-3);stroke-width:2;}.fishbone .twig{stroke:var(--rule-strong);stroke-width:1.5;fill:none;}.fishbone .head rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;}.fishbone text.problem{font:600 14px var(--sans);}.fishbone text.cat{font:600 14px var(--sans);fill:var(--accent);}.fishbone text.sub{font-size:12px;fill:var(--ink-2);}.cynefin .domain > rect{fill:var(--bg-elev);stroke:var(--rule-strong);stroke-width:1.5;}.cynefin text.name{font:600 15px var(--sans);}.cynefin text.response,.cynefin text.half{font:12px var(--mono);fill:var(--ink-3);}.cynefin text.half{text-transform:uppercase;letter-spacing:.08em;}.cynefin .item rect{fill:var(--accent-soft);stroke:var(--accent);}.cynefin .item text{font:12px var(--mono);}.cynefin .confused ellipse{fill:var(--bg-sunken);stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:5 4;}.cynefin .confused text{font-size:12px;fill:var(--ink-2);}.cynefin .confused text.name{font:600 14px var(--sans);fill:var(--ink);}.cynefin .cliff{fill:none;stroke:var(--sev-crit);stroke-width:3.5;stroke-linejoin:round;}.cynefin .move{fill:none;stroke:var(--ink-2);stroke-width:1.75;}.cynefin .arrowhead{fill:var(--ink-2);}.cynefin .move-label rect{fill:var(--bg);}.cynefin .move-label text{font:12px var(--mono);fill:var(--ink-2);}.cynefin .legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin:8px 0 0;font-size:13px;color:var(--ink-3);}.cynefin .legend span{display:inline-flex;align-items:center;gap:6px;}.cynefin .swatch{flex:none;}.quadrant{display:grid;grid-template-columns:auto 1fr 1fr;grid-template-rows:1fr 1fr auto;grid-template-areas:"y tl tr" "y bl br" ". x x";gap:6px;margin:24px 0;}.quadrant::before,.quadrant::after{font:12px var(--mono);color:var(--ink-3);text-align:center;}.quadrant::before{content:attr(data-y) " →";grid-area:y;writing-mode:vertical-rl;transform:rotate(180deg);}.quadrant::after{content:attr(data-x) " →";grid-area:x;}main .quadrant > ul{margin:0;padding:10px 12px 12px 30px;min-height:96px;font-size:14px;background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:8px;}.quadrant > ul::before{content:attr(data-name);display:block;margin:0 0 4px -18px;font:600 14px var(--sans);}.quadrant > [data-q="tl"]{grid-area:tl;}.quadrant > [data-q="tr"]{grid-area:tr;}.quadrant > [data-q="bl"]{grid-area:bl;}.quadrant > [data-q="br"]{grid-area:br;}.quadrant[data-preset="eisenhower"]:not([data-x])::after{content:"← more urgent";}.quadrant[data-preset="eisenhower"]:not([data-y])::before{content:"more important →";}.quadrant[data-preset="eisenhower"] > [data-q="tl"]:not([data-name])::before{content:"Do";}.quadrant[data-preset="eisenhower"] > [data-q="tr"]:not([data-name])::before{content:"Schedule";}.quadrant[data-preset="eisenhower"] > [data-q="bl"]:not([data-name])::before{content:"Delegate";}.quadrant[data-preset="eisenhower"] > [data-q="br"]:not([data-name])::before{content:"Delete";}.quadrant[data-preset="impact-effort"]:not([data-x])::after{content:"Effort →";}.quadrant[data-preset="impact-effort"]:not([data-y])::before{content:"Impact →";}.quadrant[data-preset="impact-effort"] > [data-q="tl"]:not([data-name])::before{content:"Quick wins";}.quadrant[data-preset="impact-effort"] > [data-q="tr"]:not([data-name])::before{content:"Big bets";}.quadrant[data-preset="impact-effort"] > [data-q="bl"]:not([data-name])::before{content:"Fill-ins";}.quadrant[data-preset="impact-effort"] > [data-q="br"]:not([data-name])::before{content:"Money pit";}.iceberg .berg{display:flex;flex-direction:column;align-items:center;}.iceberg .band{width:100%;padding:10px 16px;border:1px solid var(--rule-strong);font-size:14px;background:var(--bg-elev);}.iceberg .band b{font:600 15px var(--sans);margin-right:10px;}.iceberg .band .q{font:12px var(--mono);color:var(--ink-3);}.iceberg .band ul{margin:6px 0 0;}.iceberg .events{width:46%;border-radius:48px 48px 0 0;padding-top:16px;text-align:center;}.iceberg .events ul{text-align:left;}.iceberg .patterns{width:64%;border-bottom:0;background:color-mix(in srgb,var(--accent) 8%,var(--bg-elev));}.iceberg .structures{width:82%;border-bottom:0;background:color-mix(in srgb,var(--accent) 14%,var(--bg-elev));}.iceberg .models{border-radius:0 0 14px 14px;background:color-mix(in srgb,var(--accent) 20%,var(--bg-elev));}main .iceberg .waterline{align-self:stretch;max-width:none;margin:0;border-top:2px dashed var(--accent);text-align:right;font:12px/1.6 var(--mono);color:var(--accent);}.storymap table{margin:0;border-collapse:separate;border-spacing:6px;font-size:13px;}.storymap th,.storymap td{padding:0;border:0;vertical-align:top;min-width:132px;}.storymap th.activity,.storymap th.step{padding:6px 10px;border-radius:6px;text-transform:none;letter-spacing:0;}.storymap th.activity{font:600 14px var(--sans);color:var(--bg);background:var(--accent);}.storymap th.step{font:600 13px var(--sans);color:var(--ink);background:var(--accent-soft);border:1px solid var(--accent);}.storymap th.release{min-width:0;max-width:120px;padding:8px 8px 0 0;border-top:2px dashed var(--rule-strong);font:600 12px var(--mono);color:var(--ink-2);}.storymap tbody td{border-top:2px dashed var(--rule-strong);padding-top:6px;}.storymap tbody tr:hover{background:none;}.storymap td ul{list-style:none;margin:0;padding:0;}main .storymap td li{margin:0 0 6px;padding:6px 8px;background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:4px;}:is(.fishbone,.cynefin,.storymap) details.alt{margin-top:8px;font-size:14px;}:is(.fishbone,.cynefin,.storymap) details.alt > summary{cursor:pointer;font:12px var(--mono);color:var(--ink-3);}:is(.fishbone,.cynefin,.storymap) details.alt details{margin:8px 0;}:is(.fishbone,.cynefin,.storymap) details.alt details > summary{font-weight:600;cursor:pointer;}:is(.fishbone,.cynefin,.storymap) details.alt ul{margin:4px 0;}@media (max-width:560px){:is(.fishbone,.cynefin,.storymap) :is(.scroll,.legend){display:none;}:is(.fishbone,.cynefin,.storymap) details.alt > summary{display:none;}:is(.fishbone,.cynefin,.storymap) details.alt::details-content{content-visibility:visible;}.iceberg .band{width:100%;border-radius:0;text-align:left;}}</style>
+<style data-component="mindmap">ul.mindmap,ul.mindmap ul{list-style:none;margin:0;padding:0;}ul.mindmap{margin:20px 0;font:14px var(--sans);}ul.mindmap ul{margin-left:24px;padding-left:20px;border-left:1.5px solid var(--rule-strong);}main ul.mindmap li{position:relative;margin:2px 0;max-width:none;}ul.mindmap li::before{content:"";position:absolute;left:-20px;top:16px;width:20px;height:1.5px;background:var(--rule-strong);}ul.mindmap > li::before{display:none;}ul.mindmap .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:30px;}ul.mindmap .toggle{flex:none;width:18px;height:18px;border:none;background:none;color:var(--ink-3);cursor:pointer;font:12px var(--mono);padding:0;}ul.mindmap .toggle[hidden]{visibility:hidden;}ul.mindmap .label{padding:4px 8px;border-radius:6px;outline:none;min-width:32px;overflow-wrap:anywhere;}ul.mindmap .label:focus{box-shadow:0 0 0 2px var(--accent);}ul.mindmap .label[contenteditable="true"]{background:var(--bg-elev);box-shadow:0 0 0 2px var(--accent);cursor:text;}ul.mindmap .controls{display:flex;flex-wrap:wrap;gap:4px;margin-left:4px;}ul.mindmap .controls button{font:12px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}ul.mindmap li[data-tone="keep"] > .row .label{box-shadow:inset 3px 0 0 var(--sev-good);}ul.mindmap li[data-tone="maybe"] > .row .label{box-shadow:inset 3px 0 0 var(--sev-q);}ul.mindmap li[data-tone="drop"] > .row .label{opacity:.55;box-shadow:inset 3px 0 0 var(--sev-crit);text-decoration:line-through;}ul.mindmap .level{flex:none;font:12px var(--mono);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 8px;}ul.mindmap .level:empty{display:none;}.mindmap-tools .levels{align-self:center;font:12px var(--mono);color:var(--ink-3);}.mindmap-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}.mindmap-tools button{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.mindmap-tools button:disabled{opacity:.4;cursor:default;}@media (max-width:480px){ul.mindmap ul{margin-left:14px;padding-left:12px;}}</style>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Review · Checkout · 2026-12-14</p>
+  <h1>Monday checkout failures come from batch exports that share the checkout database.</h1>
+  <p class="lede">Moving exports to a replica is a quick win that removes the Monday spike. The pricing work stays an experiment until we learn more.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="causes">
+  <p class="eyebrow">01 · Causes</p>
+  <h2>Five of the six cause categories point at the shared database.</h2>
+  <p>The team ran the 6M preset so that no class of cause was skipped. Mother Nature stays empty, which tells us the team looked and found nothing there.</p>
+  <figure class="fishbone"><div class="scroll"><svg viewBox="0 0 881 381" width="881" height="381" role="img" aria-label="Why p99 checkout latency doubles on Mondays.">
+<line class="spine" x1="24" y1="221" x2="672" y2="221"/>
+<g class="head"><rect x="672" y="193" width="184" height="56" rx="6"/><text class="problem" x="764" y="215" text-anchor="middle"><tspan x="764" dy="0">p99 checkout latency</tspan><tspan x="764" dy="18">doubled every Monday</tspan></text></g>
+<g class="rib top" data-cat="Machine"><line class="rib-line" x1="269.6" y1="221" x2="173.2" y2="54"/><text class="cat" x="173.2" y="40" text-anchor="middle">Machine</text><line class="twig" x1="65" y1="121" x2="211.9" y2="121"/><text class="cause" x="173" y="77" text-anchor="end"><tspan x="173" dy="0">connection pool</tspan><tspan x="173" dy="17">sized for one</tspan><tspan x="173" dy="17">tenant</tspan></text><path class="twig sub" d="M159,121 V165 H21.8"/><text class="sub" x="153" y="138" text-anchor="end"><tspan x="153" dy="0">pool size copied</tspan><tspan x="153" dy="17">from staging</tspan></text></g>
+<g class="rib top" data-cat="Method"><line class="rib-line" x1="446.8" y1="221" x2="350.4" y2="54"/><text class="cat" x="350.4" y="40" text-anchor="middle">Method</text><line class="twig" x1="249.4" y1="104" x2="379.3" y2="104"/><text class="cause" x="350.2" y="77" text-anchor="end"><tspan x="350.2" dy="0">exports run at</tspan><tspan x="350.2" dy="17">09:00</tspan></text><line class="twig" x1="274.8" y1="165" x2="414.5" y2="165"/><text class="cause" x="375.6" y="121" text-anchor="end"><tspan x="375.6" dy="0">schema change</tspan><tspan x="375.6" dy="17">merged without</tspan><tspan x="375.6" dy="17">review</tspan></text><path class="twig sub" d="M361.6,165 V209 H231.6"/><text class="sub" x="355.6" y="182" text-anchor="end"><tspan x="355.6" dy="0">reviewer was on</tspan><tspan x="355.6" dy="17">leave</tspan></text></g>
+<g class="rib top" data-cat="Material"><line class="rib-line" x1="624" y1="221" x2="527.6" y2="54"/><text class="cat" x="527.6" y="40" text-anchor="middle">Material</text><line class="twig" x1="412.2" y1="104" x2="556.5" y2="104"/><text class="cause" x="527.4" y="77" text-anchor="end"><tspan x="527.4" dy="0">new ORM version</tspan><tspan x="527.4" dy="17">adds N+1 queries</tspan></text></g>
+<g class="rib bottom" data-cat="Manpower"><line class="rib-line" x1="269.6" y1="221" x2="208.4" y2="327"/><text class="cat" x="208.4" y="347" text-anchor="middle">Manpower</text><line class="twig" x1="116.1" y1="273" x2="239.6" y2="273"/><text class="cause" x="231.3" y="246" text-anchor="end"><tspan x="231.3" dy="0">on-call engineer</tspan><tspan x="231.3" dy="17">in first week</tspan></text></g>
+<g class="rib bottom" data-cat="Measurement"><line class="rib-line" x1="446.8" y1="221" x2="385.6" y2="327"/><text class="cat" x="385.6" y="347" text-anchor="middle">Measurement</text><line class="twig" x1="329.3" y1="273" x2="416.8" y2="273"/><text class="cause" x="408.5" y="246" text-anchor="end"><tspan x="408.5" dy="0">only p50 is</tspan><tspan x="408.5" dy="17">alerted</tspan></text><line class="twig" x1="260.7" y1="317" x2="391.4" y2="317"/><text class="cause" x="383.1" y="290" text-anchor="end"><tspan x="383.1" dy="0">dashboards sample</tspan><tspan x="383.1" dy="17">every 5 minutes</tspan></text></g>
+<g class="rib bottom" data-cat="Mother Nature"><line class="rib-line" x1="624" y1="221" x2="562.8" y2="327"/><text class="cat" x="562.8" y="347" text-anchor="middle">Mother Nature</text></g>
+</svg></div><details class="alt"><summary>As text</summary><p>Problem: p99 checkout latency doubled every Monday</p><details open><summary>Machine</summary><ul><li>connection pool sized for one tenant<ul><li>pool size copied from staging</li></ul></li></ul></details><details open><summary>Method</summary><ul><li>exports run at 09:00</li><li>schema change merged without review<ul><li>reviewer was on leave</li></ul></li></ul></details><details open><summary>Material</summary><ul><li>new ORM version adds N+1 queries</li></ul></details><details open><summary>Manpower</summary><ul><li>on-call engineer in first week</li></ul></details><details open><summary>Measurement</summary><ul><li>only p50 is alerted</li><li>dashboards sample every 5 minutes</li></ul></details><details open><summary>Mother Nature</summary><p>Nothing listed yet.</p></details></details><figcaption>Why p99 checkout latency doubles on Mondays.</figcaption></figure>
+</section>
+
+<section id="iceberg">
+  <p class="eyebrow">02 · Below the waterline</p>
+  <h2>The outage is the visible tip of a belief that batch work is free.</h2>
+  <figure class="iceberg"><div class="berg" role="group" aria-label="The iceberg behind the Monday failures."><div class="band events"><b>Events</b><span class="q">What happened?</span><ul><li>Checkout failed for 40 minutes on Monday 9 December</li></ul></div><p class="waterline"><span>waterline</span></p><div class="band patterns"><b>Patterns</b><span class="q">What keeps happening?</span><ul><li>Errors spike every Monday at 09:00</li><li>Retries double the load during a spike</li></ul></div><div class="band structures"><b>Structures</b><span class="q">What causes the pattern?</span><ul><li>Batch exports share the checkout database</li><li>The retry policy has no jitter</li></ul></div><div class="band models"><b>Mental models</b><span class="q">What beliefs keep the structure in place?</span><ul><li>Batch work is free because it runs at night</li></ul></div></div><figcaption>The iceberg behind the Monday failures.</figcaption></figure>
+</section>
+
+<section id="domains">
+  <p class="eyebrow">03 · Domains</p>
+  <h2>Only the export move is clear, so it ships first.</h2>
+  <p>Each open problem sits in the domain that decides how we work on it. Complex problems get probes, and clear ones get a runbook.</p>
+  <figure class="cynefin"><div class="scroll"><svg viewBox="0 0 744 524" width="744" height="524" role="img" aria-label="Where each open checkout problem sits.">
+<text class="half" x="194" y="32" text-anchor="middle">Unordered</text>
+<text class="half" x="550" y="32" text-anchor="middle">Ordered</text>
+<g class="domain" data-domain="complex"><rect x="24" y="48" width="340" height="204" rx="10"/><text class="name" x="38" y="70">Complex</text><text class="response" x="38" y="87">probe → sense → respond</text><g class="item"><rect x="38" y="98" width="134" height="24" rx="12"/><text x="105" y="114" text-anchor="middle">Search relevance</text></g><g class="item"><rect x="178" y="98" width="141" height="24" rx="12"/><text x="248.5" y="114" text-anchor="middle">New pricing model</text></g><g class="item"><rect x="38" y="128" width="76" height="24" rx="12"/><text x="76" y="144" text-anchor="middle">EU churn</text></g></g><!--/domain-->
+<g class="domain" data-domain="complicated"><rect x="380" y="48" width="340" height="204" rx="10"/><text class="name" x="394" y="70">Complicated</text><text class="response" x="394" y="87">sense → analyse → respond</text><g class="item"><rect x="394" y="98" width="170" height="24" rx="12"/><text x="479" y="114" text-anchor="middle">Postgres 16 migration</text></g><g class="item"><rect x="570" y="98" width="105" height="24" rx="12"/><text x="622.5" y="114" text-anchor="middle">Cache sizing</text></g></g><!--/domain-->
+<g class="domain" data-domain="chaotic"><rect x="24" y="268" width="340" height="204" rx="10"/><text class="name" x="38" y="444">Chaotic</text><text class="response" x="38" y="461">act → sense → respond</text><g class="item"><rect x="38" y="362" width="177" height="24" rx="12"/><text x="126.5" y="378" text-anchor="middle">Monday checkout outage</text></g></g><!--/domain-->
+<g class="domain" data-domain="clear"><rect x="380" y="268" width="340" height="204" rx="10"/><text class="name" x="394" y="444">Clear</text><text class="response" x="394" y="461">sense → categorise → respond</text><g class="item"><rect x="394" y="362" width="213" height="24" rx="12"/><text x="500.5" y="378" text-anchor="middle">Move exports to the replica</text></g><g class="item"><rect x="394" y="392" width="126" height="24" rx="12"/><text x="457" y="408" text-anchor="middle">Rotate API keys</text></g></g><!--/domain-->
+<polyline class="cliff" points="367,362 377,371 367,380 377,389 367,398 377,407 367,416 377,425 367,434 377,443 367,452 377,461 367,470"/>
+<text class="half" x="372" y="492" text-anchor="middle">cliff</text>
+<g class="confused"><ellipse cx="372" cy="260" rx="108" ry="62"/><text class="name" x="372" y="226" text-anchor="middle">Confused</text><text x="372" y="246" text-anchor="middle">Bug or feature?</text><text x="372" y="262" text-anchor="middle">Flaky checkout test</text><text x="372" y="278" text-anchor="middle">Slow login</text><text x="372" y="294" text-anchor="middle">+1 more</text></g>
+<path class="move" d="M224,208 Q372,142 520,208"/><polygon class="arrowhead" points="520,208 510,208.3 513.5,200.4"/>
+<path class="move" d="M550,164 Q590,260 550,356"/><polygon class="arrowhead" points="550,356 549.4,346 557.5,349.4"/>
+<path class="move" d="M520,312 Q372,378 224,312"/><polygon class="arrowhead" points="224,312 234,311.7 230.5,319.6"/>
+<path class="move" d="M194,356 Q154,260 194,164"/><polygon class="arrowhead" points="194,164 194.6,174 186.5,170.6"/>
+<g class="move-label"><rect x="319" y="166" width="106" height="18" rx="3"/><text x="372" y="179" text-anchor="middle">pattern found</text></g>
+<g class="move-label"><rect x="510" y="251" width="120" height="18" rx="3"/><text x="570" y="264" text-anchor="middle">runbook written</text></g>
+<g class="move-label"><rect x="326" y="336" width="92" height="18" rx="3"/><text x="372" y="349" text-anchor="middle">complacency</text></g>
+<g class="move-label"><rect x="132" y="251" width="84" height="18" rx="3"/><text x="174" y="264" text-anchor="middle">stabilised</text></g>
+</svg></div><p class="legend"><span><svg class="swatch" viewBox="0 0 28 12" width="28" height="12" aria-hidden="true"><path class="move" d="M2,6 H20"/><polygon class="arrowhead" points="26,6 18,2 18,10"/></svg> a move from one domain to another</span><span><svg class="swatch" viewBox="0 0 28 12" width="28" height="12" aria-hidden="true"><polyline class="cliff" points="2,2 7,10 12,2 17,10 22,2 26,8"/></svg> the cliff, where complacency tips Clear into Chaotic</span></p><details class="alt"><summary>As text</summary><details open><summary>Clear · sense → categorise → respond</summary><ul><li>Move exports to the replica</li><li>Rotate API keys</li><li>Moves to Chaotic because complacency</li></ul></details><details open><summary>Complicated · sense → analyse → respond</summary><ul><li>Postgres 16 migration</li><li>Cache sizing</li><li>Moves to Clear because runbook written</li></ul></details><details open><summary>Complex · probe → sense → respond</summary><ul><li>Search relevance</li><li>New pricing model</li><li>EU churn</li><li>Moves to Complicated because pattern found</li></ul></details><details open><summary>Chaotic · act → sense → respond</summary><ul><li>Monday checkout outage</li><li>Moves to Complex because stabilised</li></ul></details><details open><summary>Confused · break it into parts that fit a domain</summary><ul><li>Bug or feature?</li><li>Flaky checkout test</li><li>Slow login</li><li>Odd invoice</li></ul></details></details><figcaption>Where each open checkout problem sits.</figcaption></figure>
+</section>
+
+<section id="priorities">
+  <p class="eyebrow">04 · Priorities</p>
+  <h2>The replica move is the only quick win on the list.</h2>
+  <div class="quadrant" data-preset="impact-effort">
+    <ul data-q="tl"><li>Move exports to the replica</li><li>Add jitter to retries</li></ul>
+    <ul data-q="tr"><li>Postgres 16 migration</li></ul>
+    <ul data-q="bl"><li>Alert on p99</li></ul>
+    <ul data-q="br"><li>Rewrite the export service</li></ul>
+  </div>
+  <p>The on-call rota gets the same treatment with the Eisenhower preset.</p>
+  <div class="quadrant" data-preset="eisenhower">
+    <ul data-q="tl"><li>Page the database owner</li></ul>
+    <ul data-q="tr"><li>Write the export runbook</li></ul>
+    <ul data-q="bl"><li>Answer the vendor survey</li></ul>
+    <ul data-q="br"><li>Rename the dashboards</li></ul>
+  </div>
+  <p>Competitors sit on custom axes with their own names.</p>
+  <div class="quadrant" data-x="Price" data-y="Reliability">
+    <ul data-q="tl" data-name="Value leaders"><li>Shopwise</li></ul>
+    <ul data-q="tr" data-name="Premium"><li>Us, after the fix</li><li>Paystack Pro</li></ul>
+    <ul data-q="bl" data-name="Budget"><li>CartCo</li></ul>
+    <ul data-q="br" data-name="Overpriced"><li>Us, today</li></ul>
+  </div>
+</section>
+
+<section id="opportunities">
+  <p class="eyebrow">05 · Opportunities</p>
+  <h2>Faster checkout is one opportunity under the conversion outcome.</h2>
+  <ul class="mindmap" data-id="ost" data-levels="Outcome, Opportunity, Solution, Experiment">
+    <li>Raise checkout conversion to 4%
+      <ul>
+        <li>Checkout is slow on Mondays
+          <ul>
+            <li>Move exports to the replica<ul><li>Run Monday exports on the replica for two weeks</li></ul></li>
+            <li>Add jitter to retries</li>
+          </ul>
+        </li>
+        <li>Pricing is unclear
+          <ul><li>Show the total before the address step<ul><li>A/B test on 10% of traffic</li></ul></li></ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section id="releases">
+  <p class="eyebrow">06 · Releases</p>
+  <h2>The walking skeleton ships the replica move and nothing else.</h2>
+  <figure class="storymap"><div class="scroll"><table aria-label="What ships in each release of the fix."><thead><tr><td></td><th scope="colgroup" colspan="3" class="activity">Export data</th><th scope="colgroup" colspan="2" class="activity">Check out</th><th scope="colgroup" colspan="2" class="activity">Watch it</th></tr><tr><td></td><th scope="col" class="step">Schedule</th><th scope="col" class="step">Run</th><th scope="col" class="step">Deliver</th><th scope="col" class="step">Cart</th><th scope="col" class="step">Pay</th><th scope="col" class="step">Alert</th><th scope="col" class="step">Report</th></tr></thead><tbody><tr><th scope="row" class="release">Walking skeleton</th><td></td><td><ul><li>Read from the replica</li></ul></td><td></td><td></td><td><ul><li>Retry with jitter</li></ul></td><td><ul><li>Page on p99</li></ul></td><td></td></tr><tr><th scope="row" class="release">Release 2</th><td><ul><li>Move exports off peak</li><li>Per-tenant windows</li></ul></td><td></td><td><ul><li>Stream to S3</li></ul></td><td></td><td></td><td></td><td><ul><li>Weekly latency email</li></ul></td></tr><tr><th scope="row" class="release">Later</th><td></td><td><ul><li>Incremental exports</li></ul></td><td></td><td><ul><li>Cache the cart totals</li></ul></td><td></td><td></td><td></td></tr></tbody></table></div><details class="alt"><summary>As text</summary><details open><summary>Export data</summary><ul><li>Schedule<ul><li>Move exports off peak · Release 2</li><li>Per-tenant windows · Release 2</li></ul></li><li>Run<ul><li>Read from the replica · Walking skeleton</li><li>Incremental exports · Later</li></ul></li><li>Deliver<ul><li>Stream to S3 · Release 2</li></ul></li></ul></details><details open><summary>Check out</summary><ul><li>Cart<ul><li>Cache the cart totals · Later</li></ul></li><li>Pay<ul><li>Retry with jitter · Walking skeleton</li></ul></li></ul></details><details open><summary>Watch it</summary><ul><li>Alert<ul><li>Page on p99 · Walking skeleton</li></ul></li><li>Report<ul><li>Weekly latency email · Release 2</li></ul></li></ul></details></details><figcaption>What ships in each release of the fix.</figcaption></figure>
+</section>
+
+</main></div>
+<script type="application/json" data-component="sections">{"causes":"01 · Causes Five of the six cause categories point at the shared database. The team ran the 6M preset so that no class of cause was skipped. Mother Nature stays empty, which tells us the team looked and found nothing there. p99 checkout latency doubled every Monday Machine connection pool sized for one tenant pool size copied from staging Method exports run at 09:00 schema change merged without review reviewer was on leave Material new ORM version adds N+1 queries Manpower on-call engineer in first week Measurement only p50 is alerted dashboards sample every 5 minutes Mother Nature As text Problem: p99 checkout latency doubled every Monday Machine connection pool sized for one tenant pool size copied from staging Method exports run at 09:00 schema change merged without review reviewer was on leave Material new ORM version adds N+1 queries Manpower on-call engineer in first week Measurement only p50 is alerted dashboards sample every 5 minutes Mother Nature Nothing listed yet. Why p99 checkout latency doubles on Mondays.","iceberg":"02 · Below the waterline The outage is the visible tip of a belief that batch work is free. Events What happened? Checkout failed for 40 minutes on Monday 9 December waterline Patterns What keeps happening? Errors spike every Monday at 09:00 Retries double the load during a spike Structures What causes the pattern? Batch exports share the checkout database The retry policy has no jitter Mental models What beliefs keep the structure in place? Batch work is free because it runs at night The iceberg behind the Monday failures.","domains":"03 · Domains Only the export move is clear, so it ships first. Each open problem sits in the domain that decides how we work on it. Complex problems get probes, and clear ones get a runbook. Unordered Ordered Complex probe → sense → respond Search relevance New pricing model EU churn Complicated sense → analyse → respond Postgres 16 migration Cache sizing Chaotic act → sense → respond Monday checkout outage Clear sense → categorise → respond Move exports to the replica Rotate API keys cliff Confused Bug or feature? Flaky checkout test Slow login +1 more pattern found runbook written complacency stabilised a move from one domain to another the cliff, where complacency tips Clear into Chaotic As text Clear · sense → categorise → respond Move exports to the replica Rotate API keys Moves to Chaotic because complacency Complicated · sense → analyse → respond Postgres 16 migration Cache sizing Moves to Clear because runbook written Complex · probe → sense → respond Search relevance New pricing model EU churn Moves to Complicated because pattern found Chaotic · act → sense → respond Monday checkout outage Moves to Complex because stabilised Confused · break it into parts that fit a domain Bug or feature? Flaky checkout test Slow login Odd invoice Where each open checkout problem sits.","priorities":"04 · Priorities The replica move is the only quick win on the list. Move exports to the replica Add jitter to retries Postgres 16 migration Alert on p99 Rewrite the export service The on-call rota gets the same treatment with the Eisenhower preset. Page the database owner Write the export runbook Answer the vendor survey Rename the dashboards Competitors sit on custom axes with their own names. Shopwise Us, after the fix Paystack Pro CartCo Us, today","opportunities":"05 · Opportunities Faster checkout is one opportunity under the conversion outcome. Raise checkout conversion to 4% Checkout is slow on Mondays Move exports to the replica Run Monday exports on the replica for two weeks Add jitter to retries Pricing is unclear Show the total before the address step A/B test on 10% of traffic","releases":"06 · Releases The walking skeleton ships the replica move and nothing else. Export data Check out Watch it Schedule Run Deliver Cart Pay Alert Report Walking skeleton Read from the replica Retry with jitter Page on p99 Release 2 Move exports off peak Per-tenant windows Stream to S3 Weekly latency email Later Incremental exports Cache the cart totals As text Export data Schedule Move exports off peak · Release 2 Per-tenant windows · Release 2 Run Read from the replica · Walking skeleton Incremental exports · Later Deliver Stream to S3 · Release 2 Check out Cart Cache the cart totals · Later Pay Retry with jitter · Walking skeleton Watch it Alert Page on p99 · Walking skeleton Report Weekly latency email · Release 2 What ships in each release of the fix."}</script>
+<script data-component="shell">(() => {
+const HA = (window.HA = window.HA || {});
+HA.store = {
+get(key, fallback = null) {
+try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+},
+set(key, value) {
+try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked; state lives for this visit only */ }
+},
+};
+const blocks = new Map();
+const blockKey = name => `html-artifact:${location.pathname}:block:${name}`;
+HA.register = (name, block) => {
+blocks.set(name, block);
+const saved = HA.store.get(blockKey(name));
+if (saved !== null && block.restore) block.restore(saved);
+};
+HA.changed = name => { const b = blocks.get(name); if (b) HA.store.set(blockKey(name), b.state()); };
+HA.blocks = () => Object.fromEntries([...blocks].map(([name, b]) => [name, { state: b.state(), summary: b.summary ? b.summary() : null }]));
+const SCROLL = `html-artifact:scroll:${location.pathname}`;
+try {
+const y = sessionStorage.getItem(SCROLL);
+if (y !== null) { sessionStorage.removeItem(SCROLL); addEventListener('load', () => scrollTo(0, +y)); }
+} catch { /* storage blocked */ }
+const submit = window.__CLAUDE_SUBMIT_URL__;
+if (submit && 'EventSource' in window) {
+const events = new EventSource(submit.replace('/?', '/events?'));
+events.onmessage = e => {
+let data;
+try { data = JSON.parse(e.data); } catch { return; }
+if (data.type !== 'built' || data.path !== decodeURIComponent(location.pathname)) return;
+try { sessionStorage.setItem(SCROLL, String(scrollY)); } catch { /* storage blocked */ }
+location.reload();
+};
+}
+const root = document.documentElement;
+const THEME = 'html-artifact:theme';
+const saved = HA.store.get(THEME);
+if (saved) root.dataset.theme = saved;
+const toggle = document.querySelector('[data-theme-toggle]') || document.body.appendChild(Object.assign(
+document.createElement('button'), { type: 'button', textContent: 'Theme' }));
+toggle.setAttribute('data-theme-toggle', '');
+toggle.setAttribute('aria-label', 'Switch light or dark theme');
+toggle.addEventListener('click', () => {
+const dark = (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+root.dataset.theme = dark ? 'light' : 'dark';
+HA.store.set(THEME, root.dataset.theme);
+});
+const toc = document.querySelector('nav.toc');
+const sections = [...document.querySelectorAll('main > section[id]')];
+if (toc && !toc.querySelector('a')) {
+for (const s of sections) {
+const a = document.createElement('a');
+a.href = `#${s.id}`;
+const eyebrow = s.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim();
+a.textContent = eyebrow || (s.querySelector('h2') || s).textContent.trim();
+toc.appendChild(a);
+}
+}
+if (toc && 'IntersectionObserver' in window) {
+const links = new Map([...toc.querySelectorAll('a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
+const io = new IntersectionObserver(entries => {
+for (const e of entries) {
+if (!e.isIntersecting || !links.has(e.target.id)) continue;
+links.forEach(a => a.removeAttribute('aria-current'));
+links.get(e.target.id).setAttribute('aria-current', 'true');
+}
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => io.observe(s));
+}
+})();</script>
+<script data-component="review">(() => {
+const init = () => {
+performance.mark('ha:review-start');
+const HA = window.HA;
+const meta = name => document.querySelector(`meta[name="${name}"]`)?.content;
+const KEY = `html-artifact:${meta('artifact-id') || location.pathname}:review.v2`;
+const LABEL = meta('review-label') || 'Comments';
+const TONES = ['crit', 'low', 'q', 'good', 'nit', 'high', 'med'];
+const SEVS = (meta('review-severities') || 'Concern, Suggest, Question, Praise, Nit')
+.split(',').map(s => s.trim()).filter(Boolean)
+.map((label, i) => ({ id: label.toLowerCase().replace(/\W+/g, '-'), label, tone: TONES[i % TONES.length] }));
+const sevOf = id => SEVS.find(s => s.id === id) || SEVS[0];
+const QLABELS = (meta('review-labels') || 'needs a test: write a failing test before changing code | out of scope: remove this from the document | unclear: rewrite this so a newcomer understands it | needs evidence: back this claim with a source or mark it as a guess')
+.split('|').map(x => x.trim()).filter(Boolean)
+.map(x => { const i = x.indexOf(':'); return i < 0 ? { label: x, tip: '' } : { label: x.slice(0, i).trim(), tip: x.slice(i + 1).trim() }; });
+const KINDS = [['comment', 'Comment'], ['delete', 'Delete'], ['replace', 'Replace']];
+const GENERAL = '__general';
+const CONTEXT = 32;
+const state = HA.store.get(KEY, { reviewed: {}, comments: [] });
+const save = () => HA.store.set(KEY, state);
+const main = document.querySelector('main') || document.body;
+const sections = [...main.querySelectorAll(':scope > section[id]')];
+const toc = id => document.querySelector(`nav.toc a[href="#${CSS.escape(id)}"]`);
+const labelOf = sec => sec.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim()
+|| sec.querySelector('h2')?.textContent.trim() || sec.id;
+const h = (tag, props = {}, ...kids) => {
+const e = document.createElement(tag);
+for (const [k, v] of Object.entries(props)) k in e && k !== 'dataset' ? (e[k] = v) : e.setAttribute(k, v);
+e.append(...kids.filter(k => k !== null && k !== undefined));
+return e;
+};
+const textNodes = root => {
+const out = [];
+const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT,
+{ acceptNode: n => (n.parentElement.closest('.rv-ui, [data-ui]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+for (let n; (n = w.nextNode());) out.push(n);
+return out;
+};
+const collapse = raw => {
+let norm = '';
+const map = [];
+for (let i = 0; i < raw.length; i++) {
+const ws = /\s/.test(raw[i]);
+if (ws && norm.endsWith(' ')) continue;
+norm += ws ? ' ' : raw[i];
+map.push(i);
+}
+map.push(raw.length);
+return { norm, map };
+};
+const model = sec => {
+const nodes = textNodes(sec);
+const raw = nodes.map(n => n.textContent).join('');
+return { nodes, raw, ...collapse(raw) };
+};
+const offsetOf = (nodes, container, offset) => {
+const point = document.createRange();
+point.setStart(container, offset);
+let acc = 0;
+for (const n of nodes) {
+if (n === container) return acc + offset;
+if (point.comparePoint(n, 0) === 1) return acc;
+acc += n.length;
+}
+return acc;
+};
+const common = (a, b, fromEnd) => {
+let k = 0;
+while (k < a.length && k < b.length && (fromEnd ? a[a.length - 1 - k] === b[b.length - 1 - k] : a[k] === b[k])) k++;
+return k;
+};
+const locate = (norm, a) => {
+const exact = norm.indexOf(a.prefix + a.text + a.suffix);
+if (exact >= 0) return exact + a.prefix.length;
+let best = -1, bestScore = -1;
+for (let i = norm.indexOf(a.text); i >= 0; i = norm.indexOf(a.text, i + 1)) {
+const score = common(norm.slice(0, i), a.prefix, true) + common(norm.slice(i + a.text.length), a.suffix, false);
+if (score > bestScore) [best, bestScore] = [i, score];
+}
+return best;
+};
+const wrap = (nodes, start, end, make) => {
+let acc = 0;
+for (const n of nodes) {
+const ns = acc;
+acc += n.length;
+if (acc <= start || ns >= end) continue;
+const a = Math.max(start, ns) - ns, b = Math.min(end, acc) - ns;
+if (!n.textContent.slice(a, b).trim()) continue;
+let node = n;
+if (a > 0) node = node.splitText(a);
+if (b - a < node.length) node.splitText(b - a);
+const m = make();
+node.replaceWith(m);
+m.appendChild(node);
+}
+};
+const isCodeReview = !!document.querySelector('.annotated, pre.diff');
+const label = c => (c.kind === 'delete' ? 'Delete' : c.kind === 'replace' ? 'Replace' : sevOf(c.sev).label + (c.blocking ? ' · blocking' : ''));
+const editor = ({ sev = SEVS[0].id, body = '', blocking = false, suggestion = '', code = false, anchored = false,
+kind = 'comment', replacement = '', qlabel = null, onSave, onCancel, onDelete }) => {
+let chosen = sev;
+const pills = h('div', { className: 'rv-sevs', role: 'radiogroup', 'aria-label': 'Severity' },
+...SEVS.map(s => h('button', { type: 'button', className: 'rv-pill', 'data-sev': s.id, 'data-tone': s.tone,
+'aria-pressed': String(s.id === sev), textContent: s.label })));
+pills.addEventListener('click', e => {
+const b = e.target.closest('[data-sev]');
+if (!b) return;
+chosen = b.dataset.sev;
+pills.querySelectorAll('[data-sev]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+});
+const text = h('textarea', { rows: 3, placeholder: 'Comment (Markdown is fine)', 'aria-label': 'Comment' });
+text.value = body;
+let chosenKind = kind;
+const repl = h('textarea', { rows: 2, className: 'rv-replacement', placeholder: 'Replace with…', 'aria-label': 'Replacement text', hidden: kind !== 'replace' });
+repl.value = replacement;
+const kinds = anchored ? h('div', { className: 'rv-kinds', role: 'group', 'aria-label': 'Annotation type' },
+...KINDS.map(([k, l]) => h('button', { type: 'button', className: 'rv-kind', 'data-kind': k, 'aria-pressed': String(k === kind), textContent: l }))) : null;
+kinds?.addEventListener('click', e => {
+const b = e.target.closest('[data-kind]');
+if (!b) return;
+chosenKind = b.dataset.kind;
+kinds.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+repl.hidden = chosenKind !== 'replace';
+});
+let chosenLabel = qlabel;
+const qrow = QLABELS.length ? h('div', { className: 'rv-qlabels', role: 'group', 'aria-label': 'Quick labels' },
+...QLABELS.map(q => h('button', { type: 'button', className: 'rv-qlabel', 'aria-pressed': String(q.label === qlabel?.label), textContent: q.label }))) : null;
+qrow?.addEventListener('click', e => {
+const b = e.target.closest('.rv-qlabel');
+if (!b) return;
+const q = QLABELS.find(x => x.label === b.textContent);
+chosenLabel = chosenLabel?.label === q.label ? null : q;
+qrow.querySelectorAll('.rv-qlabel').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === chosenLabel?.label)));
+});
+const block = isCodeReview ? h('input', { type: 'checkbox', className: 'rv-blocking', checked: blocking }) : null;
+const sug = code ? h('textarea', { rows: 2, className: 'rv-suggestion', placeholder: 'Suggested code (optional)', 'aria-label': 'Suggested code' }) : null;
+if (sug) sug.value = suggestion;
+const fields = () => ({ sev: chosen, body: text.value.trim(),
+...(block ? { blocking: block.checked } : {}), ...(sug ? { suggestion: sug.value.replace(/\s+$/, '') } : {}),
+...(anchored ? { kind: chosenKind } : {}), ...(chosenKind === 'replace' ? { replacement: repl.value.trim() } : {}),
+label: chosenLabel?.label || null, tip: chosenLabel?.tip || null });
+const form = h('div', { className: 'rv-editor' }, kinds, pills, qrow, text, repl, sug,
+block ? h('label', { className: 'rv-inline' }, block, ' blocking') : null, h('div', { className: 'rv-actions' },
+h('button', { type: 'button', className: 'rv-btn rv-primary', 'data-action': 'save', textContent: 'Save' }),
+h('button', { type: 'button', className: 'rv-btn', 'data-action': 'cancel', textContent: 'Cancel' }),
+onDelete ? h('button', { type: 'button', className: 'rv-btn rv-danger', 'data-action': 'delete', textContent: 'Delete' }) : null));
+form.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+if (act === 'save') onSave(fields());
+if (act === 'cancel') onCancel();
+if (act === 'delete') onDelete();
+});
+form.addEventListener('keydown', e => {
+if (e.key === 'Escape') onCancel();
+if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onSave(fields());
+});
+setTimeout(() => text.focus(), 0);
+return form;
+};
+const card = c => {
+const s = sevOf(c.sev);
+const el = h('div', { className: `rv-card${c.outdated ? ' rv-outdated' : ''}${c.addressed ? ' rv-addressed' : ''}`, 'data-tone': s.tone, 'data-id': c.id },
+h('div', { className: 'rv-card-head' },
+h('span', { className: 'rv-badge', 'data-tone': s.tone, textContent: label(c) }),
+c.outdated ? h('span', { className: 'rv-badge rv-flag', textContent: 'outdated', title: 'The highlighted text is no longer on the page' }) : null,
+h('span', { className: 'rv-spacer' }),
+c.anchor && !c.outdated ? h('button', { type: 'button', className: 'rv-link', 'data-action': 'jump', textContent: 'Jump' }) : null,
+h('button', { type: 'button', className: 'rv-link', 'data-action': 'edit', textContent: 'Edit' }),
+h('label', { className: 'rv-link' }, h('input', { type: 'checkbox', 'data-action': 'addressed', checked: !!c.addressed }), ' Done')),
+c.anchor ? h('blockquote', { className: 'rv-quote', textContent: c.anchor.text }) : null,
+c.body ? h('div', { className: 'rv-body', textContent: c.body }) : null,
+c.suggestion ? h('pre', { className: 'rv-suggested' }, h('code', { textContent: c.suggestion })) : null,
+c.kind === 'replace' ? h('div', { className: 'rv-body' }, h('b', { textContent: 'Replace with: ' }), c.replacement || '') : null,
+c.label ? h('span', { className: 'rv-badge rv-flag', textContent: c.label }) : null);
+return el;
+};
+const render = () => {
+for (const sec of sections) {
+sec.querySelectorAll('mark.rv-mark').forEach(m => m.replaceWith(...m.childNodes));
+sec.normalize();
+const mine = state.comments.filter(c => c.sectionId === sec.id);
+for (const c of mine.filter(c => c.anchor)) {
+const m = model(sec);
+const at = locate(m.norm, c.anchor);
+c.outdated = at < 0;
+if (at < 0) continue;
+wrap(m.nodes, m.map[at], m.map[at + c.anchor.text.length - 1] + 1, () =>
+h('mark', { className: 'rv-mark', 'data-tone': sevOf(c.sev).tone, 'data-kind': c.kind || 'comment', 'data-id': c.id, tabIndex: 0 }));
+}
+const cards = sec.querySelector(':scope > .rv-cards');
+cards.replaceChildren(...mine.map(card));
+const done = !!state.reviewed[sec.id];
+sec.classList.toggle('rv-done', done);
+sec.querySelector(':scope > .rv-check input').checked = done;
+toc(sec.id)?.classList.toggle('rv-done', done);
+}
+const open = state.comments.filter(c => !c.addressed).length;
+tray.replaceChildren(`${LABEL} `, h('b', { textContent: String(open) }));
+if (typeof tuck === 'function') tuck();
+if (drawer.classList.contains('rv-open')) { output.value = exportAs(format.value); if (!list.querySelector('.rv-editor')) renderList(); }
+};
+const commit = () => { save(); render(); };
+for (const sec of sections) {
+const check = h('label', { className: 'rv-ui rv-check' }, h('input', { type: 'checkbox' }), ' Reviewed');
+check.querySelector('input').addEventListener('change', e => {
+if (e.target.checked) state.reviewed[sec.id] = true; else delete state.reviewed[sec.id];
+commit();
+});
+const cards = h('div', { className: 'rv-ui rv-cards' });
+const add = h('button', { type: 'button', className: 'rv-ui rv-add', textContent: '+ Comment' });
+add.addEventListener('click', () => {
+const close = () => form.remove();
+const form = h('div', { className: 'rv-ui rv-form' }, editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: sec.id, ...f, ts: Date.now() });
+close();
+commit();
+},
+}));
+add.before(form);
+});
+sec.prepend(check);
+sec.append(cards, add);
+cards.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+const id = e.target.closest('.rv-card')?.dataset.id;
+const c = state.comments.find(x => x.id === id);
+if (!c) return;
+if (act === 'jump') {
+const m = sec.querySelector(`mark.rv-mark[data-id="${id}"]`);
+m?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+}
+if (act === 'edit') openPopover({ comment: c, x: e.clientX, y: e.clientY });
+if (act === 'addressed') { c.addressed = e.target.checked; commit(); }
+});
+}
+const helper = h('button', { type: 'button', className: 'rv-ui rv-helper', textContent: '+ Comment', hidden: true });
+const popover = h('div', { className: 'rv-ui rv-popover', role: 'dialog', 'aria-label': 'Comment on selection', hidden: true });
+let pending = null;
+const place = (el, x, y) => {
+el.hidden = false;
+const w = el.offsetWidth, ht = el.offsetHeight;
+el.style.left = `${Math.max(8, Math.min(x, innerWidth - w - 8))}px`;
+el.style.top = `${y + ht + 8 > innerHeight ? Math.max(8, y - ht - 28) : y}px`;
+};
+const closePopover = () => { popover.hidden = true; popover.replaceChildren(); pending = null; };
+function openPopover({ comment, anchor, sectionId, x, y }) {
+helper.hidden = true;
+const quote = comment?.anchor?.text || anchor?.text;
+const ed = editor({
+sev: comment?.sev, body: comment?.body, blocking: comment?.blocking, suggestion: comment?.suggestion,
+code: !!(comment?.anchor || anchor)?.code, anchored: !!(comment?.anchor || anchor),
+kind: comment?.kind, replacement: comment?.replacement, qlabel: comment?.label ? { label: comment.label, tip: comment.tip } : null,
+onCancel: closePopover,
+onDelete: comment ? () => { state.comments = state.comments.filter(c => c !== comment); closePopover(); commit(); } : null,
+onSave: f => {
+if (comment) Object.assign(comment, f);
+else state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId, ...f, anchor, ts: Date.now() });
+closePopover();
+getSelection().removeAllRanges();
+commit();
+},
+});
+popover.replaceChildren(quote ? h('blockquote', { className: 'rv-quote', textContent: quote }) : '', ed);
+place(popover, x, y);
+}
+const onSelect = () => setTimeout(() => {
+const sel = getSelection();
+if (!sel.rangeCount || sel.isCollapsed || !sel.toString().trim()) { helper.hidden = true; return; }
+const r = sel.getRangeAt(0);
+const node = r.commonAncestorContainer;
+const host = (node.nodeType === 1 ? node : node.parentElement);
+const sec = host.closest('main > section[id]');
+if (!sec || host.closest('.rv-ui, [data-ui]')) { helper.hidden = true; return; }
+const m = model(sec);
+const start = offsetOf(m.nodes, r.startContainer, r.startOffset);
+const end = offsetOf(m.nodes, r.endContainer, r.endOffset);
+const c = collapse(m.raw.slice(0, start)).norm.length;
+const text = collapse(m.raw.slice(start, end)).norm.trim();
+if (!text) { helper.hidden = true; return; }
+const found = m.norm.indexOf(text, Math.max(0, c - 1));
+const lead = found < 0 ? c : found;
+pending = { sectionId: sec.id, anchor: {
+text, prefix: m.norm.slice(Math.max(0, lead - CONTEXT), lead), suffix: m.norm.slice(lead + text.length, lead + text.length + CONTEXT),
+...(host.closest('pre') ? { code: true } : {}),
+} };
+const rects = r.getClientRects();
+const last = rects[rects.length - 1] || r.getBoundingClientRect();
+place(helper, last.right - 20, last.bottom + 6);
+}, 0);
+document.addEventListener('mouseup', e => { if (!e.target.closest?.('.rv-helper, .rv-popover')) onSelect(); });
+document.addEventListener('keyup', e => { if (e.shiftKey) onSelect(); });
+helper.addEventListener('click', () => {
+if (!pending) return;
+const { left, top } = helper.getBoundingClientRect();
+openPopover({ ...pending, x: left, y: top });
+});
+main.addEventListener('click', e => {
+const m = e.target.closest('mark.rv-mark');
+const c = m && state.comments.find(x => x.id === m.dataset.id);
+if (c && getSelection().isCollapsed) openPopover({ comment: c, x: e.clientX, y: e.clientY + 12 });
+});
+main.addEventListener('keydown', e => {
+if (e.key === 'Enter' && e.target.matches('mark.rv-mark')) e.target.click();
+});
+document.addEventListener('mousedown', e => {
+if (!popover.hidden && !e.target.closest('.rv-popover, mark.rv-mark, .rv-card')) closePopover();
+});
+const exportAs = fmt => {
+const title = document.querySelector('h1')?.textContent.trim() || document.title;
+const general = { id: GENERAL, isGeneral: true };
+const bySection = [general, ...sections].map(sec => [sec, state.comments.filter(c => c.sectionId === sec.id)]).filter(([, cs]) => cs.length);
+const secLabel = sec => (sec.isGeneral ? 'General' : labelOf(sec));
+if (fmt === 'json') {
+return JSON.stringify({
+artifact: { title, path: location.pathname, id: meta('artifact-id') || null },
+exportedAt: new Date().toISOString(),
+reviewed: sections.filter(s => state.reviewed[s.id]).map(s => s.id),
+blocks: HA.blocks ? HA.blocks() : {},
+comments: bySection.flatMap(([sec, cs]) => cs.map(c => ({
+id: c.id, section: sec.id, sectionLabel: secLabel(sec), kind: c.kind || 'comment', severity: sevOf(c.sev).label, blocking: !!c.blocking,
+body: c.body, replacement: c.replacement ?? null, suggestion: c.suggestion || null, label: c.label || null, tip: c.tip || null,
+quote: c.anchor?.text ?? null, prefix: c.anchor?.prefix ?? null, suffix: c.anchor?.suffix ?? null,
+outdated: !!c.outdated, addressed: !!c.addressed,
+}))),
+}, null, 2);
+}
+if (fmt === 'bullets') {
+return bySection.map(([sec, cs]) => `*${secLabel(sec)}* — ${cs.length} item${cs.length > 1 ? 's' : ''}\n` + cs.map(c =>
+`  • [${label(c)}] ${c.anchor ? `"${c.anchor.text.slice(0, 60)}${c.anchor.text.length > 60 ? '…' : ''}" ` : ''}${c.body.split('\n')[0]}`).join('\n')).join('\n\n');
+}
+const blockList = Object.entries(HA.blocks ? HA.blocks() : {});
+const blocksMd = blockList.length ? `\n### Interactive state\n\n${blockList.map(([n, b]) => `- **${n}**: ${b.summary ?? JSON.stringify(b.state)}`).join('\n')}\n` : '';
+return `## ${title} — review notes\n\n` + bySection.map(([sec, cs]) => `### ${secLabel(sec)}\n\n` + cs.map(c =>
+`**[${label(c)}]**${c.outdated ? ' _(outdated: the highlighted text is no longer on the page)_' : ''}${c.addressed ? ' _(done)_' : ''}\n\n` +
+(c.anchor ? `> ${c.anchor.text}\n\n` : '') + (c.kind === 'replace' ? `Replace with: ${c.replacement || ''}\n\n` : '')
++ (c.kind === 'delete' && !c.body ? 'Remove this text.\n' : '') + (c.body ? `${c.body}\n` : '')
++ (c.label ? `\n_${c.label}. Agent tip: ${c.tip}_\n` : '')
++ (c.suggestion ? `\n\`\`\`suggestion\n${c.suggestion}\n\`\`\`\n` : '')).join('\n')).join('\n') + blocksMd;
+};
+const tray = h('button', { type: 'button', className: 'rv-ui rv-tray', 'aria-haspopup': 'dialog' });
+const format = h('select', { 'aria-label': 'Export format' },
+h('option', { value: 'markdown', textContent: 'Markdown' }), h('option', { value: 'bullets', textContent: 'Slack bullets' }),
+h('option', { value: 'json', textContent: 'JSON for an agent' }));
+const output = h('textarea', { readOnly: true, 'aria-label': 'Export output' });
+const copyBtn = h('button', { type: 'button', className: 'rv-btn', textContent: 'Copy' });
+const sendBtn = h('button', { type: 'button', className: 'rv-btn rv-primary rv-send', textContent: 'Send to Claude' });
+const sendStatus = h('p', { className: 'rv-send-status', 'aria-live': 'polite' });
+const clearBtn = h('button', { type: 'button', className: 'rv-btn rv-danger', textContent: 'Clear all' });
+const generalBtn = h('button', { type: 'button', className: 'rv-btn rv-general', textContent: '+ General comment' });
+const shareBtn = h('button', { type: 'button', className: 'rv-btn rv-share', textContent: 'Copy share link' });
+const tabs = h('div', { className: 'rv-tabs', role: 'tablist' },
+h('button', { type: 'button', role: 'tab', 'data-tab': 'list', 'aria-selected': 'true', textContent: 'Comments' }),
+h('button', { type: 'button', role: 'tab', 'data-tab': 'export', 'aria-selected': 'false', textContent: 'Export' }));
+const list = h('div', { className: 'rv-list', role: 'tabpanel' });
+const exportPane = h('div', { className: 'rv-export', role: 'tabpanel', hidden: true });
+const closeBtn = h('button', { type: 'button', className: 'rv-btn rv-close', 'aria-label': 'Close', textContent: '×' });
+const drawer = h('aside', { className: 'rv-ui rv-drawer', role: 'dialog', 'aria-label': `${LABEL} export` },
+h('div', { className: 'rv-drawer-head' }, h('strong', { textContent: LABEL }), closeBtn),
+h('div', { className: 'rv-row' }, sendBtn, sendStatus), tabs, list, exportPane);
+exportPane.append(h('div', { className: 'rv-row' }, format, copyBtn, shareBtn, clearBtn), output);
+const docOrder = () => {
+const pos = c => {
+const m = c.anchor && document.querySelector(`mark.rv-mark[data-id="${c.id}"]`);
+const sIdx = c.sectionId === GENERAL ? -1 : sections.findIndex(x => x.id === c.sectionId);
+return [sIdx, m ? 0 : 1, m];
+};
+return [...state.comments].sort((a, b) => {
+const [sa, ua, ma] = pos(a), [sb, ub, mb] = pos(b);
+if (sa !== sb) return sa - sb;
+if (ua !== ub) return ua - ub;
+return ma && mb ? (ma.compareDocumentPosition(mb) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0;
+});
+};
+const renderList = () => {
+const items = docOrder().map(c => {
+const sec = sections.find(x => x.id === c.sectionId);
+const item = h('button', { type: 'button', className: `rv-list-item${c.addressed ? ' rv-addressed' : ''}`, 'data-id': c.id, 'data-tone': sevOf(c.sev).tone },
+h('span', { className: 'rv-badge', 'data-tone': sevOf(c.sev).tone, textContent: label(c) }),
+h('small', { textContent: c.sectionId === GENERAL ? 'General' : sec ? labelOf(sec) : '' }),
+c.anchor ? h('q', { textContent: c.anchor.text }) : null,
+c.body ? h('span', { className: 'rv-list-body', textContent: c.body }) : null);
+return item;
+});
+list.replaceChildren(generalBtn, ...(items.length ? items : [h('p', { className: 'rv-empty', textContent: 'No comments yet. Select text on the page, or use + Comment under a section.' })]));
+};
+list.addEventListener('click', e => {
+const item = e.target.closest('.rv-list-item');
+if (!item) return;
+const m = document.querySelector(`mark.rv-mark[data-id="${item.dataset.id}"]`);
+const target = m || document.querySelector(`.rv-card[data-id="${item.dataset.id}"]`);
+toggleDrawer(false);
+target?.scrollIntoView({ block: 'center' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+});
+tabs.addEventListener('click', e => {
+const t = e.target.closest('[data-tab]');
+if (!t) return;
+tabs.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+list.hidden = t.dataset.tab !== 'list';
+exportPane.hidden = t.dataset.tab !== 'export';
+});
+generalBtn.addEventListener('click', () => {
+const close = () => { form.remove(); generalBtn.hidden = false; };
+const form = editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: GENERAL, ...f, ts: Date.now() });
+close();
+commit();
+},
+});
+generalBtn.hidden = true;
+generalBtn.after(form);
+});
+const toggleDrawer = open => {
+drawer.classList.toggle('rv-open', open);
+if (open) { output.value = exportAs(format.value); renderList(); closeBtn.focus(); }
+};
+tray.addEventListener('click', () => toggleDrawer(!drawer.classList.contains('rv-open')));
+closeBtn.addEventListener('click', () => toggleDrawer(false));
+format.addEventListener('change', () => { output.value = exportAs(format.value); });
+const copyText = async text => {
+try { await navigator.clipboard.writeText(text); return true; } catch {
+const t = h('textarea', {}); t.value = text; document.body.append(t); t.select();
+const ok = document.execCommand('copy'); t.remove(); return ok;
+}
+};
+sendBtn.addEventListener('click', async () => {
+const payload = exportAs('json');
+const url = window.__CLAUDE_SUBMIT_URL__;
+sendStatus.textContent = 'Sending…';
+if (url) {
+try {
+const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload });
+if (res.ok) { sendStatus.textContent = 'Sent to Claude.'; return; }
+} catch { /* fall through to the clipboard */ }
+}
+await copyText(payload);
+sendStatus.textContent = url ? 'Claude wasn\'t listening, so the review is on your clipboard. Paste it into the chat.'
+: 'Copied to your clipboard. Paste it into the chat.';
+});
+copyBtn.addEventListener('click', async () => {
+try { await navigator.clipboard.writeText(output.value); } catch { output.select(); document.execCommand('copy'); }
+copyBtn.textContent = 'Copied';
+setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+});
+clearBtn.addEventListener('click', () => {
+if (clearBtn.dataset.armed) {
+state.comments = [];
+state.reviewed = {};
+delete clearBtn.dataset.armed;
+clearBtn.textContent = 'Clear all';
+commit();
+} else {
+clearBtn.dataset.armed = '1';
+clearBtn.textContent = 'Click again to clear';
+}
+});
+document.addEventListener('keydown', e => {
+if (e.key !== 'Escape') return;
+if (!popover.hidden) closePopover();
+else if (drawer.classList.contains('rv-open')) toggleDrawer(false);
+});
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+const shareLink = async () => {
+const packed = await pipe(new TextEncoder().encode(JSON.stringify({ comments: state.comments, reviewed: state.reviewed })), new CompressionStream('deflate-raw'));
+return `${location.href.split('#')[0]}#ha=${b64(packed)}`;
+};
+const importShared = async () => {
+const m = location.hash.match(/^#ha=([\w-]+)/);
+if (!m) return;
+try {
+const data = JSON.parse(new TextDecoder().decode(await pipe(unb64(m[1]), new DecompressionStream('deflate-raw'))));
+const known = new Set(state.comments.map(c => c.id));
+const added = (data.comments || []).filter(c => !known.has(c.id));
+state.comments.push(...added);
+Object.assign(state.reviewed, data.reviewed || {});
+commit();
+notice(`Merged ${added.length} comment${added.length === 1 ? '' : 's'} from a shared link.`);
+} catch { notice('This share link could not be read.'); }
+history.replaceState(null, '', location.pathname + location.search);
+};
+const notice = text => {
+const n = h('div', { className: 'rv-ui rv-notice', role: 'status', textContent: text });
+document.body.append(n);
+setTimeout(() => n.remove(), 4000);
+};
+shareBtn.addEventListener('click', async () => {
+const ok = await copyText(await shareLink());
+shareBtn.textContent = ok ? 'Link copied' : 'Copy failed';
+setTimeout(() => { shareBtn.textContent = 'Copy share link'; }, 1400);
+});
+const SEEN = `html-artifact:${location.pathname}:seen`;
+const built = (() => { try { return JSON.parse(document.querySelector('script[data-component="sections"]')?.textContent || '{}'); } catch { return {}; } })();
+const seen = HA.store.get(SEEN, {});
+const wordDiff = (a, b) => {
+const x = a.split(/(\s+)/), y = b.split(/(\s+)/);
+if (x.length * y.length > 4e6) return [['del', a], ['ins', b]];
+const L = Array.from({ length: x.length + 1 }, () => new Uint32Array(y.length + 1));
+for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+const out = [];
+const push = (t, v) => { if (out.length && out[out.length - 1][0] === t) out[out.length - 1][1] += v; else out.push([t, v]); };
+let i = 0, j = 0;
+while (i < x.length && j < y.length) {
+if (x[i] === y[j]) { push('eq', x[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) push('del', x[i++]); else push('ins', y[j++]);
+}
+while (i < x.length) push('del', x[i++]);
+while (j < y.length) push('ins', y[j++]);
+return out;
+};
+for (const sec of sections) {
+const now = built[sec.id];
+if (now === undefined) continue;
+const before = seen[sec.id];
+if (before === undefined) { seen[sec.id] = now; continue; }
+if (before === now) continue;
+sec.classList.add('rv-changed');
+const diff = h('div', { className: 'rv-ui rv-diff', hidden: true },
+...wordDiff(before, now).map(([t, v]) => (t === 'eq' ? v : h(t, { textContent: v }))));
+const showBtn = h('button', { type: 'button', className: 'rv-link rv-changed-btn', textContent: 'Show changes' });
+const seenBtn = h('button', { type: 'button', className: 'rv-link', textContent: 'Mark as seen' });
+const bar = h('div', { className: 'rv-ui rv-changed-bar' }, h('span', { textContent: 'Changed since you last looked.' }), showBtn, seenBtn);
+showBtn.addEventListener('click', () => { diff.hidden = !diff.hidden; showBtn.textContent = diff.hidden ? 'Show changes' : 'Hide changes'; });
+seenBtn.addEventListener('click', () => { seen[sec.id] = now; HA.store.set(SEEN, seen); bar.remove(); diff.remove(); sec.classList.remove('rv-changed'); });
+sec.querySelector(':scope > .rv-check').after(bar, diff);
+}
+HA.store.set(SEEN, seen);
+const narrow = matchMedia('(max-width: 700px)');
+const tuck = () => tray.classList.toggle('rv-tucked', narrow.matches && scrollY < innerHeight * 0.6
+&& !state.comments.length && !drawer.classList.contains('rv-open'));
+addEventListener('scroll', tuck, { passive: true });
+narrow.addEventListener('change', tuck);
+document.body.append(helper, popover, tray, drawer);
+render();
+tuck();
+importShared();
+performance.measure('ha:review-init', 'ha:review-start');
+HA.review = { export: exportAs, shareLink, state: () => JSON.parse(JSON.stringify(state)), clear: () => { state.comments = []; state.reviewed = {}; commit(); } };
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();</script>
+<script data-component="mindmap">(() => {
+const HA = window.HA;
+const ui = n => { n.dataset.ui = ''; return n; };
+const el = (tag, cls, text) => {
+const n = document.createElement(tag);
+if (cls) n.className = cls;
+if (text !== undefined) n.textContent = text;
+return n;
+};
+const MARKS = [null, 'keep', 'maybe', 'drop'];
+const markLabel = m => (m ? m[0].toUpperCase() + m.slice(1) : 'Mark');
+document.querySelectorAll('ul.mindmap').forEach((root, idx) => {
+const id = root.dataset.id || `mindmap-${idx}`;
+const name = `mindmap:${id}`;
+let undoSlot = null;
+const levels = (root.dataset.levels || '').split(',').map(s => s.trim()).filter(Boolean);
+const ownerLi = ul => (ul.parentElement.tagName === 'LI' ? ul.parentElement : null);
+function updateToggle(li) {
+const childUl = li.querySelector(':scope > ul');
+const has = !!(childUl && childUl.children.length);
+const toggle = li.querySelector(':scope > .row > .toggle');
+toggle.hidden = !has;
+if (has) toggle.textContent = childUl.hidden ? '▸' : '▾';
+}
+function startEdit(label) {
+label.dataset.before = label.textContent;
+label.contentEditable = 'true';
+label.focus();
+const range = document.createRange();
+range.selectNodeContents(label);
+const sel = window.getSelection();
+sel.removeAllRanges();
+sel.addRange(range);
+}
+function cancelEdit(label) {
+label.textContent = label.dataset.before;
+label.contentEditable = 'false';
+}
+function commitEdit(label) {
+if (label.contentEditable !== 'true') return;
+label.contentEditable = 'false';
+const text = label.textContent.trim() || label.dataset.before || 'Idea';
+const changed = text !== label.dataset.before;
+label.textContent = text;
+delete label.dataset.before;
+if (changed) HA.changed(name);
+}
+function enhanceLi(li) {
+if (li.querySelector(':scope > .row')) return;
+const childUl = li.querySelector(':scope > ul');
+let text = '';
+[...li.childNodes].forEach(n => { if (n.nodeType === Node.TEXT_NODE) text += n.textContent; });
+[...li.childNodes].forEach(n => { if (n.nodeType === Node.TEXT_NODE) li.removeChild(n); });
+const toggle = ui(el('button', 'toggle'));
+toggle.type = 'button';
+toggle.setAttribute('aria-label', 'Collapse or expand');
+toggle.addEventListener('click', () => {
+childUl.hidden = !childUl.hidden;
+toggle.textContent = childUl.hidden ? '▸' : '▾';
+});
+const label = el('span', 'label', text.trim());
+label.tabIndex = 0;
+label.contentEditable = 'false';
+const mark = ui(el('button', 'mark', markLabel(li.dataset.tone || null)));
+mark.type = 'button';
+mark.setAttribute('aria-label', 'Cycle keep, maybe, drop mark');
+mark.addEventListener('click', () => {
+const next = MARKS[(MARKS.indexOf(li.dataset.tone || null) + 1) % MARKS.length];
+if (next) li.dataset.tone = next; else delete li.dataset.tone;
+mark.textContent = markLabel(next);
+HA.changed(name);
+});
+const addChildBtn = el('button', 'add-child', '+ child');
+const addSiblingBtn = el('button', 'add-sibling', '+ sibling');
+const deleteBtn = el('button', 'delete', 'Delete');
+[addChildBtn, addSiblingBtn, deleteBtn].forEach(b => { b.type = 'button'; });
+addChildBtn.addEventListener('click', () => addChild(li));
+addSiblingBtn.addEventListener('click', () => addSibling(li));
+deleteBtn.addEventListener('click', () => removeNode(li));
+const controls = ui(el('div', 'controls'));
+controls.append(mark, addChildBtn, addSiblingBtn, deleteBtn);
+const row = el('div', 'row');
+row.append(toggle, ...(levels.length ? [ui(el('span', 'level'))] : []), label, controls);
+li.prepend(row);
+updateToggle(li);
+if (childUl) [...childUl.children].forEach(enhanceLi);
+}
+const newLi = text => {
+const li = document.createElement('li');
+li.append(document.createTextNode(text));
+return li;
+};
+function addChild(li) {
+let childUl = li.querySelector(':scope > ul');
+if (!childUl) { childUl = document.createElement('ul'); li.append(childUl); }
+const nli = newLi('New idea');
+childUl.append(nli);
+enhanceLi(nli);
+updateToggle(li);
+HA.changed(name);
+startEdit(nli.querySelector(':scope > .row > .label'));
+}
+function addSibling(li) {
+const nli = newLi('New idea');
+li.after(nli);
+enhanceLi(nli);
+const owner = ownerLi(li.parentElement);
+if (owner) updateToggle(owner);
+HA.changed(name);
+startEdit(nli.querySelector(':scope > .row > .label'));
+}
+function removeNode(li) {
+const parentUl = li.parentElement;
+undoSlot = { parentUl, li, next: li.nextSibling };
+parentUl.removeChild(li);
+const owner = ownerLi(parentUl);
+if (owner) updateToggle(owner);
+undoBtn.disabled = false;
+HA.changed(name);
+}
+function undoDelete() {
+if (!undoSlot) return;
+const { parentUl, li, next } = undoSlot;
+parentUl.insertBefore(li, next);
+const owner = ownerLi(parentUl);
+if (owner) updateToggle(owner);
+undoSlot = null;
+undoBtn.disabled = true;
+HA.changed(name);
+}
+function indent(li) {
+const prev = li.previousElementSibling;
+if (!prev) return;
+let childUl = prev.querySelector(':scope > ul');
+if (!childUl) { childUl = document.createElement('ul'); prev.append(childUl); }
+const oldOwner = ownerLi(li.parentElement);
+childUl.append(li);
+updateToggle(prev);
+if (oldOwner) updateToggle(oldOwner);
+HA.changed(name);
+}
+function outdent(li) {
+const parentUl = li.parentElement;
+const parentLi = ownerLi(parentUl);
+if (!parentLi) return;
+parentLi.after(li);
+updateToggle(parentLi);
+const grandOwner = ownerLi(parentLi.parentElement);
+if (grandOwner) updateToggle(grandOwner);
+HA.changed(name);
+}
+function move(li, dir) {
+const sib = dir < 0 ? li.previousElementSibling : li.nextElementSibling;
+if (!sib) return;
+dir < 0 ? sib.before(li) : sib.after(li);
+HA.changed(name);
+}
+[...root.children].forEach(enhanceLi);
+const relevel = () => root.querySelectorAll('li').forEach(li => {
+const badge = li.querySelector(':scope > .row > .level');
+let depth = 0;
+for (let ul = li.parentElement; ul !== root; ul = ul.parentElement.parentElement) depth++;
+const name = levels[depth] ?? '';
+if (badge && badge.textContent !== name) badge.textContent = name;
+});
+if (levels.length) {
+relevel();
+new MutationObserver(relevel).observe(root, { childList: true, subtree: true });
+}
+const tools = el('div', 'mindmap-tools');
+const undoBtn = el('button', '', 'Undo delete');
+undoBtn.type = 'button';
+undoBtn.disabled = true;
+undoBtn.addEventListener('click', undoDelete);
+tools.append(undoBtn);
+if (levels.length) tools.append(el('span', 'levels', levels.join(' → ')));
+root.before(tools);
+root.addEventListener('dblclick', e => {
+const label = e.target.closest('.label');
+if (label) startEdit(label);
+});
+root.addEventListener('focusout', e => {
+const label = e.target.closest?.('.label');
+if (label) commitEdit(label);
+});
+root.addEventListener('keydown', e => {
+const label = e.target.closest('.label');
+if (!label) return;
+const li = label.closest('li');
+if (e.key === 'Enter') {
+e.preventDefault();
+if (label.contentEditable === 'true') label.blur();
+else startEdit(label);
+} else if (e.key === 'Escape' && label.contentEditable === 'true') {
+e.preventDefault();
+cancelEdit(label);
+label.blur();
+} else if (e.key === 'Tab') {
+e.preventDefault();
+if (e.shiftKey) outdent(li); else indent(li);
+label.focus();
+} else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+e.preventDefault();
+move(li, e.key === 'ArrowUp' ? -1 : 1);
+label.focus();
+}
+});
+function serializeLi(li) {
+const label = li.querySelector(':scope > .row > .label');
+const childUl = li.querySelector(':scope > ul');
+return {
+text: label.textContent.trim(),
+mark: li.dataset.tone || null,
+children: childUl ? [...childUl.children].map(serializeLi) : [],
+};
+}
+const countNodes = list => list.reduce((n, c) => n + 1 + countNodes(c.children), 0);
+const countDropped = list => list.reduce((n, c) => n + (c.mark === 'drop' ? 1 : 0) + countDropped(c.children), 0);
+function buildLi(node) {
+const li = newLi(node.text || '');
+if (node.mark) li.dataset.tone = node.mark;
+if (node.children && node.children.length) {
+const childUl = document.createElement('ul');
+node.children.forEach(c => childUl.append(buildLi(c)));
+li.append(childUl);
+}
+return li;
+}
+HA.register(name, {
+state: () => [...root.children].map(serializeLi),
+restore: tree => {
+root.replaceChildren(...tree.map(buildLi));
+[...root.children].forEach(enhanceLi);
+},
+summary: () => {
+const tree = [...root.children].map(serializeLi);
+return `${countNodes(tree)} nodes · ${countDropped(tree)} dropped`;
+},
+});
+});
+})();</script>
+</body>
+</html>

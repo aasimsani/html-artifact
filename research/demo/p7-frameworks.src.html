@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="demo-p7-frameworks">
+<title>Checkout reliability review — thinking frameworks demo</title>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Review · Checkout · 2026-12-14</p>
+  <h1>Monday checkout failures come from batch exports that share the checkout database.</h1>
+  <p class="lede">Moving exports to a replica is a quick win that removes the Monday spike. The pricing work stays an experiment until we learn more.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="causes">
+  <p class="eyebrow">01 · Causes</p>
+  <h2>Five of the six cause categories point at the shared database.</h2>
+  <p>The team ran the 6M preset so that no class of cause was skipped. Mother Nature stays empty, which tells us the team looked and found nothing there.</p>
+  <figure class="fishbone"><script type="text/fishbone">
+problem = p99 checkout latency doubled every Monday
+preset 6m
+Method:      exports run at 09:00 | schema change merged without review
+  reviewer was on leave
+Machine:     connection pool sized for one tenant
+  pool size copied from staging
+Material:    new ORM version adds N+1 queries
+Manpower:    on-call engineer in first week
+Measurement: only p50 is alerted | dashboards sample every 5 minutes
+  </script><figcaption>Why p99 checkout latency doubles on Mondays.</figcaption></figure>
+</section>
+
+<section id="iceberg">
+  <p class="eyebrow">02 · Below the waterline</p>
+  <h2>The outage is the visible tip of a belief that batch work is free.</h2>
+  <figure class="iceberg"><script type="text/iceberg">
+events: Checkout failed for 40 minutes on Monday 9 December
+patterns: Errors spike every Monday at 09:00 | Retries double the load during a spike
+structures: Batch exports share the checkout database | The retry policy has no jitter
+mental models: Batch work is free because it runs at night
+  </script><figcaption>The iceberg behind the Monday failures.</figcaption></figure>
+</section>
+
+<section id="domains">
+  <p class="eyebrow">03 · Domains</p>
+  <h2>Only the export move is clear, so it ships first.</h2>
+  <p>Each open problem sits in the domain that decides how we work on it. Complex problems get probes, and clear ones get a runbook.</p>
+  <figure class="cynefin"><script type="text/cynefin">
+complex: Search relevance | New pricing model | EU churn
+complicated: Postgres 16 migration | Cache sizing
+clear: Move exports to the replica | Rotate API keys
+chaotic: Monday checkout outage
+confused: Bug or feature? | Flaky checkout test | Slow login | Odd invoice
+complex > complicated : pattern found
+complicated > clear : runbook written
+clear > chaotic : complacency
+chaotic > complex : stabilised
+  </script><figcaption>Where each open checkout problem sits.</figcaption></figure>
+</section>
+
+<section id="priorities">
+  <p class="eyebrow">04 · Priorities</p>
+  <h2>The replica move is the only quick win on the list.</h2>
+  <div class="quadrant" data-preset="impact-effort">
+    <ul data-q="tl"><li>Move exports to the replica</li><li>Add jitter to retries</li></ul>
+    <ul data-q="tr"><li>Postgres 16 migration</li></ul>
+    <ul data-q="bl"><li>Alert on p99</li></ul>
+    <ul data-q="br"><li>Rewrite the export service</li></ul>
+  </div>
+  <p>The on-call rota gets the same treatment with the Eisenhower preset.</p>
+  <div class="quadrant" data-preset="eisenhower">
+    <ul data-q="tl"><li>Page the database owner</li></ul>
+    <ul data-q="tr"><li>Write the export runbook</li></ul>
+    <ul data-q="bl"><li>Answer the vendor survey</li></ul>
+    <ul data-q="br"><li>Rename the dashboards</li></ul>
+  </div>
+  <p>Competitors sit on custom axes with their own names.</p>
+  <div class="quadrant" data-x="Price" data-y="Reliability">
+    <ul data-q="tl" data-name="Value leaders"><li>Shopwise</li></ul>
+    <ul data-q="tr" data-name="Premium"><li>Us, after the fix</li><li>Paystack Pro</li></ul>
+    <ul data-q="bl" data-name="Budget"><li>CartCo</li></ul>
+    <ul data-q="br" data-name="Overpriced"><li>Us, today</li></ul>
+  </div>
+</section>
+
+<section id="opportunities">
+  <p class="eyebrow">05 · Opportunities</p>
+  <h2>Faster checkout is one opportunity under the conversion outcome.</h2>
+  <ul class="mindmap" data-id="ost" data-levels="Outcome, Opportunity, Solution, Experiment">
+    <li>Raise checkout conversion to 4%
+      <ul>
+        <li>Checkout is slow on Mondays
+          <ul>
+            <li>Move exports to the replica<ul><li>Run Monday exports on the replica for two weeks</li></ul></li>
+            <li>Add jitter to retries</li>
+          </ul>
+        </li>
+        <li>Pricing is unclear
+          <ul><li>Show the total before the address step<ul><li>A/B test on 10% of traffic</li></ul></li></ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section id="releases">
+  <p class="eyebrow">06 · Releases</p>
+  <h2>The walking skeleton ships the replica move and nothing else.</h2>
+  <figure class="storymap"><script type="text/storymap">
+Export data: Schedule | Run | Deliver
+Check out: Cart | Pay
+Watch it: Alert | Report
+--- Walking skeleton
+Run: Read from the replica
+Pay: Retry with jitter
+Alert: Page on p99
+--- Release 2
+Schedule: Move exports off peak | Per-tenant windows
+Deliver: Stream to S3
+Report: Weekly latency email
+--- Later
+Cart: Cache the cart totals
+Run: Incremental exports
+  </script><figcaption>What ships in each release of the fix.</figcaption></figure>
+</section>
+
+</main></div>
+</body>
+</html>
