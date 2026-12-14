@@ -149,3 +149,70 @@ test('the build command lists every embedded source on a data from: line', () =>
   const out = execFileSync(process.execPath, [join(import.meta.dirname, '../skills/html-artifact/scripts/build.mjs'), 'page.src.html'], { cwd: dir, encoding: 'utf8' });
   assert.match(out, /^data from: orders \(3 rows, file orders\.csv\), kpis \(1 row\)$/m);
 });
+
+const ASK = `<div class="ask" data-id="region" data-default="EU">
+  <p><b>Show which region?</b></p>
+  <label><input type="radio" name="region" value="EU"> EU</label>
+  <label><input type="radio" name="region" value="US"> US</label>
+</div>`;
+
+test('a $param takes every value of the page input with that name, and the snapshot holds one variant per value', () => {
+  const { html, problems } = run(ASK + source('orders', 'from  = file orders.csv\nquery = select day, revenue from src where region = $region order by day')
+    + '<table data-source="orders"></table>', { 'orders.csv': ORDERS });
+  assert.deepEqual(problems, []);
+  const snap = snapshot(html, 'orders');
+  assert.deepEqual(snap.params, ['region']);
+  assert.equal(snap.default, 'region=EU');
+  assert.deepEqual(Object.keys(snap.variants), ['region=EU', 'region=US']);
+  assert.deepEqual(snap.variants['region=US'], [['2026-01-02', 250]]);
+  assert.deepEqual(snap.rows, snap.variants['region=EU']);
+  assert.match(html, /<td>2026-01-03<\/td>/, 'the page renders the default variant');
+  assert.doesNotMatch(html, /<td>2026-01-02<\/td>/);
+});
+
+test('a select or a radio group supplies a param, and a value with a quote stays a value', () => {
+  const page = '<form class="playground" data-id="f" data-target="#t"><select name="who"><option>ana</option><option selected>O\'Brien</option></select></form><div id="t"></div>'
+    + '<label><input type="radio" name="n" value="1" checked> one</label><label><input type="radio" name="n" value="2"> two</label>'
+    + source('q', 'query = select $who as who, $n::int + 1 as n');
+  const { html, problems } = run(page);
+  assert.deepEqual(problems, []);
+  const snap = snapshot(html, 'q');
+  assert.equal(snap.default, "who=O'Brien&n=1");
+  assert.deepEqual(snap.variants["who=O'Brien&n=2"], [["O'Brien", 3]]);
+  assert.equal(Object.keys(snap.variants).length, 4);
+});
+
+test('a $param with no input of that name is a problem', () => {
+  const { problems } = run(source('q', 'query = select $missing as x'));
+  assert.match(problems.join('\n'), /\$missing.*no input named missing/);
+});
+
+test('a source that queries a parameterised source varies with the same param', () => {
+  const { html, problems } = run(ASK + source('orders', 'from  = file orders.csv\nquery = select * from src where region = $region')
+    + source('total', 'query = select sum(revenue) as revenue from orders'), { 'orders.csv': ORDERS });
+  assert.deepEqual(problems, []);
+  const snap = snapshot(html, 'total');
+  assert.deepEqual(snap.params, ['region']);
+  assert.deepEqual(snap.variants, { 'region=EU': [[150]], 'region=US': [[250]] });
+});
+
+test('an expect line passes quietly, and a failing one names the source, the check and the variant', () => {
+  const ok = run(source('orders', 'from  = file orders.csv\nexpect = count(*) = 3 and min(revenue) > 0'), { 'orders.csv': ORDERS });
+  assert.deepEqual(ok.problems, []);
+  const bad = run(ASK + source('orders', "from  = file orders.csv\nquery = select * from src where region = $region\nexpect = count(*) >= 2"), { 'orders.csv': ORDERS });
+  assert.equal(bad.problems.length, 1);
+  assert.match(bad.problems[0], /source "orders": expect count\(\*\) >= 2 failed \(with region=US\)/);
+});
+
+test('a data element bound to a source column shows the first row, formatted, and keeps the raw value', () => {
+  const { html, problems } = run(BOUND + '<p>Revenue reached <data data-bind="kpis.Revenue" data-format="$,.0f"></data> on <data data-bind="kpis.Orders"></data> orders.</p>', { 'orders.csv': ORDERS });
+  assert.deepEqual(problems, []);
+  assert.match(html, /<data data-bind="kpis.Revenue" data-format="\$,.0f" value="400">\$400<\/data> on <data data-bind="kpis.Orders" value="3">3<\/data>/);
+});
+
+test('a data element bound to an unknown source or column is a problem', () => {
+  const { problems } = run(BOUND + '<data data-bind="kpis.Profit"></data><data data-bind="nope.x"></data>', { 'orders.csv': ORDERS });
+  assert.equal(problems.length, 2, problems.join('\n'));
+  assert.match(problems[0], /data-bind="kpis.Profit".*no column "Profit"/);
+  assert.match(problems[1], /data-bind="nope.x" names no source/);
+});

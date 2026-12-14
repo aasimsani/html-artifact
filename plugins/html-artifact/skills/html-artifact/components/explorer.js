@@ -260,6 +260,16 @@
       summary: () => summaryText(),
     });
 
+    // live.js sends the rows of another variant when the reader changes an input the source reads.
+    root.addEventListener('ha:rows', e => {
+      rows.splice(0, rows.length, ...e.detail);
+      idxOf.clear();
+      rows.forEach((r, i) => idxOf.set(r, i));
+      expanded.clear();
+      page = 0;
+      render();
+    });
+
     render();
 
     HA.explorer = HA.explorer || new Map();

@@ -207,6 +207,21 @@ query = select created_at::date as day, region, sum(total) as revenue from order
 
 Column names become table headers and stat labels, so name them in the query (`sum(total) as "Revenue"`). Each filled block gets a line under it with the source, its row count, when it ran, and the query.
 
+```html
+<!-- One number in prose, from the source's first row -->
+<p>The region earned <data data-bind="kpis.Revenue" data-format="$,.0f"></data> this quarter.</p>
+
+<!-- A $param reads the input of the same name: a div.ask's data-id, a radio group or a select -->
+<div class="ask" data-id="region" data-default="EU">…radios with values EU and US…</div>
+<script type="text/source" data-id="daily">
+from   = file data/orders.csv
+query  = select day, sum(total) as revenue from src where region = $region group by 1
+expect = count(*) > 0
+</script>
+```
+
+The build runs a query with `$params` once for every combination of answers, at most 64, and embeds each result. When the reader changes the answer, every block bound to the source, and to sources built from it, re-renders in place. `expect` is a SQL condition over the result, and the build prints a ✗ line when it is false for any answer.
+
 ## Code
 
 ```html

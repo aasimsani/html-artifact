@@ -32,7 +32,19 @@ max_rows = 10000
 - `query` defaults to `select * from src`. A file, URL or script is the table `src`.
 - Every earlier source is a table under its `data-id`, so a source can aggregate or join earlier ones.
 - `max_rows` caps the rows the page embeds, 10,000 by default. A query over the cap fails until it aggregates.
+- `expect` is a SQL condition over the query's result, such as `count(*) > 0` or `sum(share) = 1`. When it is false, the build prints a ✗ line that names the source and the answer, and still embeds the rows.
 - The build needs the DuckDB CLI (`brew install duckdb`), and it prints one ✗ line for each source that fails.
+
+## Numbers in prose
+
+Write `<data data-bind="kpis.Revenue" data-format="$,.0f"></data>` for a number inside a sentence. The build fills it from the first row of the source `kpis`, so the sentence can't drift from the chart above it.
+
+## Answers the reader picks
+
+A query names a page input as `$name`, and the input is the `div.ask` with `data-id="name"`, a radio group or a select with that name. The build runs the query once for each answer and embeds every result, so the page stays offline and needs no server. A source that reads an earlier source takes the earlier source's params too.
+
+- Keep it to small choices, such as a region, a plan or a quarter. The build refuses more than 64 combinations.
+- Write the `h1` about the default answer, because that is the view the reader sees first.
 
 ## Avoid
 

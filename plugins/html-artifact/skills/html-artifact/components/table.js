@@ -29,6 +29,8 @@
       count.textContent = `${n} of ${rows.length} rows`;
     };
     filter.addEventListener('input', show);
+    // live.js refills the body when the reader picks another variant of the table's source.
+    table.addEventListener('ha:rows', () => { rows.splice(0, rows.length, ...body.rows); show(); });
     copy.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(csv(table)); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copy failed'; }
       setTimeout(() => { copy.textContent = 'Copy CSV'; }, 1200);

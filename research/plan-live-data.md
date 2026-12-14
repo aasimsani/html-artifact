@@ -35,3 +35,12 @@ RED → GREEN → REFACTOR for each cycle, in order.
 - [x] 7. The build prints a `data from:` line
 - [x] 8. `components.md`, `SKILL.md`, `types/data.md` and `rules/charts.md` describe the markup, and an eval case checks that the skill uses it
 - [x] 9. The full test suite passes, and the PR carries before and after screenshots
+
+### Phase P2 · Params, bound numbers, expect
+
+- [x] 1. A query's `$name` takes each value of the page input with that name (`div.ask`, `select`, radio), and the snapshot holds one variant per value
+- [x] 2. A source that queries a parameterised source inherits its params
+- [x] 3. `expect =` fails the build with a line that names the variant, and `<data data-bind="id.col">` fills from the first row
+- [x] 4. Render functions move to a pure `render.mjs` that the build and the page both run
+- [x] 5. Changing an input in the page re-renders every bound block, the explorer and the sortable table included (`tests/data-live.test.mjs`)
+- [x] 6. Docs, full suite, and screenshots
