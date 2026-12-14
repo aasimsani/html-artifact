@@ -24,6 +24,7 @@ max_rows = 10000
 | `file` | `file data/orders.csv` | CSV, Parquet or JSON, by extension, under `--root` |
 | `url` | `url https://example.org/q3.parquet` | http or https only |
 | `sqlite`, `duckdb` | `sqlite data/app.db` | Attached read-only, so the query names its tables |
+| `schema` | `schema sqlite data/app.db` | Reads tables and keys, not rows, for a `div.erd`. See `types/erd.md` |
 | `postgres`, `mysql` | `postgres env:ORDERS_DB_URL` | The connection string comes only from an environment variable |
 | `mongo` | `mongo env:MONGO_URL shop.orders` | Needs DuckDB's community extension. When the installed DuckDB has none, use `run` |
 | `run` | `run scripts/churn.py` | Runs the script under `--root` and reads the CSV, JSON or Parquet it prints. Use it for pandas, Polars, an API, or MongoDB |

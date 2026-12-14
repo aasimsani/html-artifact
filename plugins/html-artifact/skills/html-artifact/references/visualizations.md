@@ -136,11 +136,11 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 |---|---|---|
 | A database schema | `div.erd` with `data-pk` and `data-ref` rows | Entities and foreign keys show how the tables join. |
 | A schema with cardinality | `div.erd` with `data-card` on each reference | The ends state one-to-many without prose. |
-| A schema drawn with crow's-foot ends | `div.erd` crow's-foot `data-card="1..*"` · planned P2 — today `div.erd` with `data-card` labels | The four standard ends say optional and many at a glance. |
-| A schema read from a live database | `from = schema` into `div.erd` · planned P2 — today `div.erd` written from `\d` output | Reading the schema avoids drift between the diagram and the database. |
-| Subtypes, such as person and company under party | `div.erd` with `data-subtypes` · planned P2 — today `div.erd` with a callout naming the split | The EER circle shows disjoint or overlapping subtypes. |
-| A polymorphic association | `div.erd` with the reference described in an `aside.callout` | The database enforces no key, so say so in words. |
-| A schema with more than twelve tables | Several `div.erd` blocks, one per domain | One block per area keeps each readable. |
+| A schema drawn with crow's-foot ends | `div.erd` with `data-card="1:1..*"`, or the ends it derives from `data-null` and `data-uk` | The four standard ends say optional and many at a glance. |
+| A schema read from a live database | `from = schema` into `div.erd` | Reading the schema avoids drift between the diagram and the database. |
+| Subtypes, such as person and company under party | `div.erd` with `data-subtypes` and `data-split` on the supertype | The EER circle shows disjoint or overlapping subtypes. |
+| A polymorphic association | `div.erd` with `data-poly` on the reference row | The line is dashed, because the database enforces no key. |
+| A schema with more than twelve tables | Several `div.erd` blocks, one per domain, or `data-group` bands in one | One block per area keeps each readable. |
 | A schema change | `pre.diff` of the migration, plus `div.erd` of the affected tables | The diff is exact and the ERD shows the join impact. |
 | Columns of one table, with types and constraints | `table` with column, type, nullable, default and notes | The column list is the most common schema question. |
 | A document collection with nested objects | `table` with indented field names and type badges | Indentation shows nesting without a drawing. |

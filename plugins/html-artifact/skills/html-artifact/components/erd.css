@@ -1,32 +1,50 @@
 /* requires: shell */
 /* enhances: .erd */
-/* ERD explorer: a responsive grid of entity tables (table.entity), with reference lines drawn
-   in an SVG overlay (div.erd), a click-to-focus lens that dims unrelated entities, and a
-   column search box. */
+/* ERD explorer: entity tables (table.entity) placed on a grid by FK depth, with crow's-foot lines, subtype
+   circles and group bands drawn in an SVG under the tables, a legend, the relationships as text, a
+   click-to-focus lens and a column search box. Before JS runs, div.erd is a plain responsive grid. */
 .erd { position: relative; margin: 20px 0; }
+.erd:has(> table.entity) { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; align-items: start; }
 .erd .search { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; }
 .erd .search input { font: 14px var(--sans); padding: 5px 9px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--bg-elev); color: var(--ink); min-width: 0; flex: 0 1 240px; }
-.erd .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; position: relative; z-index: 1; align-items: start; }
-.erd .lines { position: absolute; top: 0; left: 0; z-index: 0; color: var(--ink-3); overflow: visible; }
-.erd .lines .edge { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.erd .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; position: relative; z-index: 0; align-items: start; overflow-x: auto; padding-bottom: 4px; }
+.erd .grid > .group { font: 600 12px var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; padding: 4px 10px 0; }
+.erd .lines { position: absolute; top: 0; left: 0; z-index: -1; color: var(--ink-3); overflow: visible; pointer-events: none; }
+.erd .lines .band { fill: var(--bg-sunken); stroke: var(--rule); }
+.erd .lines .edge, .erd .lines .split path { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.erd .lines .edge.poly, .erd .legend .poly { stroke-dasharray: 6 4; }
 .erd .lines .edge.active { stroke: var(--accent); stroke-width: 2.5; }
-.erd .lines .label rect { fill: var(--bg-elev); stroke: none; }
-.erd .lines .label text { fill: var(--ink-2); font: 700 12px var(--mono); text-anchor: middle; dominant-baseline: middle; }
+.erd marker path { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+.erd marker circle { fill: var(--bg); stroke: var(--ink-3); stroke-width: 1.5; }
+.erd .lines .split circle { fill: var(--bg-elev); stroke: currentColor; stroke-width: 1.5; }
+.erd .lines .split text { fill: var(--ink-2); font: 700 13px var(--mono); text-anchor: middle; dominant-baseline: central; }
+.erd .lines .split text.by { font-weight: 400; font-size: 12px; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.erd .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; padding: 0; font: 12px var(--mono); color: var(--ink-2); }
+.erd .legend li { display: flex; align-items: center; gap: 6px; max-width: none; }
+.erd .legend path { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+.erd .alt { margin-top: 8px; font-size: 14px; }
+.erd .alt summary { cursor: pointer; font: 12px var(--mono); color: var(--ink-3); }
+.erd .alt ul { margin: 6px 0 0; padding-left: 20px; }
 
-table.entity { width: 100%; border-collapse: collapse; background: var(--bg-elev); border: 1px solid var(--rule-strong); border-radius: 8px; font: 13px var(--mono); transition: opacity .15s; }
-table.entity caption { cursor: pointer; text-align: left; padding: 8px 12px; font: 600 13px var(--sans); background: var(--bg-sunken); border-bottom: 1px solid var(--rule-strong); border-radius: 8px 8px 0 0; }
-table.entity tr { border-bottom: 1px solid var(--rule); }
-table.entity tr:last-child { border-bottom: none; }
+/* The caption sits outside a table's border box, so it draws the top of the card and the table draws the rest. */
+table.entity { display: table; width: 100%; border-collapse: separate; border-spacing: 0; background: var(--bg-elev); border: 1px solid var(--rule-strong); border-top: none; border-radius: 0 0 8px 8px; font: 13px var(--mono); transition: opacity .15s; margin: 0; }
+table.entity caption { cursor: pointer; text-align: left; padding: 8px 12px; font: 600 13px var(--sans); background: var(--bg-sunken); border: 1px solid var(--rule-strong); border-radius: 8px 8px 0 0; transition: opacity .15s; }
+table.entity tr:not(:last-child) > td, table.entity tr:not(:last-child)::before { border-bottom: 1px solid var(--rule); }
 table.entity td { padding: 5px 12px; }
+table.entity td:first-child { white-space: nowrap; }
 table.entity td:first-child { font-weight: 600; }
 table.entity td:last-child { color: var(--ink-3); text-align: right; }
-table.entity tr[data-pk] { box-shadow: inset 3px 0 0 var(--accent); }
-table.entity tr[data-pk] td:first-child::before { content: "PK "; font: 700 12px var(--mono); color: var(--accent); }
-table.entity tr[data-ref] { box-shadow: inset 3px 0 0 var(--ink-3); }
-table.entity tr[data-ref] td:first-child::before { content: "FK "; font: 700 12px var(--mono); color: var(--ink-3); }
+/* The gutter cell names the row's keys. Each attribute sets one word, so any mix of keys reads in order. */
+table.entity tr::before { display: table-cell; vertical-align: middle; padding: 0 0 0 10px; white-space: pre; font: 12px var(--mono); color: var(--ink-3);
+  content: var(--pk, "") var(--fk, "") var(--uk, "") var(--ix, ""); }
+table.entity tr[data-pk] { --pk: "PK "; box-shadow: inset 3px 0 0 var(--accent); }
+table.entity tr[data-pk]::before { font-weight: 700; color: var(--accent); }
+table.entity tr:is([data-ref], [data-ref-part]) { --fk: "FK "; }
+table.entity tr:is([data-ref], [data-ref-part]):not([data-pk]) { box-shadow: inset 3px 0 0 var(--ink-3); }
+table.entity tr[data-uk] { --uk: "UK "; }
+table.entity tr[data-ix] { --ix: "IX"; }
+table.entity tr[data-null] td:last-child::after { content: "?"; }
+table.entity td[title] { text-decoration: underline dotted; cursor: help; }
 table.entity tr.match { background: var(--sev-good-bg); }
 .erd .grid > table.entity.focus { box-shadow: 0 0 0 2px var(--accent); }
 .erd .grid > table.entity.dim { opacity: .35; }
-@media (max-width: 480px) {
-  .erd .grid { grid-template-columns: 1fr; }
-}

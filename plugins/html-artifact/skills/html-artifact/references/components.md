@@ -298,7 +298,7 @@ Each one registers its state with `HA.register`. The state is saved, restored af
 |---|---|
 | `div.testplan > section.tp-flow > div.tp-step` with an Action / Pass / Watch `dl` | `types/testplan.md` |
 | `div.explorer[data-facets][data-time]` wrapping a JSON `<script>` of rows | `types/explorer.md` |
-| `div.erd > table.entity[data-name]` with `tr[data-pk]` and `tr[data-ref]` | `types/erd.md` |
+| `div.erd > table.entity[data-name]` with `tr[data-pk]` and `tr[data-ref]`, or `div.erd[data-source]` filled by a `from = schema` source | `types/erd.md` |
 | `ul.mindmap` (a nested list) | `types/mindmap.md` |
 | `div.variants > article.variant` with `ul.pros` and `ul.cons` | `types/brainstorm.md` |
 | `form.playground[data-target]` with named inputs and `button[data-preset]` | `types/playground.md` |
