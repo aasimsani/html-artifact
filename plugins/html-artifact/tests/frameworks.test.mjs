@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderFishbone, renderCynefin, renderIceberg } from '../skills/html-artifact/scripts/frameworks.mjs';
+import { renderFishbone, renderCynefin, renderIceberg, renderStorymap } from '../skills/html-artifact/scripts/frameworks.mjs';
 import { build } from '../skills/html-artifact/scripts/build.mjs';
 import { verify } from '../skills/html-artifact/scripts/verify.mjs';
 import { launch } from '../skills/html-artifact/scripts/cdp.mjs';
@@ -312,4 +312,56 @@ test('the eisenhower and impact-effort presets name the quadrants and the axes',
   assert.match(got[0].y, /important/i);
   assert.match(got[1].x, /Effort/);
   assert.match(got[1].y, /Impact/);
+});
+
+const STORY = `
+Find a product: Search | Browse
+Buy: Cart | Pay
+--- Walking skeleton
+Search: Keyword search
+Cart: Add to cart
+Pay: Card only
+--- Release 2
+Search: Filters | Sort by price
+Pay: Apple Pay
+`;
+const cells = row => [...row.matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(([, , body]) => body.replace(/<\/li><li>/g, ', ').replace(/<[^>]+>/g, ''));
+
+test('a story map puts activities and their steps across the top and one row per release below', () => {
+  const { svg, problems } = renderStorymap(STORY, 'Checkout story map');
+  assert.deepEqual(problems, []);
+  assert.match(svg, /<table aria-label="Checkout story map">/);
+  assert.match(svg, /<th scope="colgroup" colspan="2" class="activity">Find a product<\/th><th scope="colgroup" colspan="2" class="activity">Buy<\/th>/);
+  const rows = [...svg.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(m => cells(m[1]));
+  assert.deepEqual(rows[1], ['', 'Search', 'Browse', 'Cart', 'Pay']);
+  assert.deepEqual(rows[2], ['Walking skeleton', 'Keyword search', '', 'Add to cart', 'Card only']);
+  assert.deepEqual(rows[3], ['Release 2', 'Filters, Sort by price', '', '', 'Apple Pay']);
+});
+
+test('the story map text version lists each activity with its stories tagged by release', () => {
+  const { svg } = renderStorymap(STORY);
+  assert.match(svg, /<details open><summary>Find a product<\/summary><ul><li>Search<ul><li>Keyword search · Walking skeleton<\/li><li>Filters · Release 2<\/li><li>Sort by price · Release 2<\/li><\/ul><\/li><li>Browse<\/li><\/ul><\/details>/);
+});
+
+test('the story map reports the mistakes it can find in the text', () => {
+  has(renderStorymap('--- R1\nSearch: a').problems, /no activities/);
+  has(renderStorymap('A: Search\n--- R1\nPay: a').problems, /line 3: Pay is not a step/);
+  has(renderStorymap('A: Search\nB: Search').problems, /line 2: .*Search.*twice/);
+  has(renderStorymap('A: Search\n---\nSearch: a').problems, /line 2: .*name/);
+  has(renderStorymap('A: Search\njust words').problems, /line 2: "just words"/);
+});
+
+const STORY_FIG = `<figure class="storymap"><script type="text/storymap">${STORY}</script><figcaption>What ships in each release.</figcaption></figure>`;
+
+test('a story map page passes verify and shows one list per activity on a phone', async () => {
+  const fx = fixture(page(STORY_FIG));
+  const [r] = await verify([fx.file]);
+  assert.deepEqual(r.problems, []);
+  const p = await browser.open(fx.url, { width: 390 });
+  const seen = await p.eval(`({
+    table: document.querySelector('figure.storymap table').checkVisibility(),
+    story: [...document.querySelectorAll('figure.storymap details.alt li')].find(li => li.textContent.startsWith('Apple Pay')).checkVisibility(),
+  })`);
+  await p.close();
+  assert.deepEqual(seen, { table: false, story: true });
 });

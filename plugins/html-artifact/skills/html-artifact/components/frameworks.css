@@ -1,10 +1,10 @@
 /* requires: shell */
-/* enhances: .fishbone, .cynefin, .iceberg, .quadrant */
-/* Thinking frameworks. The build draws figure.fishbone and figure.cynefin from text
-   (scripts/frameworks.mjs) and follows each picture with a details.alt text version, which replaces
-   the picture on a phone. */
+/* enhances: .fishbone, .cynefin, .iceberg, .storymap, .quadrant */
+/* Thinking frameworks. The build draws figure.fishbone, figure.cynefin, figure.iceberg and
+   figure.storymap from text (scripts/frameworks.mjs). The fishbone, the Cynefin map and the story map
+   are followed by a details.alt text version, which replaces the picture on a phone. */
 
-:is(.fishbone, .cynefin) .scroll { overflow-x: auto; }
+:is(.fishbone, .cynefin, .storymap) .scroll { overflow-x: auto; }
 :is(.fishbone, .cynefin) .scroll svg { display: block; max-width: none; height: auto; }
 :is(.fishbone, .cynefin) text { fill: var(--ink); font: 13px var(--sans); }
 
@@ -72,15 +72,27 @@ main .quadrant > ul { margin: 0; padding: 10px 12px 12px 30px; min-height: 96px;
 .iceberg .models { border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--accent) 20%, var(--bg-elev)); }
 main .iceberg .waterline { align-self: stretch; max-width: none; margin: 0; border-top: 2px dashed var(--accent); text-align: right; font: 12px/1.6 var(--mono); color: var(--accent); }
 
+/* A story map is a table: activities and steps head the columns, and each release is a row of stories. */
+.storymap table { margin: 0; border-collapse: separate; border-spacing: 6px; font-size: 13px; }
+.storymap th, .storymap td { padding: 0; border: 0; vertical-align: top; min-width: 132px; }
+.storymap th.activity, .storymap th.step { padding: 6px 10px; border-radius: 6px; text-transform: none; letter-spacing: 0; }
+.storymap th.activity { font: 600 14px var(--sans); color: var(--bg); background: var(--accent); }
+.storymap th.step { font: 600 13px var(--sans); color: var(--ink); background: var(--accent-soft); border: 1px solid var(--accent); }
+.storymap th.release { min-width: 0; max-width: 120px; padding: 8px 8px 0 0; border-top: 2px dashed var(--rule-strong); font: 600 12px var(--mono); color: var(--ink-2); }
+.storymap tbody td { border-top: 2px dashed var(--rule-strong); padding-top: 6px; }
+.storymap tbody tr:hover { background: none; }
+.storymap td ul { list-style: none; margin: 0; padding: 0; }
+main .storymap td li { margin: 0 0 6px; padding: 6px 8px; background: var(--bg-elev); border: 1px solid var(--rule-strong); border-radius: 4px; }
+
 /* The text version is a closed "As text" disclosure on a wide screen, and the whole figure on a phone. */
-:is(.fishbone, .cynefin) details.alt { margin-top: 8px; font-size: 14px; }
-:is(.fishbone, .cynefin) details.alt > summary { cursor: pointer; font: 12px var(--mono); color: var(--ink-3); }
-:is(.fishbone, .cynefin) details.alt details { margin: 8px 0; }
-:is(.fishbone, .cynefin) details.alt details > summary { font-weight: 600; cursor: pointer; }
-:is(.fishbone, .cynefin) details.alt ul { margin: 4px 0; }
+:is(.fishbone, .cynefin, .storymap) details.alt { margin-top: 8px; font-size: 14px; }
+:is(.fishbone, .cynefin, .storymap) details.alt > summary { cursor: pointer; font: 12px var(--mono); color: var(--ink-3); }
+:is(.fishbone, .cynefin, .storymap) details.alt details { margin: 8px 0; }
+:is(.fishbone, .cynefin, .storymap) details.alt details > summary { font-weight: 600; cursor: pointer; }
+:is(.fishbone, .cynefin, .storymap) details.alt ul { margin: 4px 0; }
 @media (max-width: 560px) {
-  :is(.fishbone, .cynefin) :is(.scroll, .legend) { display: none; }
-  :is(.fishbone, .cynefin) details.alt > summary { display: none; }
-  :is(.fishbone, .cynefin) details.alt::details-content { content-visibility: visible; }
+  :is(.fishbone, .cynefin, .storymap) :is(.scroll, .legend) { display: none; }
+  :is(.fishbone, .cynefin, .storymap) details.alt > summary { display: none; }
+  :is(.fishbone, .cynefin, .storymap) details.alt::details-content { content-visibility: visible; }
   .iceberg .band { width: 100%; border-radius: 0; text-align: left; }
 }

@@ -345,3 +345,51 @@ export function renderIceberg(src, title = 'Iceberg') {
   return { svg: `<div class="berg" role="group" aria-label="${esc(title)}">${band('events')}<p class="waterline"><span>waterline</span></p>`
     + `${['patterns', 'structures', 'models'].map(band).join('')}</div>`, problems };
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Story map: the backbone of activities and their steps, then one slice of stories per release.
+//
+//   Find a product: Search | Browse
+//   --- Walking skeleton
+//   Search: Keyword search
+
+export function renderStorymap(src, title = 'Story map') {
+  const problems = [];
+  const activities = [], steps = new Map(), releases = [];
+  src.split('\n').forEach((raw, i) => {
+    const line = raw.replace(/\s+#\s.*$|^\s*#.*$/, '').trim();
+    const at = `line ${i + 1}`;
+    let m;
+    if (!line) return;
+    if ((m = line.match(/^---+\s*(.*)$/))) {
+      if (!m[1]) problems.push(`${at}: a release line needs a name, like --- Walking skeleton`);
+      else releases.push({ name: m[1], stories: new Map() });
+    } else if ((m = line.match(/^([^:|]+):\s*(.*)$/))) {
+      const name = m[1].trim(), list = m[2].split('|').map(s => s.trim()).filter(Boolean);
+      if (!releases.length) {
+        for (const s of list) if (steps.has(s)) problems.push(`${at}: the step ${s} appears twice. Give each step its own name`);
+        list.forEach(s => steps.set(s, []));
+        activities.push({ name, steps: list });
+      } else if (!steps.has(name)) {
+        problems.push(`${at}: ${name} is not a step. Use a step from the backbone lines at the top`);
+      } else {
+        const r = releases.at(-1);
+        r.stories.set(name, [...(r.stories.get(name) ?? []), ...list]);
+        steps.get(name).push(...list.map(s => `${s} · ${r.name}`));
+      }
+    } else {
+      problems.push(`${at}: "${line}" is not an activity line like Find a product: Search | Browse, a release line like --- Walking skeleton, or a step line like Search: Keyword search`);
+    }
+  });
+  if (!activities.length) problems.push('the story map has no activities. Start with a line like Find a product: Search | Browse');
+  if (problems.length) return { svg: null, problems };
+  const all = activities.flatMap(a => a.steps);
+  const ul = list => (list?.length ? `<ul>${list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '');
+  const table = `<table aria-label="${esc(title)}"><thead>`
+    + `<tr><td></td>${activities.map(a => `<th scope="colgroup" colspan="${a.steps.length}" class="activity">${esc(a.name)}</th>`).join('')}</tr>`
+    + `<tr><td></td>${all.map(s => `<th scope="col" class="step">${esc(s)}</th>`).join('')}</tr></thead><tbody>`
+    + releases.map(r => `<tr><th scope="row" class="release">${esc(r.name)}</th>${all.map(s => `<td>${ul(r.stories.get(s))}</td>`).join('')}</tr>`).join('')
+    + '</tbody></table>';
+  const groups = activities.map(a => ({ title: a.name, items: a.steps.map(s => ({ text: s, children: steps.get(s) })) }));
+  return { svg: `<div class="scroll">${table}</div>${alt('', groups)}`, problems };
+}
