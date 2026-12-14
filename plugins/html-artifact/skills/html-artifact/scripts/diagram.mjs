@@ -188,20 +188,22 @@ export function renderDiagram(src, title = 'Diagram') {
     const [i, j] = [nodes.get(e.from).col, nodes.get(e.to).col].sort((x, y) => x - y);
     if (j - i === 1) gaps[i] = Math.max(gaps[i], Math.ceil(e.label.length * 7.2 + 56));
   }
-  // Every zone border that runs down a gap needs ZP of room, and every zone top needs ZP + ZL for its label.
-  const count = f => zs.filter(f).length;
-  gaps.forEach((g, c) => { gaps[c] = Math.max(g, 40 + ZP * (count(z => z.c1 === c) + count(z => z.c0 === c + 1))); });
-  const rowGaps = rowH.slice(1).map((_, r) => Math.max(ROW_GAP, 32 + ZP * count(z => z.r1 === r) + (ZP + ZL) * count(z => z.r0 === r + 1)));
-  const left = PAD + ZP * count(z => z.c0 === 0);
+  // A gap holds one border per frame nested on each side of it. Every border needs ZP of room, and
+  // every top border needs ZP + ZL for its label. Frames side by side share one border width.
+  const stack = (z, side) => 1 + Math.max(0, ...z.members.map(id => zones.get(id)).filter(k => k && k[side] === z[side]).map(k => stack(k, side)));
+  const borders = (side, at) => Math.max(0, ...zs.filter(z => z[side] === at).map(z => stack(z, side)));
+  gaps.forEach((g, c) => { gaps[c] = Math.max(g, 40 + ZP * (borders('c1', c) + borders('c0', c + 1))); });
+  const rowGaps = rowH.slice(1).map((_, r) => Math.max(ROW_GAP, 32 + ZP * borders('r1', r) + (ZP + ZL) * borders('r0', r + 1)));
+  const left = PAD + ZP * borders('c0', 0);
   const colX = c => left + c * NODE_W + gaps.slice(0, c).reduce((a, b) => a + b, 0);
-  const top = PAD + (ZP + ZL) * count(z => z.r0 === 0) + (edges.some(e => e.from === e.to && nodes.get(e.from).row === 0) ? 32 : 0);
+  const top = PAD + (ZP + ZL) * borders('r0', 0) + (edges.some(e => e.from === e.to && nodes.get(e.from).row === 0) ? 32 : 0);
   const rowY = rowH.map((_, r) => top + rowH.slice(0, r).reduce((a, b) => a + b, 0) + rowGaps.slice(0, r).reduce((a, b) => a + b, 0));
   for (const n of nodes.values()) {
     Object.assign(n, { x: colX(n.col), y: rowY[n.row], w: NODE_W, h: rowH[n.row] });
     Object.assign(n, { cx: n.x + n.w / 2, cy: n.y + n.h / 2 });
   }
-  const W = colX(cols - 1) + NODE_W + PAD + ZP * count(z => z.c1 === cols - 1);
-  const H = rowY.at(-1) + rowH.at(-1) + PAD + ZP * count(z => z.r1 === rowH.length - 1);
+  const W = colX(cols - 1) + NODE_W + PAD + ZP * borders('c1', cols - 1);
+  const H = rowY.at(-1) + rowH.at(-1) + PAD + ZP * borders('r1', rowH.length - 1);
   // A zone's frame is the bounding box of its children plus padding, so the deepest zones are sized first.
   for (const z of [...zs].sort((a, b) => b.depth - a.depth)) {
     const kids = z.members.map(id => nodes.get(id) || zones.get(id));
@@ -240,8 +242,10 @@ export function renderDiagram(src, title = 'Diagram') {
     if (crossed) problems.push(`edge ${e.name} crosses zone "${crossed.id}", which holds neither end. Move the nodes so the line goes around it`);
     paths.push(edgePathTag(e, `M${r1(p[0])},${r1(p[1])} L${r1(q[0])},${r1(q[1])}`));
     segs.push([p, q]);
-    // The label sits in the middle of the longest stretch of the edge that no zone label band covers.
-    const cuts = zs.map(z => clip(p, q, { x: z.x, y: z.y, w: z.w, h: ZP + ZL })).filter(Boolean).sort((u, v) => u[0] - v[0]);
+    // The label sits in the middle of the longest stretch of the edge that keeps clear of every zone's
+    // label band and bottom border.
+    const cuts = zs.flatMap(z => [{ x: z.x, y: z.y, w: z.w, h: ZP + ZL }, { x: z.x, y: z.y + z.h - 14, w: z.w, h: 28 }])
+      .map(box => clip(p, q, box)).filter(Boolean).sort((u, v) => u[0] - v[0]);
     let best = [0, 0], at = 0;
     for (const [c0, c1] of [...cuts, [1, 1]]) { if (c0 - at > best[1] - best[0]) best = [at, c0]; at = Math.max(at, c1); }
     const t = (best[0] + best[1]) / 2;
@@ -251,12 +255,14 @@ export function renderDiagram(src, title = 'Diagram') {
   const boxes = [...nodes.values()].map(n => nodeTag(n));
 
   // A zone label sits top-left, or top-right when an edge crosses the top-left spot. Zones paint over
-  // the edges, so an edge that still crosses a label passes under its text.
+  // the edges, and each label sits on a tag of page colour, so an edge that still crosses it passes under it.
   const frames = [...zs].sort((a, b) => a.depth - b.depth).map(z => {
     const w = z.text.length * 7.2, hit = x => segs.some(([p, q]) => clip(p, q, { x, y: z.y + 8, w, h: 16 }));
     const right = hit(z.x + ZP) && !hit(z.x + z.w - ZP - w);
+    const tx = right ? z.x + z.w - ZP : z.x + ZP;
     return `<g class="${['zone', ...z.kinds].join(' ')}" data-zone="${z.id}"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="${z.kinds.includes('boundary') ? 10 : 4}"/>`
-      + `<text x="${right ? z.x + z.w - ZP : z.x + ZP}" y="${z.y + 16}"${right ? ' text-anchor="end"' : ''}>${esc(z.text)}</text></g>`;
+      + `<rect class="tag" x="${r1((right ? tx - w : tx) - 4)}" y="${z.y + 7}" width="${r1(w + 8)}" height="18"/>`
+      + `<text x="${tx}" y="${z.y + 16}"${right ? ' text-anchor="end"' : ''}>${esc(z.text)}</text></g>`;
   });
   const svg = `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">\n`
     + `${[...paths, ...frames, ...boxes, ...labels].join('\n')}\n</svg></div>${legend(nodes, edges)}${zs.length ? zoneText(nodes, zs, edges) : outline(nodes, edges)}`;

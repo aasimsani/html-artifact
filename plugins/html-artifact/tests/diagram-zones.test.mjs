@@ -70,7 +70,7 @@ const has = (problems, re) => assert.ok(problems.some(p => re.test(p)), `expecte
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const inside = (k, z) => k.x >= z.x && k.y >= z.y && k.x + k.w <= z.x + z.w && k.y + k.h <= z.y + z.h;
 // Each zone frame in paint order, read back from the svg.
-const frames = svg => [...svg.matchAll(/<g class="zone([^"]*)" data-zone="([^"]+)"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"[^>]*\/><text[^>]*>([^<]*)<\/text><\/g>/g)]
+const frames = svg => [...svg.matchAll(/<g class="zone([^"]*)" data-zone="([^"]+)"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"[^>]*\/><rect class="tag"[^>]*\/><text[^>]*>([^<]*)<\/text><\/g>/g)]
   .map(([, cls, id, x, y, w, h, text]) => ({ cls: cls.trim(), id, x: +x, y: +y, w: +w, h: +h, text }));
 
 test('a zone line draws a labelled frame, and a CIDR survives in the sublabel', () => {
@@ -158,8 +158,20 @@ test('gaps widen for every zone border they carry', () => {
   assert.ok(zoned[0].y > plain[0].y, 'a zone label band pushes the first row down');
 });
 
+test('zones side by side share one label band and one border width', () => {
+  const y = src => renderDiagram(src).layout.nodes[0].y;
+  const one = 'a = A\nb = B\nc = C\nzone x = X { a }\n| a | b | c |';
+  const three = 'a = A\nb = B\nc = C\nzone x = X { a }\nzone y = Y { b }\nzone z = Z { c }\n| a | b | c |';
+  const nested = 'a = A\nb = B\nc = C\nzone x = X { w }\nzone w = W { a }\n| a | b | c |';
+  assert.equal(y(three), y(one));
+  assert.ok(y(nested) > y(one), 'a nested zone adds its own band');
+  const xs = src => renderDiagram(src).layout.nodes.map(n => n.x);
+  const stacked = 'a = A\nb = B\nc = C\nd = D\nzone x = X { a }\nzone y = Y { c }\n| a | b |\n| c | d |';
+  assert.deepEqual(xs(stacked), xs('a = A\nb = B\nc = C\nd = D\nzone x = X { a }\n| a | b |\n| c | d |'), 'two zones in one column need one border of room');
+});
+
 // The box a zone's label text covers, from its x, y and anchor, at 7.2px a character.
-const textBox = svg => [...svg.matchAll(/<g class="zone[^"]*" data-zone="([^"]+)"><rect[^>]*\/><text x="([\d.]+)" y="([\d.]+)"( text-anchor="end")?>([^<]*)<\/text>/g)]
+const textBox = svg => [...svg.matchAll(/<g class="zone[^"]*" data-zone="([^"]+)"><rect[^>]*\/><rect class="tag"[^>]*\/><text x="([\d.]+)" y="([\d.]+)"( text-anchor="end")?>([^<]*)<\/text>/g)]
   .map(([, id, x, y, end, text]) => { const w = text.length * 7.2; return { id, x: end ? +x - w : +x, y: +y - 8, w, h: 16 }; });
 const segments = svg => [...svg.matchAll(/<path class="edge[^"]*" d="M([\d.]+),([\d.]+) L([\d.]+),([\d.]+)"/g)].map(m => m.slice(1).map(Number));
 const crosses = ([x1, y1, x2, y2], b) => Array.from({ length: 101 }, (_, i) => [x1 + (x2 - x1) * i / 100, y1 + (y2 - y1) * i / 100])
@@ -170,12 +182,13 @@ test('a zone label moves right to clear an edge, and no edge label covers it', (
     const { svg } = renderDiagram(src);
     const tags = [...svg.matchAll(/<g class="label"><rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"/g)].map(m => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] }));
     for (const box of textBox(svg)) for (const t of tags) assert.ok(!overlap(t, box), `an edge label covers the label of ${box.id}`);
+    for (const z of frames(svg)) for (const t of tags) assert.ok(!overlap(t, { x: z.x, y: z.y + z.h - 4, w: z.w, h: 8 }), `an edge label touches the bottom border of ${z.id}`);
   }
   // The ALB edge to web-b runs through the top-left corner of the right-hand subnet.
   const { svg } = renderDiagram(AWS);
   const priv = textBox(svg).find(b => b.id === 'priv-b');
   assert.ok(segments(svg).every(s => !crosses(s, priv)), 'the subnet label clears the ALB edge');
-  assert.match(svg, /data-zone="priv-b"><rect[^>]*\/><text[^>]*text-anchor="end"/);
+  assert.match(svg, /data-zone="priv-b"><rect[^>]*\/><rect class="tag"[^>]*\/><text[^>]*text-anchor="end"/);
 });
 
 test('a legend explains the zone styles when a boundary or external zone is present', () => {
@@ -220,9 +233,10 @@ test('a boundary is dashed in the crit tone, an external zone is dashed neutral,
     const critRgb = getComputedStyle(probe).color;
     const of = sel => { const cs = getComputedStyle(document.querySelector(sel)); return { dash: cs.strokeDasharray, stroke: cs.stroke, fill: cs.fill }; };
     const label = getComputedStyle(document.querySelector('.diagram .zone text'));
+    const tag = getComputedStyle(document.querySelector('.diagram .zone rect.tag'));
     return { critRgb, boundary: of('.diagram svg [data-zone="vpc"] rect'), external: of('.diagram svg [data-zone="cloud"] rect'), plain: of('.diagram svg [data-zone="az-a"] rect'),
-      swatch: of('.diagram .legend .zone.boundary rect'), paint: label.paintOrder, anchor: label.textAnchor,
-      copied: HA.diagram.serialize(document.querySelector('.diagram svg')) };
+      swatch: of('.diagram .legend .zone.boundary rect'), anchor: label.textAnchor,
+      tag: [tag.fill, tag.stroke], bg: getComputedStyle(document.body).backgroundColor };
   })()`);
   await p.close();
   assert.notEqual(style.boundary.dash, 'none');
@@ -232,7 +246,6 @@ test('a boundary is dashed in the crit tone, an external zone is dashed neutral,
   assert.notEqual(style.external.stroke, style.critRgb);
   assert.equal(style.plain.dash, 'none');
   assert.deepEqual(style.swatch, style.boundary, 'the legend swatch matches the frame');
-  assert.match(style.paint, /^stroke/, 'a zone label carries a halo so a crossing edge passes under it');
+  assert.deepEqual(style.tag, [style.bg, 'none'], 'a zone label sits on the page colour, so a crossing edge passes under it');
   assert.equal(style.anchor, 'start');
-  assert.match(style.copied, /paint-order="stroke/);
 });
