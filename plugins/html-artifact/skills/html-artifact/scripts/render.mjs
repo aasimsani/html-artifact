@@ -34,6 +34,7 @@ export const rowObjects = snap => snap.rows.map(r => Object.fromEntries(snap.col
 
 // The provenance line under a bound block: the source, its rows, the variant shown, and when it ran.
 const asof = iso => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
-export const noteSummary = (snap, key) => `${snap.id} · ${snap.rows.length} row${snap.rows.length === 1 ? '' : 's'}${key ? ` · ${key.replace(/&/g, ', ')}` : ''} · as of ${asof(snap.asof)}`;
+// `mode` is "live" when a server sent the rows and "stale" when the page wanted a server and fell back.
+export const noteSummary = (snap, key, mode) => `${snap.id} · ${snap.rows.length} row${snap.rows.length === 1 ? '' : 's'}${key ? ` · ${key.replace(/&/g, ', ')}` : ''}${mode ? ` · ${mode}` : ''} · as of ${asof(snap.asof)}`;
 export const note = (snap, key) => `<details class="source-note" data-note="${esc(snap.id)}"><summary>${esc(noteSummary(snap, key))}</summary>`
   + `<pre><code class="language-sql">${esc(snap.query || `select * from ${snap.id}`)}</code></pre></details>`;

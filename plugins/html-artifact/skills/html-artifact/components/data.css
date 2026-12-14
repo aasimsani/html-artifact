@@ -5,3 +5,4 @@
 .source-note { margin: 4px 0 20px; font: 12px var(--mono); color: var(--ink-3); }
 .source-note summary { cursor: pointer; }
 .source-note pre { margin: 6px 0 0; font-size: 12px; }
+.source-note summary[data-state="stale"] { color: var(--sev-high); }

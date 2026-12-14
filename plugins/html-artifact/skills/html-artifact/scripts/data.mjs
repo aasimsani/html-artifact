@@ -120,7 +120,7 @@ export function runSource(spec, root, { tmp = mkdtempSync(join(tmpdir(), 'ha-src
 }
 
 // DuckDB's first error line names the problem. A missing community extension gets the fallback that works.
-const explain = (e, spec) => {
+export const explain = (e, spec) => {
   const line = String(e.stderr || e.message).split('\n').find(l => l.trim()) || String(e);
   if (/^mongo\b/.test(spec.from || '') && /extension/i.test(line)) {
     return 'this DuckDB has no mongo extension. Read the collection with from = run and a script that prints JSON';
@@ -205,18 +205,33 @@ const keyOf = (params, combo) => params.map(p => `${p}=${combo[p]}`).join('&');
 // Every combination of the params' values, as objects.
 const combos = (params, domains) => params.reduce((acc, p) => acc.flatMap(c => domains[p].values.map(v => ({ ...c, [p]: v }))), [{}]);
 
+const SOURCE = /<script type="text\/source" data-id="([^"]+)"[^>]*>([\s\S]*?)<\/script>/g;
+
+// Every source in page order, with the earlier sources its query names and the params it reads,
+// its own $params and those of the sources it reads.
+export function sourcesOf(html) {
+  const list = [];
+  for (const [, id, text] of html.matchAll(SOURCE)) {
+    const spec = parseSource(text);
+    const upstream = list.filter(s => new RegExp(`\\b${s.id}\\b`).test(spec.query || ''));
+    const params = [...new Set([...(spec.query || '').matchAll(PARAM)].map(m => m[1]).concat(upstream.flatMap(s => s.params)))];
+    list.push({ id, spec, upstream: upstream.map(s => s.id), params });
+  }
+  return list;
+}
+
 export function runSources(html, root, problems, sources, snaps = {}) {
   const tmp = mkdtempSync(join(tmpdir(), 'ha-src-'));
   const domains = paramDomains(html);
   // earlier[id] = { params, files: { variantKey: parquetPath } }, so a later query reads the matching variant.
   const earlier = {};
-  return html.replace(/<script type="text\/source" data-id="([^"]+)"[^>]*>([\s\S]*?)<\/script>/g, (whole, id, text) => {
+  const info = sourcesOf(html);
+  let n = 0;
+  return html.replace(SOURCE, (whole, id) => {
     const fail = why => { problems.push(`source "${id}": ${why}`); return ''; };
+    const { spec, params, upstream } = info[n++];
     // The id becomes a table name in later queries, so it must be a plain SQL identifier.
     if (!/^[A-Za-z_]\w*$/.test(id)) return fail('a data-id must be letters, digits and underscores, starting with a letter');
-    const spec = parseSource(text);
-    const upstream = Object.keys(earlier).filter(e => new RegExp(`\\b${e}\\b`).test(spec.query || ''));
-    const params = [...new Set([...(spec.query || '').matchAll(PARAM)].map(m => m[1]).concat(upstream.flatMap(e => earlier[e].params)))];
     const missing = params.find(p => !domains[p]);
     if (missing) return fail(`$${missing} has no input named ${missing}. Add a div.ask with data-id="${missing}", a select or a radio group`);
     const all = combos(params, domains);
@@ -226,7 +241,8 @@ export function runSources(html, root, problems, sources, snaps = {}) {
     let result;
     for (const [i, combo] of all.entries()) {
       const key = keyOf(params, combo);
-      const views = Object.fromEntries(Object.keys(earlier).map(e => [e, earlier[e].files[keyOf(earlier[e].params, combo)]]));
+      // Only the sources this query names become views, and each takes the variant for these answers.
+      const views = Object.fromEntries(upstream.filter(e => earlier[e]).map(e => [e, earlier[e].files[keyOf(earlier[e].params, combo)]]));
       files[key] = join(tmp, `${id}-${i}.parquet`);
       try { result = runSource(spec, root, { tmp, earlier: views, save: files[key], vars: combo }); } catch (e) {
         return fail(`${explain(e, spec)}${params.length ? ` (with ${key})` : ''}`);
@@ -241,7 +257,8 @@ export function runSources(html, root, problems, sources, snaps = {}) {
     if (params.length) Object.assign(snap, { params, default: def, variants });
     sources.push({ id, rows: snap.rows.length, from: spec.from });
     snaps[id] = snap;
-    // A snapshot with variants needs the page runtime, which data-live tells the build to inline.
-    return `<script type="application/json" data-snapshot="${id}"${params.length ? ' data-live' : ''}>${JSON.stringify(snap).replace(/</g, '\\u003c')}</script>`;
+    // A snapshot with variants or a server behind it needs the page runtime, which data-live tells the build to inline.
+    const live = params.length || spec.refresh === 'serve';
+    return `<script type="application/json" data-snapshot="${id}"${live ? ' data-live' : ''}>${JSON.stringify(snap).replace(/</g, '\\u003c')}</script>`;
   });
 }
