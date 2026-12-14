@@ -146,10 +146,14 @@ const BIND = {
   table: (snap, fmt) => renderTable(snap, fmt),
   dl: (snap, fmt) => renderStats(snap, fmt),
   // A figure.chart gets its SVG ahead of the caption, and the caption names the picture.
-  figure: (snap, fmt, body, open, problems) => {
+  // data-events names a second source, whose rows become event markers.
+  figure: (snap, fmt, body, open, problems, snaps) => {
     const a = name => open.match(new RegExp(`\\sdata-${name}="([^"]*)"`))?.[1];
     const caption = body.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/)?.[1].replace(/<[^>]+>/g, '').trim();
-    const drawn = renderChart(snap, { mark: a('mark'), x: a('x'), y: a('y'), series: a('series'), formats: fmt, caption });
+    const events = a('events') && snaps[a('events')];
+    if (a('events') && !events) problems.push(`data-events="${a('events')}" names no source. Declare <script type="text/source" data-id="${a('events')}"> before it`);
+    const drawn = renderChart(snap, { mark: a('mark'), x: a('x'), y: a('y'), series: a('series'), formats: fmt, caption,
+      refs: a('refs'), bands: a('bands'), dashed: a('dashed'), value: a('value'), events });
     problems.push(...drawn.problems);
     return (drawn.svg || '') + body;
   },
@@ -161,7 +165,7 @@ function bindBlocks(html, snaps, problems) {
   return html.replace(/(<(table|dl|div|figure)\b[^>]*\sdata-source="([^"]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g, (whole, open, tag, id, body, close) => {
     const snap = snaps[id];
     if (!snap) { problems.push(`data-source="${id}" names no source. Declare <script type="text/source" data-id="${id}"> before it`); return whole; }
-    return `${open}${BIND[tag](snap, formats(open), body, open, problems)}${close}\n${note(snap, snap.default)}`;
+    return `${open}${BIND[tag](snap, formats(open), body, open, problems, snaps)}${close}\n${note(snap, snap.default)}`;
   });
 }
 

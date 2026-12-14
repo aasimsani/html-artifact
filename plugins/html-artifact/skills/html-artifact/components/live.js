@@ -66,9 +66,11 @@
       } else if (el.matches('dl')) {
         el.innerHTML = renderStats(view, fmt);
       } else if (el.matches('figure')) {
-        const { svg } = renderChart(view, { mark: el.dataset.mark, x: el.dataset.x, y: el.dataset.y, series: el.dataset.series, formats: fmt,
+        const d = el.dataset;
+        const events = d.events && current.get(d.events) && { id: d.events, ...current.get(d.events) };
+        const { svg } = renderChart(view, { mark: d.mark, x: d.x, y: d.y, series: d.series, formats: fmt, refs: d.refs, bands: d.bands, dashed: d.dashed, value: d.value, events,
           caption: el.querySelector('figcaption')?.textContent.trim() || 'Chart' });
-        el.querySelector('.scroll')?.remove();
+        el.querySelectorAll(':scope > .scroll, :scope > .key, :scope > .alt').forEach(n => n.remove());
         if (svg) el.insertAdjacentHTML('afterbegin', svg);
       } else if (el.matches('.explorer')) {
         el.dispatchEvent(new CustomEvent('ha:rows', { detail: rowObjects(view) }));
