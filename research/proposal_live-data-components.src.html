@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="proposal-live-data-components">
+<title>Live data components — proposal</title>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Proposal · html-artifact · 2026-12-14</p>
+  <h1>Bind charts, tables and numbers to a named data source, with DuckDB as the one adapter and a snapshot in every page.</h1>
+  <p class="lede">A page declares a source and a query. The build runs the query and embeds the result, so the page still opens offline. The same declaration can also re-query live through an optional local server, DuckDB-WASM or the viewer's claude.ai connectors. The trade-off is a DuckDB CLI on the machine that builds the page, plus 3 MB downloaded at runtime for any page that turns on in-page SQL.</p>
+  <details><summary>Why</summary>
+    <blockquote>Could we work on a proposal to add in real data components where we could plug in a data source + query to data source or something like that using a living lightweight backend this artifact can ship with and then look at existing libraries for it. These sources could be anything from SQL to NoSQL to pandas frames to web hosted just data viz components need to be adaptable and largely we should be able to pick them. I also want more ideas ot make this way more flexible.</blockquote>
+  </details>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="proposal">
+  <p class="eyebrow">01 · Proposal</p>
+  <h2>One source block feeds every data component, and four delivery modes share it.</h2>
+  <figure class="diagram"><script type="text/diagram">
+sql    = Databases / Postgres · MySQL · SQLite [store]
+files  = Files and URLs / Parquet · CSV · JSON
+py     = Script / pandas · Polars · MongoDB
+hub    = DuckDB adapter / build.mjs or serve [hot] # One native DuckDB process ATTACHes or scans every source, so each source kind needs one line of config instead of a driver.
+serve  = Local server / html-artifact serve # An optional process on localhost that re-runs named queries for live pages.
+snap   = Snapshot in the page / JSON [hot] # The build embeds query results, so the page opens offline and verify can check them.
+wasm   = DuckDB-WASM / lazy, opt-in [external]
+blocks = Data components / chart · explorer · stats [hot]
+mcp    = Viewer connectors / hosted pages only [external]
+
+| sql  | files  | py    |
+| .    | hub    | serve |
+| .    | snap   | .     |
+| wasm | blocks | mcp   |
+
+sql -> hub : ATTACH
+files -> hub : read_parquet
+py -> hub : Arrow on stdout
+serve -> hub : same adapters
+hub -> snap : results at build
+snap -> blocks : render
+blocks ..> serve : live query
+blocks ..> wasm : re-query in page
+blocks ..> mcp : viewer's credentials
+</script><figcaption>Every source reaches the page through one DuckDB adapter, and the live paths are optional.</figcaption></figure>
+
+  <ul>
+    <li><b>A source block names the data.</b> <code>&lt;script type="text/source" data-id="orders"&gt;</code> holds <code>from</code>, <code>query</code> and <code>refresh</code> lines, in the same key = value style as text diagrams.</li>
+    <li><b>Components bind with <code>data-source</code>.</b> The existing explorer, sortable table and <code>dl.stats</code> read rows from a source instead of from pasted JSON. A new <code>figure.chart</code> draws line, bar, area and dot charts as SVG that follows <code>rules/charts.md</code>.</li>
+    <li><b>DuckDB is the only adapter.</b> It ATTACHes Postgres, MySQL, SQLite and DuckDB files, and reads Parquet, CSV and JSON from disk or https. Anything else, such as a pandas frame, MongoDB or a vendor API, comes from a script that writes CSV, JSON or Parquet to stdout.</li>
+    <li><b>The snapshot is the default.</b> The build embeds each result, so a page without a server still shows the data as of its build. Each block shows its as-of time and query.</li>
+    <li><b>Live modes are opt-in per source.</b> <code>refresh = serve</code> re-queries a local server, <code>refresh = page</code> lazy-loads DuckDB-WASM, and <code>refresh = connector</code> calls the viewer's claude.ai connector on a published page.</li>
+  </ul>
+</section>
+
+<section id="problem">
+  <p class="eyebrow">02 · Problem</p>
+  <h2>Today every number in a page is pasted by hand, so a page goes stale the moment its data changes.</h2>
+  <dl class="stats">
+    <div><dt>Components that take data</dt><dd>2</dd></div>
+    <div data-tone="high"><dt>Ways to load that data</dt><dd>1</dd></div>
+    <div data-tone="high"><dt>Chart components</dt><dd>0</dd></div>
+  </dl>
+  <p>The explorer and the sortable table take rows only as JSON or HTML that Claude writes into the source. Charts are hand-drawn SVG per page, following <code>rules/charts.md</code>. This means a refresh is a full rewrite by Claude, nothing records which query produced a number, and nothing checks that a claim in the prose still matches the data.</p>
+</section>
+
+<section id="modes">
+  <p class="eyebrow">03 · Delivery modes</p>
+  <h2>The snapshot works everywhere, and each live mode adds one dependency.</h2>
+  <table>
+    <thead><tr><th>Mode</th><th>refresh</th><th>Runs where</th><th>Needs</th><th>Reaches</th><th>Fails how</th></tr></thead>
+    <tbody>
+      <tr data-tone="good"><td><b>Snapshot</b></td><td><code>build</code></td><td>build.mjs, once</td><td>The DuckDB CLI at build time</td><td>Every source the builder can reach</td><td>Data ages until the next build, and the page says how old it is</td></tr>
+      <tr><td><b>Local server</b></td><td><code>serve</code></td><td><code>html-artifact serve</code> on localhost</td><td>The same DuckDB CLI, and a token in the page URL</td><td>Every source, live</td><td>When the server stops, blocks fall back to the snapshot and show a stale badge</td></tr>
+      <tr><td><b>In-page engine</b></td><td><code>page</code></td><td>The reader's browser</td><td>DuckDB-WASM, about 3 MB fetched on first use</td><td>The snapshot, and Parquet, CSV or JSON on CORS-enabled https</td><td>A page that is offline or blocked by CSP keeps the snapshot and disables re-query</td></tr>
+      <tr><td><b>Hosted connectors</b></td><td><code>connector</code></td><td>A published claude.ai artifact</td><td>The <code>mcp</code> capability, and <code>db</code> for saved state</td><td>The viewer's own connectors, under the viewer's permissions</td><td>When the viewer lacks the connector, the block shows the snapshot</td></tr>
+    </tbody>
+  </table>
+
+  <div class="ask" data-id="default-mode" data-default="snapshot">
+    <p><b>When a source block omits <code>refresh</code>, the page should…</b></p>
+    <label><input type="radio" name="default-mode" value="snapshot"> Embed a snapshot at build and never query at runtime</label>
+    <label><input type="radio" name="default-mode" value="live"> Try the local server first and fall back to the snapshot</label>
+  </div>
+  <p data-if="default-mode=snapshot">Then every page is reproducible and reviewable as built, and a reviewer's comment always refers to the numbers they saw. Live data stays a deliberate choice per source.</p>
+  <p data-if="default-mode=live">Then two reviewers can see different numbers in the same page, and a comment can refer to a value that has since changed. The as-of badge becomes the only record of what a reviewer saw.</p>
+</section>
+
+<section id="markup">
+  <p class="eyebrow">04 · Markup</p>
+  <h2>A source is five lines, and a component binds to it with one attribute.</h2>
+  <pre><code class="language-html">&lt;script type="text/source" data-id="daily"&gt;
+from    = postgres env:ORDERS_DB_URL
+query   = select date_trunc('day', created_at) as day, region, sum(total) as revenue
+          from orders where created_at &gt; now() - interval 30 day and region = $region
+          group by 1, 2 order by 1
+refresh = build
+expect  = count &gt; 25
+&lt;/script&gt;
+
+&lt;form class="playground" data-id="filters"&gt;
+  &lt;label&gt;Region &lt;select name="region"&gt;&lt;option&gt;EU&lt;/option&gt;&lt;option&gt;US&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;/form&gt;
+
+&lt;figure class="chart" data-source="daily" data-mark="line" data-x="day" data-y="revenue" data-unit="$"&gt;
+  &lt;figcaption&gt;EU revenue fell 18% on the 12th, when checkout failed for 3 hours.&lt;/figcaption&gt;
+&lt;/figure&gt;
+
+&lt;div class="explorer" data-source="daily" data-facets="region"&gt;&lt;/div&gt;
+
+&lt;p&gt;Revenue over 30 days reached &lt;data data-bind="daily.sum(revenue)" data-format="$,.0f"&gt;&lt;/data&gt;.&lt;/p&gt;</code></pre>
+
+  <h3>The <code>from</code> line</h3>
+  <table>
+    <thead><tr><th>from</th><th>Example</th><th>DuckDB does</th></tr></thead>
+    <tbody>
+      <tr><td><code>postgres</code>, <code>mysql</code></td><td><code>postgres env:ORDERS_DB_URL</code></td><td><code>ATTACH … (TYPE postgres, READ_ONLY)</code></td></tr>
+      <tr><td><code>sqlite</code>, <code>duckdb</code></td><td><code>sqlite data/app.db</code></td><td><code>ATTACH 'data/app.db' (READ_ONLY)</code></td></tr>
+      <tr><td><code>file</code></td><td><code>file data/events.parquet</code></td><td><code>read_parquet</code>, <code>read_csv</code> or <code>read_json</code>, picked by extension</td></tr>
+      <tr><td><code>url</code></td><td><code>url https://example.org/q3.parquet</code></td><td>The same readers over httpfs</td></tr>
+      <tr><td><code>mongo</code></td><td><code>mongo env:MONGO_URL shop.orders</code></td><td><code>mongo_scan</code> from the community <code>mongo</code> extension. The extension isn't published for DuckDB 2.0.1, so the build then points to <code>run</code></td></tr>
+      <tr><td><code>run</code></td><td><code>run scripts/churn.py</code></td><td>Reads the CSV, JSON or Parquet the script prints. pandas, Polars, Ibis, MongoDB clients and vendor SDKs live here</td></tr>
+      <tr><td>none</td><td></td><td>Queries earlier sources only. Every earlier source is a table under its <code>data-id</code>, so a source can aggregate or join them</td></tr>
+      <tr><td><code>connector</code></td><td><code>connector snowflake</code></td><td>Nothing, because the hosted page calls the viewer's connector directly</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Credentials</h3>
+  <p>A <code>from</code> line names credentials only as <code>env:NAME</code>. The build refuses a literal connection string with a password, which reuses the secret scan that already guards <code>data-src</code>. The embedded snapshot holds rows, never the connection.</p>
+
+  <div class="ask" data-id="free-sql" data-default="named">
+    <p><b>A live page should be able to send the local server…</b></p>
+    <label><input type="radio" name="free-sql" value="named"> Only the named queries declared in the page, with typed <code>$params</code></label>
+    <label><input type="radio" name="free-sql" value="free"> Any SQL, when the server starts with <code>--allow-sql</code></label>
+  </div>
+  <p data-if="free-sql=named">Then the server compiles an allowlist from the page at start-up, and a forged request can't run arbitrary SQL against an attached database.</p>
+  <p data-if="free-sql=free">Then anyone with the page URL and its token can read every table the attached credentials can, so the flag must stay off for any shared page.</p>
+</section>
+
+<section id="libraries">
+  <p class="eyebrow">05 · Libraries</p>
+  <h2>DuckDB covers the adapter layer, and the rest are prior art to borrow from rather than dependencies.</h2>
+  <table>
+    <thead><tr><th>Library</th><th>What it does</th><th class="num">Size, gzipped</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr data-tone="good"><td><b>DuckDB</b> CLI</td><td>Runs SQL over attached databases, files, URLs and extensions</td><td class="num">native</td><td><b>Adopt</b> as the build and serve adapter. The CLI needs no install step in the plugin, which a native Node module would</td></tr>
+      <tr data-tone="good"><td><b>DuckDB-WASM</b></td><td>Runs the same SQL in the browser over Parquet, CSV, JSON and Arrow</td><td class="num">~2.8–3.2 MB</td><td><b>Adopt</b>, lazy-loaded only for <code>refresh = page</code></td></tr>
+      <tr><td><b>duckdb-mongo</b></td><td>Lets DuckDB scan and write MongoDB collections</td><td class="num">native</td><td><b>Use when present</b> for <code>from = mongo</code>. On 2026-12-14 it had no build for DuckDB 2.0.1, so <code>run</code> is the path that works today</td></tr>
+      <tr data-tone="good"><td><b>Observable Framework data loaders</b></td><td>Run a script in any language at build time and cache its stdout as a file</td><td class="num">—</td><td><b>Borrow</b> the stdout contract for <code>from = run</code></td></tr>
+      <tr><td><b>Ibis</b></td><td>Compiles one Python dataframe API to 20+ backends, BigQuery and Snowflake among them</td><td class="num">Python</td><td><b>Recommend</b> inside <code>run</code> scripts for warehouses that DuckDB can't ATTACH</td></tr>
+      <tr><td><b>Mosaic / vgplot</b></td><td>Links views through shared selections and pushes filtering and binning into DuckDB</td><td class="num">Plot plus ~100 KB</td><td><b>Borrow</b> its selection model for cross-filtering. Adopt it later only if native charts can't cross-filter</td></tr>
+      <tr><td><b>Evidence</b></td><td>Caches each source as Parquet at build, then queries it in the browser with DuckDB-WASM</td><td class="num">—</td><td><b>Borrow</b> the snapshot-then-query design. One 2026 report says Evidence dropped in-browser DuckDB, which nobody here has confirmed</td></tr>
+      <tr><td><b>SQLRooms</b></td><td>Builds React data apps on DuckDB-WASM, with an optional shared native DuckDB server</td><td class="num">React</td><td><b>Borrow</b> the browser-or-server switch. Skip the dependency, because the kit has no React</td></tr>
+      <tr><td><b>Observable Plot</b></td><td>Draws SVG charts from a small grammar</td><td class="num">~82 KB</td><td><b>Opt-in</b> renderer at build time, so it ships no runtime JS</td></tr>
+      <tr><td><b>Vega-Lite</b></td><td>Draws charts from a JSON spec, with interaction</td><td class="num">~230–290 KB</td><td><b>Opt-in</b> renderer at build time. Interactive Vega costs too much for a single-file page</td></tr>
+      <tr><td><b>uPlot</b></td><td>Draws large time series on canvas</td><td class="num">~22 KB</td><td><b>Adopt</b> only for charts past ~2,000 points</td></tr>
+      <tr><td><b>Perspective</b></td><td>Pivots and charts streaming data in WASM, and can sit on DuckDB, ClickHouse or Postgres</td><td class="num">multi-MB</td><td><b>Skip</b> as a default. It fits a pivot-heavy page better than a reviewable doc</td></tr>
+      <tr><td><b>DuckDB Quack</b></td><td>Connects one DuckDB to another over HTTP, released 2026-05 as experimental</td><td class="num">extension</td><td><b>Watch.</b> It could replace the server's custom HTTP API once it leaves experimental status</td></tr>
+      <tr><td><b>PGlite</b>, <b>SQLite WASM</b>, <b>Datasette Lite</b></td><td>Run Postgres, SQLite or Datasette in the browser</td><td class="num">0.4–3.3 MB</td><td><b>Skip</b>, because DuckDB-WASM already reads every snapshot format the kit needs</td></tr>
+    </tbody>
+  </table>
+
+  <div class="ask" data-id="wire" data-default="http">
+    <p><b>The local server should speak…</b></p>
+    <label><input type="radio" name="wire" value="http"> A small HTTP API: <code>POST /q/:name</code> with params in, Arrow IPC out</label>
+    <label><input type="radio" name="wire" value="quack"> DuckDB's Quack protocol, with DuckDB-WASM as the browser client</label>
+  </div>
+  <p data-if="wire=http">Then a live page needs no WASM at all, and the server stays about 150 lines. Moving to Quack later changes only the server and one client function.</p>
+  <p data-if="wire=quack">Then every live page also pays the 3 MB DuckDB-WASM download, and the kit depends on a protocol that DuckDB still marks experimental.</p>
+
+  <div class="ask" data-id="renderer" data-default="native">
+    <p><b>The default chart renderer should be…</b></p>
+    <label><input type="radio" name="renderer" value="native"> The kit's own SVG for line, bar, area and dot, with Plot as an opt-in at build time</label>
+    <label><input type="radio" name="renderer" value="plot"> Observable Plot for every chart, rendered at build time</label>
+    <label><input type="radio" name="renderer" value="vega"> Vega-Lite specs, rendered at build time</label>
+  </div>
+  <p data-if="renderer=native">Then charts follow the theme variables and <code>rules/charts.md</code> by construction, and a re-query redraws without a library. The kit owns about 400 lines of chart code.</p>
+  <p data-if="renderer=plot">Then the kit gets every chart form for free. A re-query in the page has to ship 82 KB of Plot or call back to the build.</p>
+  <p data-if="renderer=vega">Then specs are portable to other tools. A re-query in the page has to ship about 250 KB of Vega.</p>
+</section>
+
+<section id="ideas">
+  <p class="eyebrow">06 · More flexibility</p>
+  <h2>Fourteen ideas make the data layer more flexible. Label each one and send the list back.</h2>
+  <ol class="editor-list" data-id="ideas" data-labels="now,later,no" data-tones="good,low,nit">
+    <li data-id="params">Bind any <code>div.ask</code> or playground input to a query <code>$param</code>, so a decision block re-queries the charts it changes <small>reuses existing blocks</small></li>
+    <li data-id="bind">Write live numbers into prose with <code>&lt;data data-bind="source.agg(col)"&gt;</code>, so the text and the chart can't disagree <small>new inline element</small></li>
+    <li data-id="expect">Let <code>expect =</code> lines and <code>span.claim data-query</code> assert facts, so verify fails the build when the data contradicts a sentence <small>extends verify.mjs</small></li>
+    <li data-id="diff">Diff each snapshot against the previous build, and show changed numbers in the existing change banners <small>extends the review kit</small></li>
+    <li data-id="provenance">Give each block a "Query" tab with the SQL, the as-of time and the row count, so reviewers can comment on the query itself <small>review surface</small></li>
+    <li data-id="crossfilter">Let a brush or click in one chart filter every block on the same source, in the Mosaic selection style <small>needs refresh = page</small></li>
+    <li data-id="send">Include each source's query and the reader's current filters in Send to Claude, so Claude can iterate on the query <small>review loop</small></li>
+    <li data-id="export">Add Copy SQL, Download Parquet and Open in DuckDB shell to every bound block <small>small</small></li>
+    <li data-id="sample">Add <code>from = sample</code>, which generates fake rows from a schema, so a page and its tests build without credentials <small>also helps evals</small></li>
+    <li data-id="schedule">Rebuild and republish a page on a schedule, so a snapshot page becomes a daily report with no server <small>uses /schedule or CI</small></li>
+    <li data-id="chooser">Suggest a chart form from the result's column types, following the table in <code>rules/charts.md</code> <small>build-time hint</small></li>
+    <li data-id="arrow">Embed snapshots as Arrow or Parquet instead of JSON, which cuts the size of a 10,000-row page several times over <small>needs a small Arrow decoder</small></li>
+    <li data-id="per-viewer">Run hosted connector queries as the viewer, so one published page shows each person only the rows their access allows <small>hosted only</small></li>
+    <li data-id="writeback">Let a triage block write labels back to a table through the server or the <code>db</code> capability <small>breaks read-only, needs its own proposal</small></li>
+  </ol>
+</section>
+
+<section id="rollout">
+  <p class="eyebrow">07 · Rollout and risks</p>
+  <h2>Five phases ship the snapshot first, and every later phase is optional for a page.</h2>
+  <div class="roadmap" data-start="2027-01-04" data-end="2027-03-26" data-today="2026-12-14">
+    <div class="lane" data-name="Snapshot">
+      <span data-start="2027-01-04" data-end="2027-01-22" data-tone="good">P1 · sources, chart, explorer binding</span>
+      <span data-start="2027-01-25" data-end="2027-02-05" data-status="planned">P2 · params, bind, expect</span>
+    </div>
+    <div class="lane" data-name="Live">
+      <span data-start="2027-02-08" data-end="2027-02-19" data-status="planned">P3 · html-artifact serve</span>
+      <span data-start="2027-02-22" data-end="2027-03-05" data-status="planned">P4 · DuckDB-WASM, cross-filter</span>
+      <span data-start="2027-03-08" data-end="2027-03-26" data-status="planned">P5 · hosted connectors</span>
+    </div>
+  </div>
+  <ol>
+    <li><b>P1.</b> The build parses source blocks, runs them through DuckDB, embeds results, and renders <code>figure.chart</code>. The explorer, sortable table and stats accept <code>data-source</code>. Tests use <code>from = file</code> fixtures and a DuckDB file in <code>tests/fixtures</code>.</li>
+    <li><b>P2.</b> Inputs feed <code>$params</code>, <code>&lt;data data-bind&gt;</code> fills prose, and verify checks every <code>expect</code> line.</li>
+    <li><b>P3.</b> <code>html-artifact serve page.html</code> starts DuckDB, compiles the page's named queries, and prints a URL with a token.</li>
+    <li><b>P4.</b> <code>refresh = page</code> lazy-loads DuckDB-WASM over the embedded snapshot, and charts on one source cross-filter.</li>
+    <li><b>P5.</b> A published artifact declares <code>mcp</code> and calls the viewer's connector for <code>from = connector</code>.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>The build needs the DuckDB CLI, which a kit of plain Node didn't need before</td><td>The build calls DuckDB only when a page holds a source block, and prints one install line when it's missing</td></tr>
+      <tr><td>A large snapshot bloats the single file</td><td>The build caps each source at 10,000 rows by default and fails with the row count, which matches the explorer's guidance</td></tr>
+      <tr><td>A snapshot leaks rows the reader shouldn't see when the page is shared</td><td>Each block shows its source and row count, and the build prints every embedded source the way <code>code from:</code> lists files</td></tr>
+      <tr><td>The community Mongo extension lags a DuckDB release, which already happened with 2.0.1</td><td><code>from = mongo</code> fails with a line that points to <code>from = run</code>, and a test covers MongoDB through a script</td></tr>
+      <tr><td>CORS blocks <code>url</code> sources in the browser</td><td>The build always fetches the URL into the snapshot, so only <code>refresh = page</code> depends on CORS</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="not-changing">
+  <p class="eyebrow">08 · Not changing</p>
+  <h2>The kit stays a document tool, not a BI server.</h2>
+  <ul>
+    <li>Pages without a source block build exactly as today, with no DuckDB install.</li>
+    <li>Pasted JSON in the explorer keeps working.</li>
+    <li>Sources stay read-only. Write-back stays an idea in the list above.</li>
+    <li>Nothing adds dashboards, user accounts or a hosted server. The local server is a dev tool on localhost.</li>
+    <li>Hand-drawn SVG charts stay allowed for forms that <code>figure.chart</code> doesn't cover.</li>
+  </ul>
+</section>
+
+<section id="sources">
+  <p class="eyebrow">09 · Sources</p>
+  <h2>Library facts come from these pages, checked on 2026-12-14.</h2>
+  <ul>
+    <li><a href="https://github.com/duckdb/duckdb-wasm">duckdb/duckdb-wasm</a> and <a href="https://duckdb.org/docs/current/clients/wasm/extensions">DuckDB-WASM extensions</a>, which give the ~3.2 MB shell size and the CORS limit on httpfs</li>
+    <li><a href="https://kanopylabs.com/blog/pglite-vs-sqlite-wasm-vs-duckdb-wasm">PGlite vs SQLite Wasm vs DuckDB Wasm</a>, which gives the 2.8 MB, 3.3 MB and 400 KB figures</li>
+    <li><a href="https://duckdb.org/2026/05/12/quack-remote-protocol">Quack: the DuckDB client-server protocol</a></li>
+    <li><a href="https://duckdb.org/community_extensions/extensions/mongo">DuckDB mongo community extension</a></li>
+    <li><a href="https://idl.uw.edu/mosaic/">Mosaic</a> and <a href="https://idl.cs.washington.edu/files/2024-Mosaic-TVCG.pdf">its 2024 TVCG paper</a></li>
+    <li><a href="https://evidence.dev/universal-sql">Evidence Universal SQL</a></li>
+    <li><a href="https://observablehq.github.io/framework/data-loaders">Observable Framework data loaders</a></li>
+    <li><a href="https://sqlrooms.org/">SQLRooms</a></li>
+    <li><a href="https://github.com/ibis-project/ibis">Ibis</a></li>
+    <li><a href="https://perspective.finos.org/">Perspective</a></li>
+    <li><a href="https://github.com/vig-os/revkit/pull/21">vig-os/revkit PR #21</a>, which measures uPlot, Plot and vega-embed sizes</li>
+    <li>The claude.ai artifact capability list (<code>mcp</code>, <code>db</code>), read through <code>describe_capabilities</code> at runtime contract 0.2.110</li>
+    <li><code>plugins/html-artifact/skills/html-artifact/references/types/explorer.md</code> and <code>references/rules/charts.md</code></li>
+  </ul>
+</section>
+
+</main></div>
+</body>
+</html>

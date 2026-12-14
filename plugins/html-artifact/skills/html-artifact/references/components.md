@@ -178,7 +178,34 @@ Draw the smallest region that makes the point: one card, one menu, one row. A te
 </div>
 ```
 
-For anything else numeric, draw an SVG chart that follows `rules/charts.md`.
+For anything else numeric, draw an SVG chart that follows `rules/charts.md`. When the numbers come from a data source, use `figure.chart` below instead.
+
+## Data
+
+A source block runs a query at build time and embeds the result, so the page still opens offline. Blocks name the source with `data-source`, and the build fills them. See `types/data.md` for every `from` kind.
+
+```html
+<script type="text/source" data-id="daily">
+from  = postgres env:ORDERS_DB_URL
+query = select created_at::date as day, region, sum(total) as revenue from orders group by 1, 2 order by 1
+</script>
+
+<!-- Marks: line, area, bar, dot. data-series splits rows into lines; data-y can list several columns -->
+<figure class="chart" data-source="daily" data-mark="line" data-x="day" data-y="revenue" data-series="region" data-format="revenue:$,.0f">
+  <figcaption>EU revenue fell 18% on the 12th.</figcaption></figure>
+
+<table data-source="daily" data-sortable data-format="revenue:$,.0f"></table>   <!-- one column per query column -->
+<dl class="stats" data-source="kpis"></dl>                                    <!-- the first row, one stat per column -->
+<div class="explorer" data-source="daily" data-facets="region"></div>         <!-- every row -->
+```
+
+| Attribute | What it sets |
+|---|---|
+| `data-source` | The `data-id` of a source declared earlier in the page |
+| `data-format` | `column:format` pairs split by `;`. A format is a d3-style subset: `$,.0f` gives $12,598, `.1%` gives 12.5% |
+| `data-mark`, `data-x`, `data-y`, `data-series` | On `figure.chart` only: the mark, the x column, the y column or columns, and the column that splits rows into series |
+
+Column names become table headers and stat labels, so name them in the query (`sum(total) as "Revenue"`). Each filled block gets a line under it with the source, its row count, when it ran, and the query.
 
 ## Code
 

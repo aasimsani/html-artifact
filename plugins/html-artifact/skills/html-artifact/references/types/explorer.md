@@ -20,6 +20,8 @@ The reader came to find specific rows, not to read a narrative. Give them facets
 </div>
 ```
 
+When the rows come from a database, a file or a script, write `data-source="id"` instead of the JSON script, and the build embeds the query result (see `types/data.md`).
+
 The build adds the row count, a facet sidebar (checking two values in one facet is OR; checking values in two different facets is AND), a search box that matches any field, a sortable table paginated at 200 rows, the histogram when `data-time` is set, click-to-expand rows, and "Copy CSV" / "Copy as SQL WHERE" buttons. Don't write any of that by hand.
 
 ## Avoid

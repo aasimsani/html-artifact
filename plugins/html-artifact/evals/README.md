@@ -8,6 +8,7 @@ The suite checks two things. The skill fires for the right requests, and the pag
 | `should-not-trigger/short-question` | a two-sentence answer | no HTML file is written and the Skill tool is never called |
 | `should-trigger/postmortem` | an outage writeup | the skill loads, the page is built and verified, the source file is kept, the first section states the answer, and the page has a timeline |
 | `should-trigger/design-doc` | a rate-limit design doc | the skill loads, the page is built, the first section states the proposal, and the page has a flow or a text diagram |
+| `should-trigger/data-report` | a revenue write-up from `data/orders.csv` | the skill loads, the page is built, and its source declares a `text/source` block with a `figure.chart` bound to it. The case writes the CSV with `scaffold.sh`, so add `--scaffold` to the run |
 
 ## Run it
 
@@ -15,7 +16,7 @@ Run the whole suite before you merge. It costs about $5 and takes about 4 minute
 
 ```bash
 cd plugins/html-artifact
-claude plugin eval . --allow-tools Write Edit Bash -j 4 --no-publish --trust-plugin
+claude plugin eval . --allow-tools Write Edit Bash -j 4 --no-publish --trust-plugin --scaffold
 ```
 
 Each case runs 3 times with the plugin and 3 times without it. The plugin is loaded from the working tree, so the run tests your uncommitted edits and ignores any installed copy.
@@ -26,6 +27,7 @@ Each case runs 3 times with the plugin and 3 times without it. The plugin is loa
 | `-j 4` | Runs four sessions at once. They share your rate limit. |
 | `--no-publish` | Keeps the HTML report on your machine. |
 | `--trust-plugin` | Skips the trust prompt, which a script can't answer. |
+| `--scaffold` | Runs `data-report/scaffold.sh`, which writes the CSV that case reads. |
 
 After you fix one case, run that case alone. It costs about $1.20 and takes about 80 seconds.
 

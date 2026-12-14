@@ -7,9 +7,15 @@
 // ponytail: every check is a regex over the source, so markup that nests a component inside itself can
 // fool one. Switch to a real HTML parser if a check starts to misfire.
 
+import { isAbsolute, relative } from 'node:path';
+
 // Credential shapes, adapted from the f-labs research-reports gate. Typed placeholders such as
 // <REDACTED:API_KEY> and env-var references ($API_TOKEN) don't match.
 export const SECRETS = /AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|sk_(?:live|test)_[A-Za-z0-9]{16,}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}|[?&](?:api_key|access_token|token|sig|X-Amz-Signature)=[^&\s"'<]{8,}|:\/\/[^/\s:@"'<]+:[^@\s"'<$]{3,}@/g;
+
+// Files whose names say they hold credentials. The build never reads one into a page.
+export const SECRET_FILE = /(^|\/)(\.env(\.[\w.-]+)?|\.npmrc|\.netrc|\.pgpass|id_(rsa|dsa|ecdsa|ed25519)|credentials(\.\w+)?|secrets?(\.\w+)?|[^/]*\.(pem|key|p12|pfx|keystore))$/i;
+export const outside = (root, file) => { const rel = relative(root, file); return rel.startsWith('..') || isAbsolute(rel); };
 
 const text = html => html.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, 'x').replace(/\s+/g, ' ').trim();
 const words = s => (s.match(/\S+/g) || []).length;
