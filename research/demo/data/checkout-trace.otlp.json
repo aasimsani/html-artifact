@@ -1,0 +1,326 @@
+{
+ "resourceSpans": [
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "gateway"
+      }
+     }
+    ]
+   },
+   "scopeSpans": [
+    {
+     "scope": {
+      "name": "manual"
+     },
+     "spans": [
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "a1",
+       "parentSpanId": "",
+       "name": "POST /checkout",
+       "kind": 2,
+       "startTimeUnixNano": "1765700000000000000",
+       "endTimeUnixNano": "1765700000412000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      },
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "a2",
+       "parentSpanId": "a1",
+       "name": "auth.verify",
+       "kind": 3,
+       "startTimeUnixNano": "1765700000001200000",
+       "endTimeUnixNano": "1765700000009800000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "checkout"
+      }
+     }
+    ]
+   },
+   "scopeSpans": [
+    {
+     "scope": {
+      "name": "manual"
+     },
+     "spans": [
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "b1",
+       "parentSpanId": "a1",
+       "name": "handleCheckout",
+       "kind": 2,
+       "startTimeUnixNano": "1765700000011000000",
+       "endTimeUnixNano": "1765700000405000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      },
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "b2",
+       "parentSpanId": "b1",
+       "name": "loadCart",
+       "kind": 3,
+       "startTimeUnixNano": "1765700000012000000",
+       "endTimeUnixNano": "1765700000058000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      },
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "b3",
+       "parentSpanId": "b1",
+       "name": "priceCart",
+       "kind": 3,
+       "startTimeUnixNano": "1765700000014000000",
+       "endTimeUnixNano": "1765700000096000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      },
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "b4",
+       "parentSpanId": "b1",
+       "name": "charge attempt 1",
+       "kind": 3,
+       "startTimeUnixNano": "1765700000098000000",
+       "endTimeUnixNano": "1765700000231000000",
+       "attributes": [],
+       "status": {
+        "code": 2,
+        "message": "card_declined: issuer timeout"
+       }
+      },
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "b5",
+       "parentSpanId": "b1",
+       "name": "charge attempt 2",
+       "kind": 3,
+       "startTimeUnixNano": "1765700000236000000",
+       "endTimeUnixNano": "1765700000371000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      },
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "b6",
+       "parentSpanId": "b1",
+       "name": "publish order.placed",
+       "kind": 4,
+       "startTimeUnixNano": "1765700000374000000",
+       "endTimeUnixNano": "1765700000381000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      },
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "b7",
+       "parentSpanId": "b1",
+       "name": "renderReceipt",
+       "kind": 1,
+       "startTimeUnixNano": "1765700000382000000",
+       "endTimeUnixNano": "1765700000403000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "postgres"
+      }
+     }
+    ]
+   },
+   "scopeSpans": [
+    {
+     "scope": {
+      "name": "manual"
+     },
+     "spans": [
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "c1",
+       "parentSpanId": "b2",
+       "name": "SELECT cart_items",
+       "kind": 2,
+       "startTimeUnixNano": "1765700000015000000",
+       "endTimeUnixNano": "1765700000052000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "pricing"
+      }
+     }
+    ]
+   },
+   "scopeSpans": [
+    {
+     "scope": {
+      "name": "manual"
+     },
+     "spans": [
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "d1",
+       "parentSpanId": "b3",
+       "name": "tax.compute",
+       "kind": 2,
+       "startTimeUnixNano": "1765700000018000000",
+       "endTimeUnixNano": "1765700000090000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      },
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "d2",
+       "parentSpanId": "d1",
+       "name": "GET tax-rates",
+       "kind": 3,
+       "startTimeUnixNano": "1765700000021000000",
+       "endTimeUnixNano": "1765700000061000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "payments"
+      }
+     }
+    ]
+   },
+   "scopeSpans": [
+    {
+     "scope": {
+      "name": "manual"
+     },
+     "spans": [
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "e1",
+       "parentSpanId": "b4",
+       "name": "stripe.charges.create",
+       "kind": 3,
+       "startTimeUnixNano": "1765700000101000000",
+       "endTimeUnixNano": "1765700000229000000",
+       "attributes": [],
+       "status": {
+        "code": 2
+       }
+      },
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "e2",
+       "parentSpanId": "b5",
+       "name": "stripe.charges.create",
+       "kind": 3,
+       "startTimeUnixNano": "1765700000238000000",
+       "endTimeUnixNano": "1765700000368000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "email"
+      }
+     }
+    ]
+   },
+   "scopeSpans": [
+    {
+     "scope": {
+      "name": "manual"
+     },
+     "spans": [
+      {
+       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+       "spanId": "f1",
+       "parentSpanId": "b6",
+       "name": "consume order.placed",
+       "kind": 5,
+       "startTimeUnixNano": "1765700000395000000",
+       "endTimeUnixNano": "1765700000640000000",
+       "attributes": [],
+       "status": {
+        "code": 0
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

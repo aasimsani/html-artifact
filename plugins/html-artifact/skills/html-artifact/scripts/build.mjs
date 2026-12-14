@@ -18,6 +18,8 @@ import { renderDiagram } from './diagram.mjs';
 import { renderGraph } from './graph.mjs';
 import { renderSequence } from './sequence.mjs';
 import { renderFishbone, renderCynefin, renderIceberg, renderStorymap } from './frameworks.mjs';
+import { renderFlame } from './flame.mjs';
+import { renderWaterfall } from './waterfall.mjs';
 import { bindData } from './data.mjs';
 
 const DEFAULT_DIR = process.env.HTML_ARTIFACT_COMPONENTS
@@ -94,16 +96,23 @@ const sectionTexts = html => Object.fromEntries([...html.matchAll(/<section\b[^>
 const LANG = { py: 'python', js: 'js', mjs: 'js', cjs: 'js', jsx: 'js', ts: 'ts', tsx: 'ts', sql: 'sql', sh: 'bash', bash: 'bash', zsh: 'bash' };
 const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Read a file named by data-src, or throw the reason the build refuses it.
+function readUnder(root, src) {
+  const file = absolute(root, src);
+  if (outside(root, file)) throw new Error('the path is outside --root, so the build will not read it');
+  if (SECRET_FILE.test(src)) throw new Error('the name looks like a secrets file, so the build will not read it');
+  if (!existsSync(file)) throw new Error(`no such file under ${root}. Pass --root <repo>`);
+  // A symlink inside the root can still point outside it.
+  if (outside(realpathSync(root), realpathSync(file))) throw new Error('the path is outside --root, so the build will not read it');
+  return readFileSync(file, 'utf8');
+}
+
 function fillCode(html, root, problems, embedded) {
   return html.replace(/(<pre\b[^>]*\sdata-src="([^"]+)"[^>]*>)([\s\S]*?)<\/pre>/g, (whole, open, src, body) => {
     const fail = why => { problems.push(`data-src="${src}": ${why}`); return whole; };
-    const file = absolute(root, src);
-    if (outside(root, file)) return fail('the path is outside --root, so the build will not read it');
-    if (SECRET_FILE.test(src)) return fail('the name looks like a secrets file, so the build will not read it');
-    if (!existsSync(file)) return fail(`no such file under ${root}. Pass --root <repo>`);
-    // A symlink inside the root can still point outside it.
-    if (outside(realpathSync(root), realpathSync(file))) return fail('the path is outside --root, so the build will not read it');
-    const lines = readFileSync(file, 'utf8').replace(/\n$/, '').split('\n');
+    let text;
+    try { text = readUnder(root, src); } catch (e) { return fail(e.message); }
+    const lines = text.replace(/\n$/, '').split('\n');
     const range = open.match(/\sdata-lines="([^"]*)"/)?.[1];
     const m = range?.match(/^(\d+)(?:-(\d+))?$/);
     if (range !== undefined && !m) return fail(`data-lines="${range}" should look like 10-24`);
@@ -136,12 +145,36 @@ function drawDiagrams(html, problems) {
   });
 }
 
+// <figure class="flame"> holds folded stacks or speedscope JSON, and <figure class="waterfall"> holds an
+// OTLP or Jaeger trace. Either sits inline in a script or comes from data-src under the root. A
+// data-src figure is redrawn from the file on every build, so a rebuilt page never draws it twice.
+const PERF = { flame: renderFlame, waterfall: renderWaterfall };
+function drawPerf(html, root, problems, embedded) {
+  return html.replace(/(<figure\b[^>]*class="[^"]*\b(flame|waterfall)\b[^"]*"[^>]*>)([\s\S]*?)<\/figure>/g, (whole, open, kind, body) => {
+    const opt = name => open.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+    const src = opt('data-src');
+    const inline = body.match(/<script type="(?:text\/folded|application\/json)">([\s\S]*?)<\/script>/);
+    if (!src && !inline) return whole;
+    let text = inline?.[1];
+    if (src) {
+      try { text = readUnder(root, src); } catch (e) { problems.push(`${kind}: data-src="${src}": ${e.message}`); return whole; }
+      embedded.push(src);
+    }
+    const figcaption = body.match(/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/)?.[0] ?? '';
+    const caption = figcaption.replace(/<[^>]+>/g, '').trim();
+    const drawn = PERF[kind](text, { caption: caption || undefined, orient: opt('data-orient'), focus: opt('data-focus') });
+    problems.push(...drawn.problems.map(p => `${kind}: ${p}`));
+    if (!drawn.html) return whole;
+    return `${open}${src ? drawn.html + figcaption : body.replace(inline[0], () => drawn.html)}</figure>`;
+  });
+}
+
 // `problems` collects one line per mistake in the source, and `embedded` lists the files whose code
 // the page now holds. The page is built either way.
 export function build(html, { componentsDir = DEFAULT_DIR, root = process.cwd(), problems = [], embedded = [], sources = [] } = {}) {
   html = html.replace(/<(style|script)\b[^>]*\bdata-component="[^"]*"[^>]*>[\s\S]*?<\/\1>\n/g, '');
   problems.push(...lint(html));
-  html = drawDiagrams(fillCode(html, root, problems, embedded), problems);
+  html = drawPerf(drawDiagrams(fillCode(html, root, problems, embedded), problems), root, problems, embedded);
   html = bindData(html, root, problems, sources);
   const meta = html.match(/<meta name="components" content="([^"]*)"/);
   const names = meta ? meta[1].split(/[\s,]+/).filter(Boolean) : detect(html, componentsDir);

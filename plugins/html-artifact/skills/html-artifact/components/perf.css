@@ -1,0 +1,41 @@
+/* requires: shell */
+/* enhances: .flame, .waterfall */
+/* Profiles the build draws: <figure class="flame"> (folded stacks or speedscope JSON) and
+   <figure class="waterfall"> (an OTLP or Jaeger trace). Each SVG keeps its natural size so its text
+   stays 12px, and a wide figure scrolls inside its own box. The page needs no JS, because every
+   frame and span carries a <title> that the browser shows on hover. */
+.flame, .waterfall { margin: 24px 0; }
+.flame .scroll, .waterfall .scroll { overflow-x: auto; }
+.flame svg, .waterfall svg { display: block; max-width: none; overflow: visible; }
+.flame text, .waterfall text { font: 12px var(--mono); fill: var(--ink); dominant-baseline: central; pointer-events: none; }
+/* Six categorical colours. Each pairs a fill with an outline, so text on the fill reads in both themes. */
+:is(.flame, .waterfall) .c0 { --tone: var(--sev-low); --tone-bg: var(--sev-low-bg); }
+:is(.flame, .waterfall) .c1 { --tone: var(--sev-high); --tone-bg: var(--sev-high-bg); }
+:is(.flame, .waterfall) .c2 { --tone: var(--sev-good); --tone-bg: var(--sev-good-bg); }
+:is(.flame, .waterfall) .c3 { --tone: var(--sev-q); --tone-bg: var(--sev-q-bg); }
+:is(.flame, .waterfall) .c4 { --tone: var(--sev-med); --tone-bg: var(--sev-med-bg); }
+:is(.flame, .waterfall) .c5 { --tone: var(--ink-3); --tone-bg: var(--bg-sunken); }
+
+.flame .f rect { fill: var(--tone-bg); stroke: var(--tone); stroke-width: .5; }
+.flame .f:hover rect { stroke: var(--ink); stroke-width: 1.5; }
+/* The "other" block's fill is the hatch pattern its SVG defines. */
+.flame .f.other rect { stroke: var(--ink-4); }
+.flame pattern line { stroke: var(--ink-4); stroke-width: 2; }
+.flame .f.focus rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+
+.waterfall .grid { stroke: var(--rule); stroke-width: 1; }
+.waterfall .tick { fill: var(--ink-3); text-anchor: middle; }
+.waterfall .name, .waterfall .dur { fill: var(--ink-2); }
+.waterfall .bar { fill: var(--tone-bg); stroke: var(--tone); stroke-width: 1; }
+.waterfall .crit { fill: var(--tone); }
+.waterfall .err .bar { stroke: var(--sev-crit); stroke-width: 2; }
+.waterfall .err .dur { fill: var(--sev-crit); }
+
+:is(.flame, .waterfall) .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+:is(.flame, .waterfall) .swatch { display: inline-block; width: 16px; height: 10px; margin-right: 6px; vertical-align: middle; border: 1px solid var(--tone, var(--ink-3)); background: var(--tone-bg, transparent); }
+.flame .swatch.other { background: repeating-linear-gradient(45deg, var(--ink-4) 0 2px, transparent 2px 5px); }
+.flame .swatch.focus { background: var(--accent-soft); border: 2px solid var(--accent); }
+.waterfall .swatch.crit { height: 4px; border: 0; background: var(--ink-2); }
+.waterfall .swatch.err { border: 2px solid var(--sev-crit); }
+:is(.flame, .waterfall) .alt { margin-top: 8px; }
+:is(.flame, .waterfall) .alt summary { cursor: pointer; font: 12px var(--mono); color: var(--ink-3); }

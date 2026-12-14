@@ -43,7 +43,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | How does this parameter feel? | `form.playground` | Moving a slider teaches more than a table of values. |
 | How does the answer change with my input? | `div.ask` bound to a `$param` in a `text/source` query | Every bound block re-renders, so the reader explores without a server. |
 | Which of these rows matter? | `div.explorer` with `data-facets` | Facets and search let the reader slice rows themselves. |
-| Where is it slow, or costly? | `figure.flame` · planned P8 — today `figure.chart data-mark="bar"` of the top frames | Width proportional to cost shows the hot path at a glance. |
+| Where is it slow, or costly? | `figure.flame` | Width proportional to cost shows the hot path at a glance. |
 | Is it inside the limit? | `figure.chart data-refs` | A line against its threshold answers yes or no visually. |
 | Where are the hot spots in two dimensions? | `figure.chart data-mark="heat"` | Colour intensity on a grid shows concentration. |
 | Which quadrant is each item in? | `div.quadrant` | Two axes sort items into four actions. |
@@ -257,10 +257,10 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 
 | Scenario | Use | Why |
 |---|---|---|
-| Where CPU time goes | `figure.flame` · planned P8 — today `figure.chart data-mark="bar"` of the top ten frames | Frame width shows cost, and nesting shows the call path. |
-| Where memory goes | `figure.flame` · planned P8 — today `table data-sortable` of allocation sites | Allocation stacks read like CPU stacks. |
-| One request's spans across services | `figure.waterfall` · planned P8 — today `ol.timeline` with span durations | Bars on a shared axis show what ran in parallel. |
-| The critical path of a trace | `figure.waterfall` · planned P8 — today `ol.chain` of the critical spans | The critical path says what to optimise. |
+| Where CPU time goes | `figure.flame` | Frame width shows cost, and nesting shows the call path. |
+| Where memory goes | `figure.flame` with allocation stacks | Allocation stacks read like CPU stacks. |
+| One request's spans across services | `figure.waterfall` | Bars on a shared axis show what ran in parallel. |
+| The critical path of a trace | `figure.waterfall`, which marks the critical path | The critical path says what to optimise. |
 | Latency percentiles over time | `figure.chart data-mark="line"` with p50, p95 and p99 in `data-y` | Three lines show both typical and tail latency. |
 | Latency percentiles as a band | `figure.chart data-bands` | A filled fan shows spread without three loose lines. |
 | Latency distribution over time | `figure.chart data-mark="heat"` | A heatmap shows bimodal latency that percentiles hide. |
@@ -274,7 +274,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Cache hit rate over time | `figure.chart data-mark="line"` | The drop is the incident. |
 | Cold start against warm start | `dl.stats` with both medians and counts | Two numbers need no chart. |
 | Bundle size by module | `figure.chart data-mark="bar"` sorted | The largest module is the first to cut. |
-| Page load timing | `figure.waterfall` · planned P8 — today `figure.chart data-mark="bar"` of phase durations | Phases on a timeline show what blocks rendering. |
+| Page load timing | `figure.waterfall` with each phase as a span | Phases on a timeline show what blocks rendering. |
 | Cloud cost by service | `figure.chart data-mark="bar"` sorted by cost | The top bar is where savings live. |
 | Cost change from last month to this | `table` with service, last month, this month and delta | The delta column explains the bill. |
 | Cost over time by service | `figure.chart data-mark="area" data-series` | Stacked areas show which service drives growth. |
