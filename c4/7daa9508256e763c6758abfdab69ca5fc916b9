@@ -1,0 +1,48 @@
+plugins/html-artifact/skills/html-artifact/components/live.js
+  s_eeae96ce1e9642::t_73b0d69fe96487 1-50
+plugins/html-artifact/tests/data.test.mjs
+  s_eeae96ce1e9642::t_9022c492ee0a68 152-197
+  s_eeae96ce1e9642::t_abbded17e491f9 198-218
+plugins/html-artifact/skills/html-artifact/scripts/data.mjs
+  s_eeae96ce1e9642::t_07b40f1217a94d 17,133-134,143,145,151
+  s_eeae96ce1e9642::t_b010618ae08705 79,91,111-115,119,155-164,172,234-235
+  s_eeae96ce1e9642::t_b8d81b11082a3e 101-102,108-109,175-199,202-207,210-211,214,216,218-225,227-233,236,238-242,244-245
+  s_eeae96ce1e9642::t_0feea8a8c44a34 152-154,173-174
+plugins/html-artifact/skills/html-artifact/scripts/render.mjs
+  s_eeae96ce1e9642::t_e9f7e4356a37af 1-39
+plugins/html-artifact/skills/html-artifact/components/explorer.js
+  s_eeae96ce1e9642::t_ca7c6ccbc47340 263-272
+plugins/html-artifact/skills/html-artifact/scripts/chart.mjs
+  s_eeae96ce1e9642::t_07b40f1217a94d 8
+plugins/html-artifact/skills/html-artifact/scripts/build.mjs
+  s_eeae96ce1e9642::t_ca7c6ccbc47340 23-27,30-32
+plugins/html-artifact/skills/html-artifact/references/components.md
+  s_eeae96ce1e9642::t_31116d81bbe3ca 210-224
+plugins/html-artifact/skills/html-artifact/components/table.js
+  s_eeae96ce1e9642::t_ca7c6ccbc47340 32-33
+plugins/html-artifact/skills/html-artifact/references/types/data.md
+  s_eeae96ce1e9642::t_31116d81bbe3ca 35,38-47
+  s_eeae96ce1e9642::t_cdcaeb151910a1 48
+research/plan-live-data.md
+  s_eeae96ce1e9642::t_64e5aa817ffd32 38-46
+plugins/html-artifact/tests/data-live.test.mjs
+  s_eeae96ce1e9642::t_8531d0f0eca2e3 1-50,53-86
+  s_eeae96ce1e9642::t_2bde3c0636a20b 51-52
+  s_eeae96ce1e9642::t_f29e4e667d88d6 87-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "c47daa9508256e763c6758abfdab69ca5fc916b9",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
