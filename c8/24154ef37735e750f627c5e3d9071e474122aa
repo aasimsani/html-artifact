@@ -1,0 +1,36 @@
+research/demo/p4-zones.src.html
+  s_eeae96ce1e9642::t_e5b547d47f3fa9 12
+  s_eeae96ce1e9642::t_f52b2e79a8a850 1-11,13-132,137-149
+  s_eeae96ce1e9642::t_d89ac44822f6f5 133-136
+plugins/html-artifact/skills/html-artifact/references/visualizations.md
+  s_eeae96ce1e9642::t_b0dd2ffe04717a 34,156,180-182,320
+plugins/html-artifact/skills/html-artifact/SKILL.md
+  s_eeae96ce1e9642::t_30799181141e07 64,163
+plugins/html-artifact/skills/html-artifact/references/components.md
+  s_eeae96ce1e9642::t_30799181141e07 118
+research/demo/p4-zones.html
+  s_eeae96ce1e9642::t_bb90ec33cb3236 10,69-71,771
+  s_eeae96ce1e9642::t_f52b2e79a8a850 1-9,11-14,16-23,56-68,72-89,110-116,141-770,772-846
+  s_eeae96ce1e9642::t_d89ac44822f6f5 24-55,90-109,117-134
+  s_eeae96ce1e9642::t_e5b547d47f3fa9 15
+  s_eeae96ce1e9642::t_46c72a34e5b2a4 135-140
+plugins/html-artifact/skills/html-artifact/references/types/network.md
+  s_eeae96ce1e9642::t_a79a98aeec07cf 13-15,50
+  s_eeae96ce1e9642::t_30799181141e07 1-12,16-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "c824154ef37735e750f627c5e3d9071e474122aa",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
