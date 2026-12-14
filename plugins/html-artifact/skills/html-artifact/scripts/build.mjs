@@ -17,6 +17,7 @@ import { lint, SECRETS, SECRET_FILE, outside } from './lint.mjs';
 import { renderDiagram } from './diagram.mjs';
 import { renderGraph } from './graph.mjs';
 import { renderSequence } from './sequence.mjs';
+import { renderFishbone } from './frameworks.mjs';
 import { bindData } from './data.mjs';
 
 const DEFAULT_DIR = process.env.HTML_ARTIFACT_COMPONENTS
@@ -117,15 +118,19 @@ function fillCode(html, root, problems, embedded) {
   });
 }
 
-// <figure class="diagram"><script type="text/diagram"> , "text/graph"> or "text/sequence"> becomes the SVG that
-// figure.diagram already styles. The caption doubles as the picture's accessible name.
-const RENDER = { diagram: renderDiagram, graph: renderGraph, sequence: renderSequence };
+// A figure.diagram holds a text/diagram, text/graph or text/sequence block. Every other kind sits in a
+// figure whose class names the kind, such as figure.fishbone around text/fishbone. The caption doubles
+// as the picture's accessible name.
+const RENDERERS = { diagram: renderDiagram, graph: renderGraph, sequence: renderSequence, fishbone: renderFishbone };
+const IN_DIAGRAM = new Set(['diagram', 'graph', 'sequence']);
 function drawDiagrams(html, problems) {
-  return html.replace(/(<figure\b[^>]*class="[^"]*\bdiagram\b[^"]*"[^>]*>)([\s\S]*?)<\/figure>/g, (whole, open, body) => {
-    const text = body.match(/<script type="text\/(diagram|graph|sequence)">([\s\S]*?)<\/script>/);
-    if (!text) return whole;
+  return html.replace(/(<figure\b[^>]*class="([^"]*)"[^>]*>)([\s\S]*?)<\/figure>/g, (whole, open, cls, body) => {
+    const text = body.match(/<script type="text\/([\w-]+)">([\s\S]*?)<\/script>/);
+    const classes = cls.split(/\s+/);
+    const render = text && (classes.includes(text[1]) || (classes.includes('diagram') && IN_DIAGRAM.has(text[1]))) && RENDERERS[text[1]];
+    if (!render) return whole;
     const caption = body.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/)?.[1].replace(/<[^>]+>/g, '').trim();
-    const drawn = RENDER[text[1]](text[2], caption || 'Diagram');
+    const drawn = render(text[2], caption || 'Diagram');
     problems.push(...drawn.problems.map(p => `${text[1]}: ${p}`));
     return drawn.svg ? `${open}${body.replace(text[0], () => drawn.svg)}</figure>` : whole;
   });

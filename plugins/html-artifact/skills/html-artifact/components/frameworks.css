@@ -1,0 +1,27 @@
+/* requires: shell */
+/* enhances: .fishbone */
+/* Thinking frameworks. The build draws figure.fishbone from text (scripts/frameworks.mjs) and
+   follows each picture with a details.alt text version, which replaces the picture on a phone. */
+
+.fishbone .scroll { overflow-x: auto; }
+.fishbone .scroll svg { display: block; max-width: none; height: auto; }
+.fishbone text { fill: var(--ink); font: 13px var(--sans); }
+.fishbone .spine { stroke: var(--ink-2); stroke-width: 3; }
+.fishbone .rib-line { stroke: var(--ink-3); stroke-width: 2; }
+.fishbone .twig { stroke: var(--rule-strong); stroke-width: 1.5; fill: none; }
+.fishbone .head rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.fishbone text.problem { font: 600 14px var(--sans); }
+.fishbone text.cat { font: 600 14px var(--sans); fill: var(--accent); }
+.fishbone text.sub { font-size: 12px; fill: var(--ink-2); }
+
+/* The text version is a closed "As text" disclosure on a wide screen, and the whole figure on a phone. */
+.fishbone details.alt { margin-top: 8px; font-size: 14px; }
+.fishbone details.alt > summary { cursor: pointer; font: 12px var(--mono); color: var(--ink-3); }
+.fishbone details.alt details { margin: 8px 0; }
+.fishbone details.alt details > summary { font-weight: 600; cursor: pointer; }
+.fishbone details.alt ul { margin: 4px 0; }
+@media (max-width: 560px) {
+  .fishbone .scroll { display: none; }
+  .fishbone details.alt > summary { display: none; }
+  .fishbone details.alt::details-content { content-visibility: visible; }
+}
