@@ -16,7 +16,8 @@ import { SECRET_FILE, outside } from './lint.mjs';
 import { renderChart } from './chart.mjs';
 import { esc, format, parseFormats, renderTable, renderStats, rowObjects, note } from './render.mjs';
 
-const lit = s => `'${String(s).replace(/'/g, "''")}'`;
+// A param from a number input arrives as a number, and an unset chart selection as null.
+const lit = s => (s === null ? 'NULL' : typeof s === 'number' ? String(s) : `'${String(s).replace(/'/g, "''")}'`);
 const view = from => `CREATE VIEW src AS SELECT * FROM ${lit(from)};`;
 const attach = (path, type) => `ATTACH ${lit(path)} AS src (${type ? `TYPE ${type}, ` : ''}READ_ONLY); USE src;`;
 // A file or script must sit under the root, and a symlink inside the root can still point outside it.
@@ -196,14 +197,24 @@ export function paramDomains(html) {
     (radios[name] ??= []).push({ v: attr(t, 'value'), on: /\schecked\b/.test(t) });
   }
   for (const [name, rs] of Object.entries(radios)) out[name] = { values: rs.map(r => r.v), def: (rs.find(r => r.on) ?? rs[0]).v };
+  // A number, range or text input, or a chart a reader clicks, has open values. Only a refresh = page
+  // source can read one, because the build can't run every value.
+  for (const [t] of html.matchAll(/<input\b(?![^>]*type="(?:radio|checkbox)")[^>]*>/g)) {
+    const name = attr(t, 'name');
+    if (!name || out[name]) continue;
+    const v = attr(t, 'value') ?? '';
+    out[name] = { open: true, def: /type="(?:number|range)"/.test(t) ? (v === '' ? null : Number(v)) : v };
+  }
+  for (const [, name] of html.matchAll(/<figure\b[^>]*\sdata-select="([^"]+)"/g)) out[name] ??= { open: true, def: null };
   return out;
 }
 
 const PARAM = /\$([A-Za-z_]\w*)/g;
 const MAX_VARIANTS = 64;
-const keyOf = (params, combo) => params.map(p => `${p}=${combo[p]}`).join('&');
+// An unset value stays out of the key, so the provenance line shows only the answers that filter.
+const keyOf = (params, combo) => params.filter(p => combo[p] !== null && combo[p] !== undefined).map(p => `${p}=${combo[p]}`).join('&');
 // Every combination of the params' values, as objects.
-const combos = (params, domains) => params.reduce((acc, p) => acc.flatMap(c => domains[p].values.map(v => ({ ...c, [p]: v }))), [{}]);
+const combos = (params, domains) => params.reduce((acc, p) => acc.flatMap(c => (domains[p].open ? [domains[p].def] : domains[p].values).map(v => ({ ...c, [p]: v }))), [{}]);
 
 const SOURCE = /<script type="text\/source" data-id="([^"]+)"[^>]*>([\s\S]*?)<\/script>/g;
 
@@ -234,6 +245,10 @@ export function runSources(html, root, problems, sources, snaps = {}) {
     if (!/^[A-Za-z_]\w*$/.test(id)) return fail('a data-id must be letters, digits and underscores, starting with a letter');
     const missing = params.find(p => !domains[p]);
     if (missing) return fail(`$${missing} has no input named ${missing}. Add a div.ask with data-id="${missing}", a select or a radio group`);
+    const page = spec.refresh === 'page';
+    if (page && spec.from) return fail("refresh = page reads only earlier sources, because a page can't reach files or databases. Read the data in an earlier source and drop the from line");
+    const open = params.find(p => domains[p].open);
+    if (open && !page) return fail(`$${open} comes from an input with open values, so the build can't run every answer. Mark the source refresh = page`);
     const all = combos(params, domains);
     if (all.length > MAX_VARIANTS) return fail(`its params make ${all.length} variants, more than ${MAX_VARIANTS}. Give the inputs fewer values`);
 
@@ -255,10 +270,11 @@ export function runSources(html, root, problems, sources, snaps = {}) {
     const def = keyOf(params, Object.fromEntries(params.map(p => [p, domains[p].def])));
     const snap = { id, from: spec.from, query: spec.query, refresh: spec.refresh || 'build', asof: new Date().toISOString(), columns: result.columns, rows: variants[def] };
     if (params.length) Object.assign(snap, { params, default: def, variants });
+    if (page) snap.reads = upstream;
     sources.push({ id, rows: snap.rows.length, from: spec.from });
     snaps[id] = snap;
     // A snapshot with variants or a server behind it needs the page runtime, which data-live tells the build to inline.
-    const live = params.length || spec.refresh === 'serve';
+    const live = params.length || spec.refresh === 'serve' || page;
     return `<script type="application/json" data-snapshot="${id}"${live ? ' data-live' : ''}>${JSON.stringify(snap).replace(/</g, '\\u003c')}</script>`;
   });
 }

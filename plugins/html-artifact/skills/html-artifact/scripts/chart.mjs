@@ -64,7 +64,7 @@ export function renderChart(snap, { mark, x, y = '', series: by, formats = {}, c
     const sx = v => left + (v / (max || 1)) * (W - left - right);
     const body = rows.map((r, i) => {
       const top = PAD + i * 30, v = r[col[ys[0]]];
-      return `<rect class="bar s0" x="${r1(left)}" y="${top}" width="${r1(sx(v) - left)}" height="22"/>`
+      return `<rect class="bar s0" data-value="${esc(r[col[x]])}" x="${r1(left)}" y="${top}" width="${r1(sx(v) - left)}" height="22"/>`
         + text(left - 8, top + 15, String(r[col[x]]).slice(0, 30), 'tick x', 'end')
         + text(sx(v) + 6, top + 15, fmt(v), 'value');
     }).join('');
