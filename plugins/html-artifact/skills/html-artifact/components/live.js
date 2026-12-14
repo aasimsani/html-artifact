@@ -3,7 +3,8 @@
 // Re-renders every block bound to a source when the reader changes an input that the source's query reads.
 // A build-time source swaps to the variant the build embedded for that answer. A refresh = serve source
 // asks serve.mjs for fresh rows, and a refresh = page source re-runs its query here in DuckDB-WASM over
-// the rows of the sources it reads. Rendering uses the build's own code, which the include line inlines.
+// the rows of the sources it reads. A from = connector source reads the viewer's claude.ai connector when
+// the page is a published artifact. Rendering uses the build's own code, which the include line inlines.
 (() => {
   // @include render.mjs chart.mjs
   const DUCKDB = 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm';
@@ -35,6 +36,16 @@
     serve: 'The server did not answer, so these are the rows from when the page was built.',
     page: 'DuckDB-WASM did not load, so these are the rows from when the page was built.',
   };
+  // A connector error code says what the viewer can do about it. These are the codes the mcp capability documents.
+  const ADVICE = {
+    needs_reauth: s => `Reconnect ${s} in claude.ai Settings → Connectors to see your own rows.`,
+    server_not_connected: s => `${s} isn't connected for you. Check claude.ai Settings → Connectors.`,
+    selection_required: s => `You have more than one ${s} connector. Choose one when Claude asks.`,
+    not_in_manifest: s => `${s} isn't allowed on this page for you.`,
+    blocked_by_policy: s => `${s} isn't available to this page for you.`,
+    approval_required: s => `${s} needs your approval. Claude asks for it when the artifact is open there.`,
+  };
+  const OUTSIDE = 'Open the published page in Claude to load these rows from your own connector. These are the rows saved when the page was built.';
 
   const markBars = () => document.querySelectorAll('figure.chart[data-select]').forEach(fig => {
     fig.querySelector('svg')?.setAttribute('role', 'group');
@@ -44,7 +55,7 @@
     });
   });
 
-  const draw = (snap, rows, key, mode) => {
+  const draw = (snap, rows, key, mode, why) => {
     const view = { ...snap, rows };
     current.set(snap.id, { columns: snap.columns, rows });
     document.querySelectorAll(`[data-source="${snap.id}"]`).forEach(el => {
@@ -72,7 +83,7 @@
     document.querySelectorAll(`[data-note="${snap.id}"] summary`).forEach(s => {
       s.textContent = noteSummary(view, key, mode);
       s.dataset.state = mode || '';
-      s.title = mode === 'stale' ? WHY[snap.refresh] : '';
+      s.title = mode === 'stale' ? why || WHY[snap.refresh] : '';
     });
     markBars();
   };
@@ -90,28 +101,33 @@
   })().catch(e => { db = null; throw e; }));
 
   const sql = v => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
-  const runInPage = async snap => {
+  // One query at a time, because every run replaces the same tables in the one database.
+  let queue = Promise.resolve();
+  const serial = fn => (queue = queue.then(fn, fn));
+  // Each table is a list of row objects. With columns it keeps the build's types, and without them DuckDB infers them.
+  const runQuery = (query, params, tables) => serial(async () => {
     const { instance, conn } = await connect();
-    for (const id of snap.reads) {
-      const t = current.get(id);
-      await instance.registerFileText(`${id}.json`, JSON.stringify(rowObjects({ ...t, columns: t.columns })));
-      const cols = t.columns.map(c => `${sql(c.name)}: ${sql(c.type)}`).join(', ');
-      await conn.query(`CREATE OR REPLACE TABLE ${id} AS SELECT * FROM read_json('${id}.json', format = 'array', columns = {${cols}})`);
+    for (const t of tables) {
+      await instance.registerFileText(`${t.name}.json`, JSON.stringify(t.rows));
+      const typed = t.columns ? `, columns = {${t.columns.map(c => `${sql(c.name)}: ${sql(c.type)}`).join(', ')}}` : '';
+      await conn.query(`CREATE OR REPLACE TABLE ${t.name} AS SELECT * FROM read_json('${t.name}.json', format = 'array'${typed})`);
     }
-    for (const p of snap.params) await conn.query(`SET VARIABLE ${p} = ${sql(value(p))}`);
-    await conn.query(`CREATE OR REPLACE TEMP VIEW __q AS ${snap.query.replace(/\$([A-Za-z_]\w*)/g, (_, k) => `getvariable('${k}')`)}`);
+    for (const p of params) await conn.query(`SET VARIABLE ${p} = ${sql(value(p))}`);
+    await conn.query(`CREATE OR REPLACE TEMP VIEW __q AS ${(query || 'select * from src').replace(/\$([A-Za-z_]\w*)/g, (_, k) => `getvariable('${k}')`)}`);
     const columns = (await conn.query('SELECT column_name, column_type FROM (DESCRIBE __q)')).toArray().map(r => ({ name: r.column_name, type: r.column_type }));
     // to_json gives dates as ISO strings and big integers as numbers, the same shapes the build embeds.
     const rows = (await conn.query('SELECT CAST(to_json(__q) AS VARCHAR) AS j FROM __q')).toArray()
       .map(r => { const o = JSON.parse(r.j); return columns.map(c => o[c.name]); });
     return { columns, rows };
-  };
+  });
+  const runInPage = snap => runQuery(snap.query, snap.params, snap.reads.map(id => ({ name: id, columns: current.get(id).columns, rows: rowObjects(current.get(id)) })));
 
   const refresh = async snap => {
     const want = keyOf(snap);
     const key = snap.refresh === 'page' || want in snap.variants ? want : snap.default;
     if (shown.get(snap.id) === key) return;
     shown.set(snap.id, key);
+    if (snap.connector) return;
     if (snap.refresh !== 'serve' && snap.refresh !== 'page') return draw(snap, snap.variants[key], key);
     const fallback = () => draw(snap, snap.variants[key] ?? snap.rows, key, 'stale');
     if (snap.refresh === 'serve' && !served) return fallback();
@@ -130,6 +146,36 @@
   // Sources run in page order, so a page source reads the rows its earlier sources show now.
   const update = async () => { for (const snap of snaps) if (snap.live) await refresh(snap); };
 
+  // A connector source keeps its saved rows until the viewer's connector answers, then the query re-runs
+  // over the payload, and every page source that reads it runs again.
+  const watchConnectors = async () => {
+    const list = snaps.filter(s => s.connector);
+    if (!list.length) return;
+    const mcp = window.claude?.use ? await window.claude.use('mcp').catch(() => null) : null;
+    if (!mcp) return list.forEach(snap => draw(snap, snap.rows, '', 'stale', OUTSIDE));
+    for (const snap of list) {
+      const { server, tool, input, rows } = snap.connector;
+      let live = false;
+      mcp.watchTool(server, tool, input, async ev => {
+        if (ev.type === 'error') {
+          const advise = ADVICE[ev.error.code];
+          // A denial takes the viewer's rows away. A passing failure keeps the last rows the connector sent.
+          if (advise || !live) { live = false; draw(snap, snap.rows, '', 'stale', advise ? advise(server) : ev.error.message || WHY.serve.replace('The server', server)); }
+          return;
+        }
+        try {
+          const fresh = await runQuery(snap.query, [], [{ name: 'src', rows: pick(ev.result.payload, rows) ?? [] }]);
+          live = true;
+          draw({ ...snap, columns: fresh.columns, asof: new Date(ev.result.cache?.storedAt ?? Date.now()).toISOString() }, fresh.rows, '', 'live');
+          snaps.filter(s => s.reads.includes(snap.id)).forEach(s => shown.delete(s.id));
+          update();
+        } catch {
+          if (!live) draw(snap, snap.rows, '', 'stale', WHY.page);
+        }
+      });
+    }
+  };
+
   const toggle = e => {
     const bar = e.target.closest?.('figure.chart[data-select] rect[data-value]');
     if (!bar || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
@@ -143,5 +189,5 @@
   document.addEventListener('keydown', toggle);
   document.addEventListener('change', update);
   // Saved answers come back while the page loads, and table.js and explorer.js must be listening first.
-  document.addEventListener('DOMContentLoaded', () => { markBars(); update(); });
+  document.addEventListener('DOMContentLoaded', () => { markBars(); update(); watchConnectors(); });
 })();

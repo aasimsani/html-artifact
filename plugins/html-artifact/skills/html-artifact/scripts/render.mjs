@@ -30,6 +30,9 @@ export function renderTable(snap, fmt) {
 // A stats list shows the first row, one stat per column, so the query names each stat with its alias.
 export const renderStats = (snap, fmt) => snap.columns.map((c, i) => `<div><dt>${esc(c.name)}</dt><dd>${esc(format(snap.rows[0]?.[i], fmt[c.name]))}</dd></div>`).join('');
 
+// rows = data.issues names the list of records inside a connector's payload. An empty path is the payload itself.
+export const pick = (payload, path) => (path || '').split('.').filter(Boolean).reduce((o, k) => o?.[k], payload);
+
 export const rowObjects = snap => snap.rows.map(r => Object.fromEntries(snap.columns.map((c, i) => [c.name, r[i]])));
 
 // The provenance line under a bound block: the source, its rows, the variant shown, and when it ran.

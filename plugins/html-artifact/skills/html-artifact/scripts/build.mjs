@@ -172,6 +172,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // The reader should know which files' code and which query results are inside the page before they share it.
   if (embedded.length) console.log(`code from: ${embedded.join(', ')}`);
   if (sources.length) console.log(`data from: ${sources.map(s => `${s.id} (${s.rows} row${s.rows === 1 ? '' : 's'}${s.from ? `, ${s.from}` : ''})`).join(', ')}`);
+  // A published page reaches a connector only after the artifact declares it, so print the declaration.
+  const tools = {};
+  for (const s of sources.filter(s => s.server)) (tools[s.server] ??= new Set()).add(s.tool);
+  if (Object.keys(tools).length) console.log(`capabilities: ${JSON.stringify({ mcp: { servers: Object.entries(tools).map(([server, t]) => ({ server, tools: [...t] })) } })}`);
   // Tell the session receiver, so any open copy of this page reloads itself.
   if (process.env.HTML_ARTIFACT_SUBMIT_URL) {
     await fetch(process.env.HTML_ARTIFACT_SUBMIT_URL.replace('/?', '/built?'), {

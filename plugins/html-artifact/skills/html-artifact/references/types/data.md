@@ -27,6 +27,7 @@ max_rows = 10000
 | `postgres`, `mysql` | `postgres env:ORDERS_DB_URL` | The connection string comes only from an environment variable |
 | `mongo` | `mongo env:MONGO_URL shop.orders` | Needs DuckDB's community extension. When the installed DuckDB has none, use `run` |
 | `run` | `run scripts/churn.py` | Runs the script under `--root` and reads the CSV, JSON or Parquet it prints. Use it for pandas, Polars, an API, or MongoDB |
+| `connector` | `connector` | Reads a claude.ai connector on a published artifact. See "Rows from the reader's connector" |
 | none | | The query reads only earlier sources |
 
 - `query` defaults to `select * from src`. A file, URL or script is the table `src`.
@@ -81,6 +82,31 @@ refresh = page
 - A `refresh = page` source has no `from` line, because a page can't reach files or databases. It reads earlier sources by `data-id`.
 - The page downloads DuckDB-WASM 1.32.0 from jsDelivr, about 7 MB, the first time the reader changes such an input. When it can't load, the blocks keep the build's rows and each note says `stale`.
 - Any other source that reads an open input fails the build, because the build can't run every value.
+
+## Rows from the reader's connector
+
+A page published as a claude.ai artifact can re-read a connector tool with each viewer's own account, so every viewer sees their own rows.
+
+```html
+<script type="text/source" data-id="issues">
+from   = connector
+server = Linear
+tool   = list_issues
+input  = {"team": "ENG"}
+rows   = issues
+sample = data/issues.json
+query  = select state, count(*) as n from src group by 1
+</script>
+```
+
+1. Call the tool yourself with the same input and save its JSON payload as the `sample` file. The build renders the sample, so the page reads correctly before any connector answers.
+2. `server` is the connector's display name and `tool` the exact tool name. `rows` is the dotted path to the list of records in the payload, and it is empty when the payload is the list.
+3. Build. The build prints a `capabilities:` line. Publish the page, then pass that JSON to `declare_capabilities`, or the page can't call the connector.
+
+- Opened outside Claude, the page keeps the sample, and each note says `stale` and tells the reader where the live rows come from.
+- When the connector refuses the viewer, the note names the fix, such as reconnecting it in Settings → Connectors.
+- A connector source can't read `$params`. A later source that reads it must be `refresh = page`, so it re-runs when the connector answers.
+- The sample ships inside the page, so save one that every viewer may see.
 
 ## Avoid
 

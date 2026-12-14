@@ -60,3 +60,10 @@ RED → GREEN → REFACTOR for each cycle, in order.
 - [x] 3. Clicking a bar, or pressing Enter on it, sets the selection, and clicking it again clears it to NULL
 - [x] 4. When DuckDB-WASM can't load, the block keeps its snapshot and the note says it is stale
 - [x] 5. Docs, full suite, and screenshots
+
+### Phase P5 · Connectors
+
+- [x] 1. `from = connector` with `server`, `tool`, `input`, `rows` and `sample` renders the saved sample, and the build prints the `capabilities` declaration (`tests/data-connector.test.mjs`)
+- [x] 2. On a published page, `claude.use("mcp")` and `watchTool` replace the sample with the viewer's rows, run through the query in DuckDB-WASM
+- [x] 3. Each connector error code leaves the sample with a note that names the fix, and a page outside Claude says where live rows come from
+- [x] 4. Docs, full suite, and screenshots
