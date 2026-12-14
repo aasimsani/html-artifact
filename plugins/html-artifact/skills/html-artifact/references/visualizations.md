@@ -31,7 +31,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Who talks to whom, and in what order? | `text/sequence` | Lifelines put time on the vertical axis. |
 | What states can it be in? | `text/graph` with `[*]` for the start and end states and events on the arrows | States as boxes and events as arrows show every allowed move. |
 | What depends on what? | `text/graph`, which layers nodes by depth | Layers by depth show what breaks when a node fails. |
-| What is inside what? | `ul.mindmap` for ideas, `text/diagram` with `zone` lines · planned P4 — today `figure.diagram` with grouped grid rows | Nesting shows containment and boundaries. |
+| What is inside what? | `ul.mindmap` for ideas, `text/diagram` with `zone` lines | Nesting shows containment and boundaries. |
 | How is it structured, top to bottom? | `ul.mindmap`, or a nested list | A tree shows parent and child without a drawing. |
 | Which option should we pick? | `table` with a verdict column, `table.matrix` when criteria have weights | Options in rows and criteria in columns make trade-offs scannable. |
 | What do you need me to decide? | `div.ask` with a `data-default` | The decision sits in the section it changes, with the recommendation selected. |
@@ -153,7 +153,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | A slow query plan | `pre` with the plan, plus `ol.chain` of the costly nodes | The plan is evidence, and the chain explains it. |
 | Data lineage across models | `figure.lineage` · planned P5 — today `figure.diagram` with layered grid rows | Upstream on the left and downstream on the right show the blast radius. |
 | Column-level lineage for one model | `figure.lineage` · planned P5 — today a `table` with source column, transform and target column | The table stays exact when lines would tangle. |
-| A medallion pipeline | `text/diagram` with `zone` lines · planned P4 — today `figure.diagram` with bronze, silver and gold rows | Zones show which layer each table belongs to. |
+| A medallion pipeline | `text/diagram` with `zone` lines | Zones show which layer each table belongs to. |
 | A streaming topology | `figure.diagram` with topics as `[queue]` nodes | Pills for topics and boxes for processors separate data from compute. |
 | Data quality test results | `table.findings`, or `dl.stats` of passed and failed | Failing checks get a row each, with the model they test. |
 | Data freshness by table | `table data-sortable` with last load and SLA | Sorting by staleness finds the broken load. |
@@ -177,9 +177,9 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | A large architecture | One map `figure.diagram` plus one detail diagram per area | Twelve nodes per figure keeps each one legible. |
 | What changed in the architecture | `figure.diagram` with changed nodes marked `[hot]` | Accent colour shows the change against neutral context. |
 | A broken component | `figure.diagram` with the node marked `[problem]` | The crit tone draws the eye to the failure. |
-| A VPC with subnets across availability zones | `text/diagram` with `zone` lines · planned P4 — today `figure.diagram` with one column per zone and a callout listing CIDRs | Nested zones show where each node runs. |
-| A trust boundary | `text/diagram` `zone` with `[boundary]` · planned P4 — today `figure.diagram` with crossing edges marked `[problem]` | Every crossing edge is a place to check authentication. |
-| Kubernetes resources in a namespace | `text/diagram` with `zone` lines · planned P4 — today `figure.diagram` with ingress, service and deployment in one column | The chain from ingress to pod is the common question. |
+| A VPC with subnets across availability zones | `text/diagram` with `zone` lines | Nested zones show where each node runs. |
+| A trust boundary | `text/diagram` `zone` with `[boundary]` | Every crossing edge is a place to check authentication. |
+| Kubernetes resources in a namespace | `text/diagram` with `zone` lines | The chain from ingress to pod is the common question. |
 | Network traffic path with ports | `figure.diagram` with protocol and port as edge labels | "HTTPS 443" on the arrow answers the firewall question. |
 | An IP plan | `table` with VLAN, subnet, gateway and purpose | Address plans are lookup data, not a picture. |
 | Firewall or security group rules | `table data-sortable` with source, destination, port and reason | Rules are rows the reviewer audits one by one. |
@@ -317,7 +317,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Scenario | Use | Why |
 |---|---|---|
 | A threat model | `figure.diagram` with trust boundaries, then `table.findings` of threats | The diagram locates each threat on a flow. |
-| Trust boundaries in a data flow | `text/diagram` `zone` with `[boundary]` · planned P4 — today `figure.diagram` with crossing edges marked `[problem]` | Crossings are where authentication and validation must happen. |
+| Trust boundaries in a data flow | `text/diagram` `zone` with `[boundary]` | Crossings are where authentication and validation must happen. |
 | STRIDE threats by component | `table` with component and one column per STRIDE letter | The grid shows which threat classes have no mitigation. |
 | Vulnerabilities by severity | `dl.stats` by severity, then `table.findings` | Counts first, then the list to fix. |
 | Dependency vulnerabilities | `table data-sortable` with package, severity, fixed version | Sorting by severity ranks the upgrades. |
