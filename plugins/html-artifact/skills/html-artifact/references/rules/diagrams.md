@@ -1,13 +1,13 @@
 # Diagram rules
 
-Use `figure.flow` for a straight chain of up to six steps. For anything with branches, stores, actors or feedback loops, write a text diagram (`script type="text/diagram"`, see `components.md`) and follow the rules below. For a state machine, a dependency graph or more than 12 nodes, write `script type="text/graph"` (see `types/graph.md`), which places the nodes for you. The build lays it out and sizes every box. Hand-draw SVG only for a shape the text can't express, such as a sequence diagram with lifelines or layered bands.
+Use `figure.flow` for a straight chain of up to six steps. For anything with branches, stores, actors or feedback loops, write a text diagram (`script type="text/diagram"`, see `components.md`) and follow the rules below. For a state machine, a dependency graph or more than 12 nodes, write `script type="text/graph"` (see `types/graph.md`), which places the nodes for you. A sequence diagram has its own text block, `script type="text/sequence"` (see `types/sequence.md`). The build lays each one out and sizes every box. Hand-draw SVG only for a shape no text block can express, such as layered bands.
 
 ## Pick the type from the question
 
 | The reader asks… | Draw |
 |---|---|
 | What happens, in what order, through which stages? | Flowchart or data flow, left to right |
-| Who talks to whom, and when? | Sequence diagram: one lifeline per actor, numbered messages, time going down |
+| Who talks to whom, and when? | Sequence diagram (`text/sequence`): one lifeline per actor, numbered messages, time going down |
 | What states can this be in? | State machine: states as rounded boxes, transitions labelled with the event |
 | How does the system fit together? | Architecture map: services, stores, queues, grouped by owner or zone |
 | What depends on what? | Dependency graph, layered by depth, with cycles in the crit tone |

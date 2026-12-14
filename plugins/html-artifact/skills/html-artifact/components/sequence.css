@@ -1,0 +1,34 @@
+/* requires: diagram */
+/* enhances: .sequence */
+/* A sequence diagram the build draws from a text/sequence block: lifelines, activations, numbered
+   messages, frames and notes. The arrow style carries meaning, so the build adds a legend under it. */
+.sequence .part rect, .sequence .part path { fill: var(--bg-elev); stroke: currentColor; stroke-width: 1.5; }
+.sequence .part.external rect { stroke-dasharray: 5 4; }
+.sequence .part.store path { fill: var(--bg-sunken); }
+.sequence .part circle, .sequence .part .figure { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.sequence .part text { font: 600 13px var(--sans); }
+.sequence .life { stroke: var(--rule-strong); stroke-width: 1; stroke-dasharray: 3 4; }
+.sequence .act { fill: var(--bg-sunken); stroke: currentColor; stroke-width: 1.2; }
+.sequence .msg .line { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.sequence .msg.reply .line { stroke-dasharray: 6 4; }
+.sequence .msg .head { fill: currentColor; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.sequence .msg .head.open { fill: none; }
+.sequence .msg circle { fill: var(--ink-2); stroke: none; }
+.sequence .msg text.n { font-size: 12px; fill: var(--bg); }
+.sequence text.label { font-size: 12px; fill: var(--ink-2); }
+/* Labels and conditions cross lifelines and bars, so a halo in the page colour keeps them readable. */
+.sequence .msg text.label, .sequence .frame .cond { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.sequence text.label.self, .sequence .note text, .sequence .frame text, .sequence text.time { text-anchor: start; }
+.sequence text.time { font-size: 12px; fill: var(--ink-3); }
+.sequence .frame rect { fill: none; stroke: var(--rule-strong); stroke-width: 1.2; }
+.sequence .frame .tab { fill: var(--bg-sunken); stroke: var(--rule-strong); stroke-width: 1.2; }
+.sequence .frame .kw { font-weight: 700; font-size: 12px; }
+.sequence .frame .cond { font-size: 12px; fill: var(--ink-2); }
+.sequence .frame .divider { stroke: var(--rule-strong); stroke-dasharray: 4 4; }
+.sequence .note path { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.sequence .note text { fill: var(--ink); }
+.diagram .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.diagram .legend svg { display: inline-block; width: 32px; height: 12px; overflow: visible; }
+.diagram details.alt { margin-top: 8px; font-size: 14px; }
+.diagram details.alt summary { cursor: pointer; color: var(--ink-3); font: 12px var(--mono); }
+.diagram details.alt li.frame, .diagram details.alt li.note { list-style: none; }

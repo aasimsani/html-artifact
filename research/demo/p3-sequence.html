@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="demo-p3-sequence">
+<title>Login and order-read flows — design review</title>
+<style data-component="shell">:root{color-scheme:light;--bg:#fafaf7;--bg-elev:#ffffff;--bg-sunken:#f3f2ed;--rule:#e2e0d6;--rule-strong:#cdcabd;--ink:#1e1d1a;--ink-2:#4a473f;--ink-3:#6f6b60;--ink-4:#a8a496;--accent:#4338ca;--accent-soft:#eef0fb;--sev-crit:#b91c1c;--sev-crit-bg:#fbecec;--sev-high:#b45309;--sev-high-bg:#fdf3e3;--sev-med:#8a6a08;--sev-med-bg:#fbf6dc;--sev-low:#1d4ed8;--sev-low-bg:#e9eefe;--sev-good:#166534;--sev-good-bg:#e3f1e6;--sev-q:#6d28d9;--sev-q-bg:#efe9fb;--diff-add:#dff3df;--diff-add-2:#b8e1b8;--diff-del:#f8d4d4;--diff-del-2:#ecb4b4;--diff-hunk:#e9e8e0;--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--serif:"Newsreader","Source Serif Pro",Charter,Georgia,serif;--shadow:0 8px 28px rgba(30,29,26,.14);}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}}:root[data-theme="dark"]{color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}[data-tone="crit"]{--tone:var(--sev-crit);--tone-bg:var(--sev-crit-bg);}[data-tone="high"]{--tone:var(--sev-high);--tone-bg:var(--sev-high-bg);}[data-tone="med"]{--tone:var(--sev-med);--tone-bg:var(--sev-med-bg);}[data-tone="low"]{--tone:var(--sev-low);--tone-bg:var(--sev-low-bg);}[data-tone="good"]{--tone:var(--sev-good);--tone-bg:var(--sev-good-bg);}[data-tone="q"]{--tone:var(--sev-q);--tone-bg:var(--sev-q-bg);}[data-tone="nit"]{--tone:var(--ink-3);--tone-bg:var(--bg-sunken);}*,*::before,*::after{box-sizing:border-box;}html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:24px;}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);font-feature-settings:"ss01","cv11";}.masthead{max-width:1240px;margin:0 auto;padding:56px 24px 8px;}.page{max-width:1240px;margin:0 auto;padding:0 24px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;}main{min-width:0;}main > section{padding:40px 0;border-top:1px solid var(--rule);}main > section:first-child{border-top:0;padding-top:16px;}nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding-top:16px;font-size:13px;}nav.toc a{display:block;padding:5px 10px;color:var(--ink-3);text-decoration:none;border-left:2px solid var(--rule);line-height:1.35;}nav.toc a:hover{color:var(--ink);}nav.toc a[aria-current="true"]{color:var(--ink);border-left-color:var(--accent);}h1{font:500 clamp(34px,5vw,54px)/1.06 var(--serif);letter-spacing:-.02em;margin:10px 0 18px;text-wrap:balance;}h2{font:500 clamp(26px,3.4vw,36px)/1.12 var(--serif);letter-spacing:-.015em;margin:6px 0 14px;text-wrap:balance;}h3{font:600 17px/1.35 var(--sans);margin:30px 0 8px;}h4{font:600 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:24px 0 8px;}.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0;}.lede{font:400 19px/1.5 var(--serif);color:var(--ink-2);max-width:68ch;margin:0 0 20px;}main p,main li{max-width:72ch;overflow-wrap:break-word;}main ul,main ol{padding-left:1.3em;}main li + li{margin-top:4px;}a{color:var(--accent);text-underline-offset:2px;}strong{font-weight:600;}hr{border:0;border-top:1px solid var(--rule);margin:32px 0;}blockquote{margin:12px 0;padding:2px 16px;max-width:72ch;border-left:3px solid var(--rule-strong);color:var(--ink-2);}code{font:.88em var(--mono);background:var(--bg-sunken);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere;}pre{font:13px/1.55 var(--mono);background:var(--bg-sunken);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:16px 0;overflow-x:auto;max-width:100%;}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal;}table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:16px 0;}th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--rule);}th{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);border-bottom:2px solid var(--rule-strong);}th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;}tbody tr:hover{background:var(--bg-sunken);}svg,img,video{max-width:100%;height:auto;}figure{margin:24px 0;}figcaption{font-size:13px;color:var(--ink-3);margin-top:8px;}[data-theme-toggle]{position:fixed;top:12px;right:12px;z-index:20;font:12px var(--mono);color:var(--ink-2);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:999px;padding:5px 12px;cursor:pointer;}[data-theme-toggle]:hover{color:var(--ink);}:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}@media (max-width:900px){.page{grid-template-columns:minmax(0,1fr);gap:0;}nav.toc{display:none;}.masthead{padding-top:48px;}}@media print{nav.toc,[data-theme-toggle]{display:none;}.page{display:block;}:root{--bg:#fff;--bg-sunken:#f5f5f5;--ink:#000;}main > section{break-inside:avoid-page;}}</style>
+<style data-component="review">main > section{position:relative;}.rv-check{position:absolute;top:40px;right:0;display:flex;gap:6px;align-items:center;font:12px var(--mono);color:var(--ink-3);cursor:pointer;user-select:none;}main > section:first-child > .rv-check{top:16px;}.rv-check input{accent-color:var(--accent);margin:0;}main > section.rv-done > :not(.rv-ui){opacity:.55;}main > section.rv-done > .eyebrow{text-decoration:line-through;}nav.toc a.rv-done::after{content:" ✓";color:var(--sev-good);}.rv-add{margin-top:20px;font:12px var(--mono);color:var(--ink-3);background:none;border:1px dashed var(--rule-strong);border-radius:6px;padding:6px 12px;cursor:pointer;}.rv-add:hover{color:var(--ink);border-color:var(--ink-3);}.rv-form{margin-top:16px;}.rv-editor{display:grid;gap:10px;}.rv-sevs{display:flex;flex-wrap:wrap;gap:6px;}.rv-pill{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-pill[aria-pressed="true"]{background:var(--tone-bg);color:var(--tone);border-color:var(--tone);}.rv-editor textarea,.rv-drawer textarea{width:100%;font:14px/1.5 var(--sans);color:var(--ink);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:6px;padding:8px 10px;resize:vertical;}.rv-actions,.rv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-btn{font:13px var(--sans);padding:5px 12px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);cursor:pointer;}.rv-primary{background:var(--accent);border-color:var(--accent);color:var(--bg);}.rv-danger{color:var(--sev-crit);}.rv-cards:not(:empty){display:grid;gap:10px;margin-top:20px;}.rv-card{border:1px solid var(--rule);border-left:3px solid var(--tone);background:var(--bg-elev);border-radius:6px;padding:10px 12px;font-size:14px;max-width:72ch;}.rv-card.rv-addressed{opacity:.55;}.rv-card.rv-outdated{border-style:dashed;border-left-style:solid;}.rv-card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-spacer{flex:1;}.rv-badge{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--tone);background:var(--tone-bg);padding:1px 7px;border-radius:4px;}.rv-flag{color:var(--ink-3);background:var(--bg-sunken);}.rv-link{font:12px var(--mono);color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;gap:4px;align-items:center;}.rv-link:hover{color:var(--ink);}.rv-quote{margin:8px 0 0;padding:2px 0 2px 10px;border-left:2px solid var(--rule-strong);color:var(--ink-2);font:italic 14px/1.5 var(--serif);}.rv-body{margin-top:6px;white-space:pre-wrap;overflow-wrap:break-word;}mark.rv-mark{background:var(--tone-bg);color:inherit;border-bottom:2px solid var(--tone);padding:0 1px;cursor:pointer;}mark.rv-mark:hover,mark.rv-mark.rv-flash{filter:brightness(.92);}:root[data-theme="dark"] mark.rv-mark:hover,:root[data-theme="dark"] mark.rv-mark.rv-flash{filter:brightness(1.25);}.rv-helper{position:fixed;z-index:40;font:600 12px var(--sans);padding:5px 10px;border-radius:6px;border:0;background:var(--ink);color:var(--bg);box-shadow:var(--shadow);cursor:pointer;}.rv-popover{position:fixed;z-index:41;width:min(380px,calc(100vw - 16px));background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:8px;padding:12px;box-shadow:var(--shadow);}.rv-popover .rv-quote{margin:0 0 10px;max-height:6em;overflow:auto;}.rv-helper[hidden],.rv-popover[hidden]{display:none;}.rv-tray{position:fixed;right:16px;bottom:16px;z-index:30;font:13px var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);box-shadow:var(--shadow);cursor:pointer;}.rv-tray b{margin-left:4px;padding:0 7px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;}.rv-drawer{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(480px,100vw);display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg-elev);border-left:1px solid var(--rule-strong);box-shadow:var(--shadow);transform:translateX(105%);visibility:hidden;transition:transform .2s cubic-bezier(.22,.61,.36,1),visibility 0s .2s;}.rv-drawer.rv-open{transform:none;visibility:visible;transition:transform .2s cubic-bezier(.22,.61,.36,1);}.rv-drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;}.rv-drawer select{font:13px var(--sans);padding:5px 8px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);}.rv-drawer textarea{flex:1;font:12.5px/1.5 var(--mono);resize:none;}.rv-close{border:0;font-size:20px;line-height:1;padding:2px 8px;}@media (max-width:900px){.rv-check{position:static;margin-bottom:8px;}}@media print{.rv-ui:not(.rv-cards){display:none !important;}}.rv-inline{font:12px var(--mono);color:var(--ink-2);display:inline-flex;gap:6px;align-items:center;}.rv-inline input{accent-color:var(--sev-crit);margin:0;}.rv-editor textarea.rv-suggestion{font:13px/1.5 var(--mono);background:var(--bg-sunken);}.rv-suggested{margin:8px 0 0;font-size:12.5px;}.rv-send-status{margin:0;font-size:13px;color:var(--ink-3);flex:1;min-width:160px;}.rv-kinds,.rv-qlabels{display:flex;flex-wrap:wrap;gap:6px;}.rv-kind{font:12px var(--sans);padding:3px 10px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-kind[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);}.rv-qlabel{font:12px var(--mono);padding:2px 9px;border-radius:999px;border:1px dashed var(--rule-strong);background:none;color:var(--ink-3);cursor:pointer;}.rv-qlabel[aria-pressed="true"]{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}.rv-editor textarea[hidden]{display:none;}mark.rv-mark[data-kind="delete"]{text-decoration:line-through;text-decoration-color:var(--sev-crit);}mark.rv-mark[data-kind="replace"]{border-bottom-style:dashed;}.rv-tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);}.rv-tabs button{font:600 13px var(--sans);padding:6px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-3);cursor:pointer;}.rv-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);}.rv-list{display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;}.rv-list[hidden],.rv-export[hidden]{display:none;}.rv-export{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;}.rv-list-item{display:grid;gap:3px;text-align:left;font:14px/1.4 var(--sans);color:var(--ink);padding:8px 10px;border:1px solid var(--rule);border-left:3px solid var(--tone);border-radius:6px;background:var(--bg);cursor:pointer;}.rv-list-item small{font:12px var(--mono);color:var(--ink-3);}.rv-list-item q{font:italic 14px var(--serif);color:var(--ink-2);}.rv-list-item .rv-badge{justify-self:start;}.rv-list-body{white-space:pre-wrap;}.rv-empty{color:var(--ink-3);font-size:14px;}.rv-general{align-self:flex-start;}.rv-notice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:var(--shadow);}.rv-changed-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 10px;padding:6px 10px;border-radius:6px;font-size:13px;color:var(--sev-high);background:var(--sev-high-bg);}.rv-diff{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;font-size:14px;line-height:1.6;background:var(--bg-elev);}.rv-diff[hidden]{display:none;}.rv-diff ins{text-decoration:none;background:var(--diff-add-2);}.rv-diff del{background:var(--diff-del-2);}.rv-tray{transition:opacity .15s,transform .15s;}.rv-tray.rv-tucked{opacity:0;transform:translateY(12px);pointer-events:none;}</style>
+<style data-component="diagram">.flow > ol{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;}.flow > ol + ol{margin-top:20px;}main .flow li{--gap:56px;position:relative;flex:1 1 0;min-width:0;max-width:none;margin:0 0 0 var(--gap);padding:10px 12px;font:600 14px/1.3 var(--sans);overflow-wrap:anywhere;background:var(--tone-bg,var(--bg-elev));border:1px solid var(--tone,var(--rule-strong));border-radius:6px;}main .flow li:first-child{margin-left:0;}main .flow li[data-label]{--gap:112px;}.flow > ol:has(li[data-label]){padding-top:16px;}.flow li small{display:block;margin-top:4px;font:400 12px/1.4 var(--mono);color:var(--ink-3);}.flow li + li::before{content:"→";position:absolute;left:calc(-1 * var(--gap));width:var(--gap);top:50%;transform:translateY(-50%);text-align:center;font:20px/1 var(--sans);color:var(--ink-3);}.flow li[data-label]::after{content:attr(data-label);position:absolute;left:calc(-1 * var(--gap));width:var(--gap);bottom:calc(50% + 12px);box-sizing:border-box;padding:0 4px;text-align:center;font:12px/1.2 var(--mono);color:var(--ink-2);overflow-wrap:anywhere;}@media (max-width:700px){.flow > ol{flex-direction:column;}main .flow li{margin:40px 0 0;}main .flow li:first-child{margin-top:0;}.flow li + li::before{content:"↓";left:0;top:-32px;width:24px;transform:none;}.flow li[data-label]::after{left:28px;top:-28px;bottom:auto;width:auto;padding:0;text-align:left;}}.diagram{margin:24px 0;}.diagram svg{display:block;width:100%;height:auto;color:var(--ink-2);overflow:visible;}.diagram .node rect,.diagram .node path,.diagram .node ellipse,.diagram .node circle,.diagram .node polygon{fill:var(--bg-elev);stroke:currentColor;stroke-width:1.5;}.diagram .node.hot rect,.diagram .node.hot path,.diagram .node.hot ellipse{fill:var(--accent-soft);stroke:var(--accent);}.diagram .node.problem rect,.diagram .node.problem path,.diagram .node.problem ellipse{fill:var(--sev-crit-bg);stroke:var(--sev-crit);}.diagram .node.external rect,.diagram .node.external path{stroke-dasharray:5 4;}.diagram .node.store path,.diagram .node.store ellipse{fill:var(--bg-sunken);}.diagram .node[data-tone] rect,.diagram .node[data-tone] path{fill:var(--tone-bg);stroke:var(--tone);}.diagram .node[data-detail]{cursor:pointer;}.diagram .node[data-detail]:focus{outline:none;}.diagram .node[data-detail]:focus-visible rect,.diagram .node[data-detail]:focus-visible path,.diagram .node.open rect,.diagram .node.open path{stroke-width:3;}.diagram text{font:13px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:middle;}.diagram text.sub{fill:var(--ink-3);font-size:12px;}.diagram .edge{fill:none;stroke:currentColor;stroke-width:1.5;}.diagram .edge.async{stroke-dasharray:6 4;}.diagram .edge.fallback{stroke-dasharray:2 4;}.diagram .edge.hot{stroke:var(--accent);stroke-width:2.5;}.diagram .edge.problem{stroke:var(--sev-crit);}.diagram .label rect{fill:var(--bg-elev);stroke:none;}.diagram .label text{fill:var(--ink-2);font-size:12px;}.diagram .arrowhead{fill:currentColor;}.diagram .detail{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0;font-size:14px;max-width:72ch;}.diagram .detail b{display:block;font:600 12px var(--mono);text-transform:uppercase;color:var(--accent);}.diagram .tools{display:flex;gap:8px;margin-top:6px;}.diagram .copy-svg{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.diagram .scroll{overflow-x:auto;}.diagram .scroll svg{width:auto;max-width:none;}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:var(--ink-3);}.diagram .fo{box-sizing:border-box;width:100%;height:100%;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;font:600 13px/1.25 var(--sans);color:var(--ink);overflow-wrap:anywhere;overflow:hidden;}.diagram .fo small{font:400 12px/1.3 var(--mono);color:var(--ink-3);}</style>
+<style data-component="sequence">.sequence .part rect,.sequence .part path{fill:var(--bg-elev);stroke:currentColor;stroke-width:1.5;}.sequence .part.external rect{stroke-dasharray:5 4;}.sequence .part.store path{fill:var(--bg-sunken);}.sequence .part circle,.sequence .part .figure{fill:none;stroke:currentColor;stroke-width:1.5;}.sequence .part text{font:600 13px var(--sans);}.sequence .life{stroke:var(--rule-strong);stroke-width:1;stroke-dasharray:3 4;}.sequence .act{fill:var(--bg-sunken);stroke:currentColor;stroke-width:1.2;}.sequence .msg .line{fill:none;stroke:currentColor;stroke-width:1.5;}.sequence .msg.reply .line{stroke-dasharray:6 4;}.sequence .msg .head{fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.sequence .msg .head.open{fill:none;}.sequence .msg circle{fill:var(--ink-2);stroke:none;}.sequence .msg text.n{font-size:12px;fill:var(--bg);}.sequence text.label{font-size:12px;fill:var(--ink-2);}.sequence .msg text.label,.sequence .frame .cond{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;}.sequence text.label.self,.sequence .note text,.sequence .frame text,.sequence text.time{text-anchor:start;}.sequence text.time{font-size:12px;fill:var(--ink-3);}.sequence .frame rect{fill:none;stroke:var(--rule-strong);stroke-width:1.2;}.sequence .frame .tab{fill:var(--bg-sunken);stroke:var(--rule-strong);stroke-width:1.2;}.sequence .frame .kw{font-weight:700;font-size:12px;}.sequence .frame .cond{font-size:12px;fill:var(--ink-2);}.sequence .frame .divider{stroke:var(--rule-strong);stroke-dasharray:4 4;}.sequence .note path{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2;}.sequence .note text{fill:var(--ink);}.diagram .legend span{display:inline-flex;align-items:center;gap:6px;}.diagram .legend svg{display:inline-block;width:32px;height:12px;overflow:visible;}.diagram details.alt{margin-top:8px;font-size:14px;}.diagram details.alt summary{cursor:pointer;color:var(--ink-3);font:12px var(--mono);}.diagram details.alt li.frame,.diagram details.alt li.note{list-style:none;}</style>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Design review · checkout web app · 2026-12-14</p>
+  <h1>The login flow is safe to ship, because the web app checks state before it spends the code. The order read needs a bounded retry, since one slow Postgres call can now hold a request for 900ms.</h1>
+  <p class="lede">Four sequence diagrams below come from text blocks in this page. The build draws the lifelines, activations, frames and notes, and each figure has a text version for screen readers and phones.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="login">
+  <p class="eyebrow">01 · Login</p>
+  <h2>The web app exchanges the code only after the state check passes.</h2>
+  <p>The browser starts a PKCE login, and the auth server redirects back with a one-time code. Message 6 is the state check, which stops a forged callback before the web app spends the code. When the verifier is wrong, the auth server answers 400 and the user signs in again.</p>
+  <figure class="diagram"><div class="scroll"><svg class="sequence" viewBox="0 0 772 682" width="772" height="682" role="img" aria-label="The OAuth code exchange with PKCE, from the first redirect to the session cookie.">
+<line class="life" x1="80" y1="60" x2="80" y2="658"/>
+<line class="life" x1="309" y1="60" x2="309" y2="658"/>
+<line class="life" x1="560" y1="60" x2="560" y2="658"/>
+<line class="life" x1="692" y1="60" x2="692" y2="658"/>
+<rect class="act" x="304" y="104" width="10" height="38"/>
+<rect class="act" x="555" y="180" width="10" height="38"/>
+<rect class="act" x="309" y="298" width="10" height="16"/>
+<rect class="act" x="555" y="344" width="10" height="66"/>
+<rect class="act" x="687" y="448" width="10" height="38"/>
+<rect class="act" x="304" y="256" width="10" height="268"/>
+<rect class="act" x="555" y="538" width="10" height="48"/>
+<rect class="act" x="304" y="538" width="10" height="86"/>
+<g class="frame"><rect x="297" y="362" width="407" height="284"/><path class="tab" d="M297,362 h37.6 v12 l-6,6 h-31.6 z"/><text class="kw" x="305" y="371">alt</text><text class="cond" x="342.6" y="371">[verifier ok]</text><line class="divider" x1="297" y1="542" x2="704" y2="542"/><text class="cond" x="305" y="554">[bad code]</text></g>
+<g class="msg sync" data-n="1"><path class="line" d="M80,104 L304,104"/><path class="head" d="M304,104 l-9,-4.5 v9 z"/><circle cx="92" cy="104" r="9"/><text class="n" x="92" y="104">1</text><text class="label" x="192" y="88">GET /login</text></g>
+<g class="msg reply" data-n="2"><path class="line" d="M304,142 L80,142"/><path class="head open" d="M89,137.5 L80,142 L89,146.5"/><circle cx="292" cy="142" r="9"/><text class="n" x="292" y="142">2</text><text class="label" x="192" y="126">302 to /authorize</text></g>
+<g class="msg sync" data-n="3"><path class="line" d="M80,180 L555,180"/><path class="head" d="M555,180 l-9,-4.5 v9 z"/><circle cx="92" cy="180" r="9"/><text class="n" x="92" y="180">3</text><text class="label" x="317.5" y="164">GET /authorize?code_challenge</text></g>
+<g class="msg reply" data-n="4"><path class="line" d="M555,218 L80,218"/><path class="head open" d="M89,213.5 L80,218 L89,222.5"/><circle cx="543" cy="218" r="9"/><text class="n" x="543" y="218">4</text><text class="label" x="317.5" y="202">302 /callback?code</text></g>
+<g class="msg sync" data-n="5"><path class="line" d="M80,256 L304,256"/><path class="head" d="M304,256 l-9,-4.5 v9 z"/><circle cx="92" cy="256" r="9"/><text class="n" x="92" y="256">5</text><text class="label" x="192" y="240">GET /callback?code&amp;state</text></g>
+<g class="msg sync" data-n="6"><path class="line" d="M314,280 L342,280 L342,304 L319,304"/><path class="head" d="M319,304 l9,-4.5 v9 z"/><circle cx="326" cy="280" r="9"/><text class="n" x="326" y="280">6</text><text class="label self" x="352" y="292">check state</text></g>
+<g class="msg sync" data-n="7"><path class="line" d="M314,344 L555,344"/><path class="head" d="M555,344 l-9,-4.5 v9 z"/><circle cx="326" cy="344" r="9"/><text class="n" x="326" y="344">7</text><text class="label" x="434.5" y="328">POST /token code + verifier</text></g>
+<g class="msg reply" data-n="8"><path class="line" d="M555,410 L314,410"/><path class="head open" d="M323,405.5 L314,410 L323,414.5"/><circle cx="543" cy="410" r="9"/><text class="n" x="543" y="410">8</text><text class="label" x="434.5" y="394">access + refresh token</text></g>
+<g class="msg sync" data-n="9"><path class="line" d="M314,448 L687,448"/><path class="head" d="M687,448 l-9,-4.5 v9 z"/><circle cx="326" cy="448" r="9"/><text class="n" x="326" y="448">9</text><text class="label" x="500.5" y="432">GET /me (Bearer)</text></g>
+<g class="msg reply" data-n="10"><path class="line" d="M687,486 L314,486"/><path class="head open" d="M323,481.5 L314,486 L323,490.5"/><circle cx="675" cy="486" r="9"/><text class="n" x="675" y="486">10</text><text class="label" x="500.5" y="470">200 profile</text></g>
+<g class="msg reply" data-n="11"><path class="line" d="M304,524 L80,524"/><path class="head open" d="M89,519.5 L80,524 L89,528.5"/><circle cx="292" cy="524" r="9"/><text class="n" x="292" y="524">11</text><text class="label" x="192" y="508">set session, 302 /</text></g>
+<g class="msg reply" data-n="12"><path class="line" d="M555,586 L314,586"/><path class="head open" d="M323,581.5 L314,586 L323,590.5"/><circle cx="543" cy="586" r="9"/><text class="n" x="543" y="586">12</text><text class="label" x="434.5" y="570">400 invalid_grant</text></g>
+<g class="msg reply" data-n="13"><path class="line" d="M304,624 L80,624"/><path class="head open" d="M89,619.5 L80,624 L89,628.5"/><circle cx="292" cy="624" r="9"/><text class="n" x="292" y="624">13</text><text class="label" x="192" y="608">401 sign in again</text></g>
+<g class="part actor"><rect x="32" y="24" width="96" height="36" rx="6"/><circle cx="46" cy="34" r="4"/><path class="figure" d="M46,38 v10 l-5,7 M46,48 l5,7 M40,42 h12"/><text x="88" y="42">Browser</text></g>
+<g class="part"><rect x="261" y="24" width="96" height="36" rx="6"/><text x="309" y="42">Web app</text></g>
+<g class="part external"><rect x="508" y="24" width="104" height="36" rx="6"/><text x="560" y="42">Auth server</text></g>
+<g class="part"><rect x="636.5" y="24" width="111" height="36" rx="6"/><text x="692" y="42">Resource API</text></g>
+</svg></div><div class="legend"><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg sync"><path class="line" d="M2,6 H30"/><path class="head" d="M30,6 l-9,-4.5 v9 z"/></g></svg>call, which opens an activation</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg reply"><path class="line" d="M2,6 H30"/><path class="head open" d="M21,1.5 L30,6 L21,10.5"/></g></svg>reply, which closes the activation</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="part external"><rect x="2" y="1" width="28" height="10" rx="2"/></g></svg>external system</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="part actor"><circle cx="16" cy="3" r="2"/><path class="figure" d="M16,5 v3 l-3,3 M16,8 l3,3 M13,6.5 h6"/></g></svg>person</span></div><details class="alt"><summary>As text</summary><ol><li value="1">Browser → Web app: GET /login</li><li value="2">Web app → Browser (reply): 302 to /authorize</li><li value="3">Browser → Auth server: GET /authorize?code_challenge</li><li value="4">Auth server → Browser (reply): 302 /callback?code</li><li value="5">Browser → Web app: GET /callback?code&amp;state</li><li value="6">Web app → Web app: check state</li><li value="7">Web app → Auth server: POST /token code + verifier</li><li class="frame"><b>alt [verifier ok]</b><ol><li value="8">Auth server → Web app (reply): access + refresh token</li><li value="9">Web app → Resource API: GET /me (Bearer)</li><li value="10">Resource API → Web app (reply): 200 profile</li><li value="11">Web app → Browser (reply): set session, 302 /</li></ol><b>else [bad code]</b><ol><li value="12">Auth server → Web app (reply): 400 invalid_grant</li><li value="13">Web app → Browser (reply): 401 sign in again</li></ol></li></ol></details><figcaption>The OAuth code exchange with PKCE, from the first redirect to the session cookie.</figcaption></figure>
+</section>
+
+<section id="orders">
+  <p class="eyebrow">02 · Order read</p>
+  <h2>A cache miss retries Postgres up to three times, so the worst read takes about 900ms.</h2>
+  <p>The Orders API reads Redis first. On a miss it queries Postgres with a 100ms backoff between tries, then writes the row back to Redis without waiting for the write. The note marks the window where a reader can see a stale order.</p>
+  <figure class="diagram"><div class="scroll"><svg class="sequence" viewBox="0 0 702 458" width="702" height="458" role="img" aria-label="An order read that misses the cache and retries the database.">
+<line class="life" x1="80" y1="60" x2="80" y2="434"/>
+<line class="life" x1="237" y1="60" x2="237" y2="434"/>
+<line class="life" x1="510" y1="60" x2="510" y2="434"/>
+<line class="life" x1="630" y1="60" x2="630" y2="434"/>
+<rect class="act" x="505" y="142" width="10" height="38"/>
+<rect class="act" x="625" y="246" width="10" height="38"/>
+<rect class="act" x="232" y="104" width="10" height="308"/>
+<g class="frame"><rect x="225" y="198" width="417" height="108"/><path class="tab" d="M225,198 h44.8 v12 l-6,6 h-38.8 z"/><text class="kw" x="233" y="207">loop</text><text class="cond" x="277.8" y="207">[up to 3 tries, 100ms backoff]</text></g>
+<g class="msg sync" data-n="1"><path class="line" d="M80,104 L232,104"/><path class="head" d="M232,104 l-9,-4.5 v9 z"/><circle cx="92" cy="104" r="9"/><text class="n" x="92" y="104">1</text><text class="label" x="156" y="88">GET /orders/42</text></g>
+<g class="msg sync" data-n="2"><path class="line" d="M242,142 L505,142"/><path class="head" d="M505,142 l-9,-4.5 v9 z"/><circle cx="254" cy="142" r="9"/><text class="n" x="254" y="142">2</text><text class="label" x="373.5" y="126">GET order:42</text></g>
+<g class="msg reply" data-n="3"><path class="line" d="M505,180 L242,180"/><path class="head open" d="M251,175.5 L242,180 L251,184.5"/><circle cx="493" cy="180" r="9"/><text class="n" x="493" y="180">3</text><text class="label" x="373.5" y="164">nil (miss)</text></g>
+<g class="msg sync" data-n="4"><path class="line" d="M242,246 L625,246"/><path class="head" d="M625,246 l-9,-4.5 v9 z"/><circle cx="254" cy="246" r="9"/><text class="n" x="254" y="246">4</text><text class="label" x="433.5" y="230">SELECT order 42</text></g>
+<g class="msg reply" data-n="5"><path class="line" d="M625,284 L242,284"/><path class="head open" d="M251,279.5 L242,284 L251,288.5"/><circle cx="613" cy="284" r="9"/><text class="n" x="613" y="284">5</text><text class="label" x="433.5" y="268">timeout / row</text></g>
+<g class="msg async" data-n="6"><path class="line" d="M242,334 L510,334"/><path class="head open" d="M501,329.5 L510,334 L501,338.5"/><circle cx="254" cy="334" r="9"/><text class="n" x="254" y="334">6</text><text class="label" x="376" y="318">SET order:42 EX 300</text></g>
+<g class="note"><path d="M250,354 h217 l8,8 v16 h-225 z"/><text class="label" x="258" y="366">stale reads possible for 300s</text></g>
+<g class="msg reply" data-n="7"><path class="line" d="M232,412 L80,412"/><path class="head open" d="M89,407.5 L80,412 L89,416.5"/><circle cx="220" cy="412" r="9"/><text class="n" x="220" y="412">7</text><text class="label" x="156" y="396">200 order</text></g>
+<g class="part"><rect x="32" y="24" width="96" height="36" rx="6"/><text x="80" y="42">Client</text></g>
+<g class="part"><rect x="189" y="24" width="96" height="36" rx="6"/><text x="237" y="42">Orders API</text></g>
+<g class="part store"><path d="M462,30 a48,6 0 0 1 96,0 v24 a48,6 0 0 1 -96,0 z M462,30 a48,6 0 0 0 96,0"/><text x="510" y="45">Redis</text></g>
+<g class="part store"><path d="M582,30 a48,6 0 0 1 96,0 v24 a48,6 0 0 1 -96,0 z M582,30 a48,6 0 0 0 96,0"/><text x="630" y="45">Postgres</text></g>
+</svg></div><div class="legend"><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg sync"><path class="line" d="M2,6 H30"/><path class="head" d="M30,6 l-9,-4.5 v9 z"/></g></svg>call, which opens an activation</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg async"><path class="line" d="M2,6 H30"/><path class="head open" d="M21,1.5 L30,6 L21,10.5"/></g></svg>async message</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg reply"><path class="line" d="M2,6 H30"/><path class="head open" d="M21,1.5 L30,6 L21,10.5"/></g></svg>reply, which closes the activation</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="part store"><path d="M4,3 a12,2 0 0 1 24,0 v6 a12,2 0 0 1 -24,0 z"/></g></svg>data store</span></div><details class="alt"><summary>As text</summary><ol><li value="1">Client → Orders API: GET /orders/42</li><li value="2">Orders API → Redis: GET order:42</li><li value="3">Redis → Orders API (reply): nil (miss)</li><li class="frame"><b>loop [up to 3 tries, 100ms backoff]</b><ol><li value="4">Orders API → Postgres: SELECT order 42</li><li value="5">Postgres → Orders API (reply): timeout / row</li></ol></li><li value="6">Orders API → Redis (async): SET order:42 EX 300</li><li class="note">Note on Orders API: stale reads possible for 300s</li><li value="7">Orders API → Client (reply): 200 order</li></ol></details><figcaption>An order read that misses the cache and retries the database.</figcaption></figure>
+</section>
+
+<section id="checkout">
+  <p class="eyebrow">03 · Checkout</p>
+  <h2>Checkout reserves stock and charges the card in parallel, and it skips the fraud check for saved cards.</h2>
+  <p>The two parallel branches share no state, so either can fail first. The optional fraud check runs inside the payment branch, and the note across both services records the shared idempotency key.</p>
+  <figure class="diagram"><div class="scroll"><svg class="sequence" viewBox="0 0 740 648" width="740" height="648" role="img" aria-label="Checkout runs the stock reservation and the charge in parallel.">
+<line class="life" x1="88" y1="60" x2="88" y2="624"/>
+<line class="life" x1="281" y1="60" x2="281" y2="624"/>
+<line class="life" x1="497" y1="60" x2="497" y2="624"/>
+<line class="life" x1="668" y1="60" x2="668" y2="624"/>
+<rect class="act" x="281" y="146" width="10" height="16"/>
+<rect class="act" x="492" y="220" width="10" height="38"/>
+<rect class="act" x="663" y="348" width="10" height="38"/>
+<rect class="act" x="663" y="436" width="10" height="38"/>
+<rect class="act" x="276" y="104" width="10" height="498"/>
+<g class="frame"><rect x="261" y="172" width="427" height="324"/><path class="tab" d="M261,172 h37.6 v12 l-6,6 h-31.6 z"/><text class="kw" x="269" y="181">par</text><text class="cond" x="306.6" y="181"></text><line class="divider" x1="261" y1="276" x2="688" y2="276"/></g>
+<g class="frame"><rect x="269" y="300" width="411" height="108"/><path class="tab" d="M269,300 h37.6 v12 l-6,6 h-31.6 z"/><text class="kw" x="277" y="309">opt</text><text class="cond" x="314.6" y="309">[new card]</text></g>
+<g class="msg sync" data-n="1"><path class="line" d="M88,104 L276,104"/><path class="head" d="M276,104 l-9,-4.5 v9 z"/><circle cx="100" cy="104" r="9"/><text class="n" x="100" y="104">1</text><text class="label" x="182" y="88">POST /checkout</text></g>
+<g class="msg sync" data-n="2"><path class="line" d="M286,128 L314,128 L314,152 L291,152"/><path class="head" d="M291,152 l9,-4.5 v9 z"/><circle cx="298" cy="128" r="9"/><text class="n" x="298" y="128">2</text><text class="label self" x="324" y="140">build idempotency key</text></g>
+<g class="msg sync" data-n="3"><path class="line" d="M286,220 L492,220"/><path class="head" d="M492,220 l-9,-4.5 v9 z"/><circle cx="298" cy="220" r="9"/><text class="n" x="298" y="220">3</text><text class="label" x="389" y="204">reserve 2 items</text></g>
+<g class="msg reply" data-n="4"><path class="line" d="M492,258 L286,258"/><path class="head open" d="M295,253.5 L286,258 L295,262.5"/><circle cx="480" cy="258" r="9"/><text class="n" x="480" y="258">4</text><text class="label" x="389" y="242">reserved</text></g>
+<g class="msg sync" data-n="5"><path class="line" d="M286,348 L663,348"/><path class="head" d="M663,348 l-9,-4.5 v9 z"/><circle cx="298" cy="348" r="9"/><text class="n" x="298" y="348">5</text><text class="label" x="474.5" y="332">fraud score</text></g>
+<g class="msg reply" data-n="6"><path class="line" d="M663,386 L286,386"/><path class="head open" d="M295,381.5 L286,386 L295,390.5"/><circle cx="651" cy="386" r="9"/><text class="n" x="651" y="386">6</text><text class="label" x="474.5" y="370">score 12</text></g>
+<g class="msg sync" data-n="7"><path class="line" d="M286,436 L663,436"/><path class="head" d="M663,436 l-9,-4.5 v9 z"/><circle cx="298" cy="436" r="9"/><text class="n" x="298" y="436">7</text><text class="label" x="474.5" y="420">charge 48.00 GBP</text></g>
+<g class="msg reply" data-n="8"><path class="line" d="M663,474 L286,474"/><path class="head open" d="M295,469.5 L286,474 L295,478.5"/><circle cx="651" cy="474" r="9"/><text class="n" x="651" y="474">8</text><text class="label" x="474.5" y="458">charged</text></g>
+<g class="note"><path d="M477,506 h203 l8,8 v16 h-211 z"/><text class="label" x="485" y="518">both calls carry key ck_7f3</text></g>
+<g class="msg async" data-n="9"><path class="line" d="M276,564 L88,564"/><path class="head open" d="M97,559.5 L88,564 L97,568.5"/><circle cx="264" cy="564" r="9"/><text class="n" x="264" y="564">9</text><text class="label" x="182" y="548">order.created event</text></g>
+<g class="msg reply" data-n="10"><path class="line" d="M276,602 L88,602"/><path class="head open" d="M97,597.5 L88,602 L97,606.5"/><circle cx="264" cy="602" r="9"/><text class="n" x="264" y="602">10</text><text class="label" x="182" y="586">201 order 9913</text></g>
+<g class="part"><rect x="40" y="24" width="96" height="36" rx="6"/><text x="88" y="42">Web app</text></g>
+<g class="part"><rect x="233" y="24" width="96" height="36" rx="6"/><text x="281" y="42">Checkout</text></g>
+<g class="part"><rect x="449" y="24" width="96" height="36" rx="6"/><text x="497" y="42">Inventory</text></g>
+<g class="part external"><rect x="620" y="24" width="96" height="36" rx="6"/><text x="668" y="42">Payments</text></g>
+</svg></div><div class="legend"><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg sync"><path class="line" d="M2,6 H30"/><path class="head" d="M30,6 l-9,-4.5 v9 z"/></g></svg>call, which opens an activation</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg async"><path class="line" d="M2,6 H30"/><path class="head open" d="M21,1.5 L30,6 L21,10.5"/></g></svg>async message</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg reply"><path class="line" d="M2,6 H30"/><path class="head open" d="M21,1.5 L30,6 L21,10.5"/></g></svg>reply, which closes the activation</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="part external"><rect x="2" y="1" width="28" height="10" rx="2"/></g></svg>external system</span></div><details class="alt"><summary>As text</summary><ol><li value="1">Web app → Checkout: POST /checkout</li><li value="2">Checkout → Checkout: build idempotency key</li><li class="frame"><b>par</b><ol><li value="3">Checkout → Inventory: reserve 2 items</li><li value="4">Inventory → Checkout (reply): reserved</li></ol><b>and</b><ol><li class="frame"><b>opt [new card]</b><ol><li value="5">Checkout → Payments: fraud score</li><li value="6">Payments → Checkout (reply): score 12</li></ol></li><li value="7">Checkout → Payments: charge 48.00 GBP</li><li value="8">Payments → Checkout (reply): charged</li></ol></li><li class="note">Note on Inventory and Payments: both calls carry key ck_7f3</li><li value="9">Checkout → Web app (async): order.created event</li><li value="10">Checkout → Web app (reply): 201 order 9913</li></ol></details><figcaption>Checkout runs the stock reservation and the charge in parallel.</figcaption></figure>
+</section>
+
+<section id="call">
+  <p class="eyebrow">04 · Call setup</p>
+  <h2>The SIP call rings 120ms after the INVITE and connects at 2.4 seconds.</h2>
+  <p>A time prefix on each message prints a time column, which is how telecom call flows are usually read. The proxy forwards each request and each response unchanged.</p>
+  <figure class="diagram"><div class="scroll"><svg class="sequence" viewBox="0 0 492 378" width="492" height="378" role="img" aria-label="A SIP INVITE ladder with times from the packet capture.">
+<line class="life" x1="143" y1="60" x2="143" y2="354"/>
+<line class="life" x1="279" y1="60" x2="279" y2="354"/>
+<line class="life" x1="415" y1="60" x2="415" y2="354"/>
+<rect class="act" x="410" y="142" width="10" height="38"/>
+<rect class="act" x="274" y="104" width="10" height="190"/>
+<g class="msg sync" data-n="1"><path class="line" d="M143,104 L274,104"/><path class="head" d="M274,104 l-9,-4.5 v9 z"/><circle cx="155" cy="104" r="9"/><text class="n" x="155" y="104">1</text><text class="time" x="24" y="104">0ms</text><text class="label" x="208.5" y="88">INVITE</text></g>
+<g class="msg sync" data-n="2"><path class="line" d="M284,142 L410,142"/><path class="head" d="M410,142 l-9,-4.5 v9 z"/><circle cx="296" cy="142" r="9"/><text class="n" x="296" y="142">2</text><text class="time" x="24" y="142">4ms</text><text class="label" x="347" y="126">INVITE</text></g>
+<g class="msg reply" data-n="3"><path class="line" d="M410,180 L284,180"/><path class="head open" d="M293,175.5 L284,180 L293,184.5"/><circle cx="398" cy="180" r="9"/><text class="n" x="398" y="180">3</text><text class="time" x="24" y="180">120ms</text><text class="label" x="347" y="164">180 Ringing</text></g>
+<g class="msg async" data-n="4"><path class="line" d="M274,218 L143,218"/><path class="head open" d="M152,213.5 L143,218 L152,222.5"/><circle cx="262" cy="218" r="9"/><text class="n" x="262" y="218">4</text><text class="time" x="24" y="218">124ms</text><text class="label" x="208.5" y="202">180 Ringing</text></g>
+<g class="msg async" data-n="5"><path class="line" d="M415,256 L284,256"/><path class="head open" d="M293,251.5 L284,256 L293,260.5"/><circle cx="403" cy="256" r="9"/><text class="n" x="403" y="256">5</text><text class="time" x="24" y="256">2400ms</text><text class="label" x="349.5" y="240">200 OK</text></g>
+<g class="msg reply" data-n="6"><path class="line" d="M274,294 L143,294"/><path class="head open" d="M152,289.5 L143,294 L152,298.5"/><circle cx="262" cy="294" r="9"/><text class="n" x="262" y="294">6</text><text class="time" x="24" y="294">2404ms</text><text class="label" x="208.5" y="278">200 OK</text></g>
+<g class="msg async" data-n="7"><path class="line" d="M143,332 L415,332"/><path class="head open" d="M406,327.5 L415,332 L406,336.5"/><circle cx="155" cy="332" r="9"/><text class="n" x="155" y="332">7</text><text class="time" x="24" y="332">2410ms</text><text class="label" x="279" y="316">ACK</text></g>
+<g class="part actor"><rect x="83" y="24" width="120" height="36" rx="6"/><circle cx="97" cy="34" r="4"/><path class="figure" d="M97,38 v10 l-5,7 M97,48 l5,7 M91,42 h12"/><text x="151" y="42">Alice phone</text></g>
+<g class="part"><rect x="231" y="24" width="96" height="36" rx="6"/><text x="279" y="42">SIP proxy</text></g>
+<g class="part actor"><rect x="362.5" y="24" width="105" height="36" rx="6"/><circle cx="376.5" cy="34" r="4"/><path class="figure" d="M376.5,38 v10 l-5,7 M376.5,48 l5,7 M370.5,42 h12"/><text x="423" y="42">Bob phone</text></g>
+</svg></div><div class="legend"><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg sync"><path class="line" d="M2,6 H30"/><path class="head" d="M30,6 l-9,-4.5 v9 z"/></g></svg>call, which opens an activation</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg async"><path class="line" d="M2,6 H30"/><path class="head open" d="M21,1.5 L30,6 L21,10.5"/></g></svg>async message</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="msg reply"><path class="line" d="M2,6 H30"/><path class="head open" d="M21,1.5 L30,6 L21,10.5"/></g></svg>reply, which closes the activation</span><span><svg class="sequence" width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><g class="part actor"><circle cx="16" cy="3" r="2"/><path class="figure" d="M16,5 v3 l-3,3 M16,8 l3,3 M13,6.5 h6"/></g></svg>person</span></div><details class="alt"><summary>As text</summary><ol><li value="1">[0ms] Alice phone → SIP proxy: INVITE</li><li value="2">[4ms] SIP proxy → Bob phone: INVITE</li><li value="3">[120ms] Bob phone → SIP proxy (reply): 180 Ringing</li><li value="4">[124ms] SIP proxy → Alice phone (async): 180 Ringing</li><li value="5">[2400ms] Bob phone → SIP proxy (async): 200 OK</li><li value="6">[2404ms] SIP proxy → Alice phone (reply): 200 OK</li><li value="7">[2410ms] Alice phone → Bob phone (async): ACK</li></ol></details><figcaption>A SIP INVITE ladder with times from the packet capture.</figcaption></figure>
+</section>
+
+</main></div>
+<script type="application/json" data-component="sections">{"login":"01 · Login The web app exchanges the code only after the state check passes. The browser starts a PKCE login, and the auth server redirects back with a one-time code. Message 6 is the state check, which stops a forged callback before the web app spends the code. When the verifier is wrong, the auth server answers 400 and the user signs in again. alt [verifier ok] [bad code] 1 GET /login 2 302 to /authorize 3 GET /authorize?code_challenge 4 302 /callback?code 5 GET /callback?code&state 6 check state 7 POST /token code + verifier 8 access + refresh token 9 GET /me (Bearer) 10 200 profile 11 set session, 302 / 12 400 invalid_grant 13 401 sign in again Browser Web app Auth server Resource API call, which opens an activation reply, which closes the activation external system person As text Browser → Web app: GET /login Web app → Browser (reply): 302 to /authorize Browser → Auth server: GET /authorize?code_challenge Auth server → Browser (reply): 302 /callback?code Browser → Web app: GET /callback?code&state Web app → Web app: check state Web app → Auth server: POST /token code + verifier alt [verifier ok] Auth server → Web app (reply): access + refresh token Web app → Resource API: GET /me (Bearer) Resource API → Web app (reply): 200 profile Web app → Browser (reply): set session, 302 / else [bad code] Auth server → Web app (reply): 400 invalid_grant Web app → Browser (reply): 401 sign in again The OAuth code exchange with PKCE, from the first redirect to the session cookie.","orders":"02 · Order read A cache miss retries Postgres up to three times, so the worst read takes about 900ms. The Orders API reads Redis first. On a miss it queries Postgres with a 100ms backoff between tries, then writes the row back to Redis without waiting for the write. The note marks the window where a reader can see a stale order. loop [up to 3 tries, 100ms backoff] 1 GET /orders/42 2 GET order:42 3 nil (miss) 4 SELECT order 42 5 timeout / row 6 SET order:42 EX 300 stale reads possible for 300s 7 200 order Client Orders API Redis Postgres call, which opens an activation async message reply, which closes the activation data store As text Client → Orders API: GET /orders/42 Orders API → Redis: GET order:42 Redis → Orders API (reply): nil (miss) loop [up to 3 tries, 100ms backoff] Orders API → Postgres: SELECT order 42 Postgres → Orders API (reply): timeout / row Orders API → Redis (async): SET order:42 EX 300 Note on Orders API: stale reads possible for 300s Orders API → Client (reply): 200 order An order read that misses the cache and retries the database.","checkout":"03 · Checkout Checkout reserves stock and charges the card in parallel, and it skips the fraud check for saved cards. The two parallel branches share no state, so either can fail first. The optional fraud check runs inside the payment branch, and the note across both services records the shared idempotency key. par opt [new card] 1 POST /checkout 2 build idempotency key 3 reserve 2 items 4 reserved 5 fraud score 6 score 12 7 charge 48.00 GBP 8 charged both calls carry key ck_7f3 9 order.created event 10 201 order 9913 Web app Checkout Inventory Payments call, which opens an activation async message reply, which closes the activation external system As text Web app → Checkout: POST /checkout Checkout → Checkout: build idempotency key par Checkout → Inventory: reserve 2 items Inventory → Checkout (reply): reserved and opt [new card] Checkout → Payments: fraud score Payments → Checkout (reply): score 12 Checkout → Payments: charge 48.00 GBP Payments → Checkout (reply): charged Note on Inventory and Payments: both calls carry key ck_7f3 Checkout → Web app (async): order.created event Checkout → Web app (reply): 201 order 9913 Checkout runs the stock reservation and the charge in parallel.","call":"04 · Call setup The SIP call rings 120ms after the INVITE and connects at 2.4 seconds. A time prefix on each message prints a time column, which is how telecom call flows are usually read. The proxy forwards each request and each response unchanged. 1 0ms INVITE 2 4ms INVITE 3 120ms 180 Ringing 4 124ms 180 Ringing 5 2400ms 200 OK 6 2404ms 200 OK 7 2410ms ACK Alice phone SIP proxy Bob phone call, which opens an activation async message reply, which closes the activation person As text [0ms] Alice phone → SIP proxy: INVITE [4ms] SIP proxy → Bob phone: INVITE [120ms] Bob phone → SIP proxy (reply): 180 Ringing [124ms] SIP proxy → Alice phone (async): 180 Ringing [2400ms] Bob phone → SIP proxy (async): 200 OK [2404ms] SIP proxy → Alice phone (reply): 200 OK [2410ms] Alice phone → Bob phone (async): ACK A SIP INVITE ladder with times from the packet capture."}</script>
+<script data-component="shell">(() => {
+const HA = (window.HA = window.HA || {});
+HA.store = {
+get(key, fallback = null) {
+try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+},
+set(key, value) {
+try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked; state lives for this visit only */ }
+},
+};
+const blocks = new Map();
+const blockKey = name => `html-artifact:${location.pathname}:block:${name}`;
+HA.register = (name, block) => {
+blocks.set(name, block);
+const saved = HA.store.get(blockKey(name));
+if (saved !== null && block.restore) block.restore(saved);
+};
+HA.changed = name => { const b = blocks.get(name); if (b) HA.store.set(blockKey(name), b.state()); };
+HA.blocks = () => Object.fromEntries([...blocks].map(([name, b]) => [name, { state: b.state(), summary: b.summary ? b.summary() : null }]));
+const SCROLL = `html-artifact:scroll:${location.pathname}`;
+try {
+const y = sessionStorage.getItem(SCROLL);
+if (y !== null) { sessionStorage.removeItem(SCROLL); addEventListener('load', () => scrollTo(0, +y)); }
+} catch { /* storage blocked */ }
+const submit = window.__CLAUDE_SUBMIT_URL__;
+if (submit && 'EventSource' in window) {
+const events = new EventSource(submit.replace('/?', '/events?'));
+events.onmessage = e => {
+let data;
+try { data = JSON.parse(e.data); } catch { return; }
+if (data.type !== 'built' || data.path !== decodeURIComponent(location.pathname)) return;
+try { sessionStorage.setItem(SCROLL, String(scrollY)); } catch { /* storage blocked */ }
+location.reload();
+};
+}
+const root = document.documentElement;
+const THEME = 'html-artifact:theme';
+const saved = HA.store.get(THEME);
+if (saved) root.dataset.theme = saved;
+const toggle = document.querySelector('[data-theme-toggle]') || document.body.appendChild(Object.assign(
+document.createElement('button'), { type: 'button', textContent: 'Theme' }));
+toggle.setAttribute('data-theme-toggle', '');
+toggle.setAttribute('aria-label', 'Switch light or dark theme');
+toggle.addEventListener('click', () => {
+const dark = (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+root.dataset.theme = dark ? 'light' : 'dark';
+HA.store.set(THEME, root.dataset.theme);
+});
+const toc = document.querySelector('nav.toc');
+const sections = [...document.querySelectorAll('main > section[id]')];
+if (toc && !toc.querySelector('a')) {
+for (const s of sections) {
+const a = document.createElement('a');
+a.href = `#${s.id}`;
+const eyebrow = s.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim();
+a.textContent = eyebrow || (s.querySelector('h2') || s).textContent.trim();
+toc.appendChild(a);
+}
+}
+if (toc && 'IntersectionObserver' in window) {
+const links = new Map([...toc.querySelectorAll('a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
+const io = new IntersectionObserver(entries => {
+for (const e of entries) {
+if (!e.isIntersecting || !links.has(e.target.id)) continue;
+links.forEach(a => a.removeAttribute('aria-current'));
+links.get(e.target.id).setAttribute('aria-current', 'true');
+}
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => io.observe(s));
+}
+})();</script>
+<script data-component="review">(() => {
+const init = () => {
+performance.mark('ha:review-start');
+const HA = window.HA;
+const meta = name => document.querySelector(`meta[name="${name}"]`)?.content;
+const KEY = `html-artifact:${meta('artifact-id') || location.pathname}:review.v2`;
+const LABEL = meta('review-label') || 'Comments';
+const TONES = ['crit', 'low', 'q', 'good', 'nit', 'high', 'med'];
+const SEVS = (meta('review-severities') || 'Concern, Suggest, Question, Praise, Nit')
+.split(',').map(s => s.trim()).filter(Boolean)
+.map((label, i) => ({ id: label.toLowerCase().replace(/\W+/g, '-'), label, tone: TONES[i % TONES.length] }));
+const sevOf = id => SEVS.find(s => s.id === id) || SEVS[0];
+const QLABELS = (meta('review-labels') || 'needs a test: write a failing test before changing code | out of scope: remove this from the document | unclear: rewrite this so a newcomer understands it | needs evidence: back this claim with a source or mark it as a guess')
+.split('|').map(x => x.trim()).filter(Boolean)
+.map(x => { const i = x.indexOf(':'); return i < 0 ? { label: x, tip: '' } : { label: x.slice(0, i).trim(), tip: x.slice(i + 1).trim() }; });
+const KINDS = [['comment', 'Comment'], ['delete', 'Delete'], ['replace', 'Replace']];
+const GENERAL = '__general';
+const CONTEXT = 32;
+const state = HA.store.get(KEY, { reviewed: {}, comments: [] });
+const save = () => HA.store.set(KEY, state);
+const main = document.querySelector('main') || document.body;
+const sections = [...main.querySelectorAll(':scope > section[id]')];
+const toc = id => document.querySelector(`nav.toc a[href="#${CSS.escape(id)}"]`);
+const labelOf = sec => sec.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim()
+|| sec.querySelector('h2')?.textContent.trim() || sec.id;
+const h = (tag, props = {}, ...kids) => {
+const e = document.createElement(tag);
+for (const [k, v] of Object.entries(props)) k in e && k !== 'dataset' ? (e[k] = v) : e.setAttribute(k, v);
+e.append(...kids.filter(k => k !== null && k !== undefined));
+return e;
+};
+const textNodes = root => {
+const out = [];
+const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT,
+{ acceptNode: n => (n.parentElement.closest('.rv-ui, [data-ui]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+for (let n; (n = w.nextNode());) out.push(n);
+return out;
+};
+const collapse = raw => {
+let norm = '';
+const map = [];
+for (let i = 0; i < raw.length; i++) {
+const ws = /\s/.test(raw[i]);
+if (ws && norm.endsWith(' ')) continue;
+norm += ws ? ' ' : raw[i];
+map.push(i);
+}
+map.push(raw.length);
+return { norm, map };
+};
+const model = sec => {
+const nodes = textNodes(sec);
+const raw = nodes.map(n => n.textContent).join('');
+return { nodes, raw, ...collapse(raw) };
+};
+const offsetOf = (nodes, container, offset) => {
+const point = document.createRange();
+point.setStart(container, offset);
+let acc = 0;
+for (const n of nodes) {
+if (n === container) return acc + offset;
+if (point.comparePoint(n, 0) === 1) return acc;
+acc += n.length;
+}
+return acc;
+};
+const common = (a, b, fromEnd) => {
+let k = 0;
+while (k < a.length && k < b.length && (fromEnd ? a[a.length - 1 - k] === b[b.length - 1 - k] : a[k] === b[k])) k++;
+return k;
+};
+const locate = (norm, a) => {
+const exact = norm.indexOf(a.prefix + a.text + a.suffix);
+if (exact >= 0) return exact + a.prefix.length;
+let best = -1, bestScore = -1;
+for (let i = norm.indexOf(a.text); i >= 0; i = norm.indexOf(a.text, i + 1)) {
+const score = common(norm.slice(0, i), a.prefix, true) + common(norm.slice(i + a.text.length), a.suffix, false);
+if (score > bestScore) [best, bestScore] = [i, score];
+}
+return best;
+};
+const wrap = (nodes, start, end, make) => {
+let acc = 0;
+for (const n of nodes) {
+const ns = acc;
+acc += n.length;
+if (acc <= start || ns >= end) continue;
+const a = Math.max(start, ns) - ns, b = Math.min(end, acc) - ns;
+if (!n.textContent.slice(a, b).trim()) continue;
+let node = n;
+if (a > 0) node = node.splitText(a);
+if (b - a < node.length) node.splitText(b - a);
+const m = make();
+node.replaceWith(m);
+m.appendChild(node);
+}
+};
+const isCodeReview = !!document.querySelector('.annotated, pre.diff');
+const label = c => (c.kind === 'delete' ? 'Delete' : c.kind === 'replace' ? 'Replace' : sevOf(c.sev).label + (c.blocking ? ' · blocking' : ''));
+const editor = ({ sev = SEVS[0].id, body = '', blocking = false, suggestion = '', code = false, anchored = false,
+kind = 'comment', replacement = '', qlabel = null, onSave, onCancel, onDelete }) => {
+let chosen = sev;
+const pills = h('div', { className: 'rv-sevs', role: 'radiogroup', 'aria-label': 'Severity' },
+...SEVS.map(s => h('button', { type: 'button', className: 'rv-pill', 'data-sev': s.id, 'data-tone': s.tone,
+'aria-pressed': String(s.id === sev), textContent: s.label })));
+pills.addEventListener('click', e => {
+const b = e.target.closest('[data-sev]');
+if (!b) return;
+chosen = b.dataset.sev;
+pills.querySelectorAll('[data-sev]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+});
+const text = h('textarea', { rows: 3, placeholder: 'Comment (Markdown is fine)', 'aria-label': 'Comment' });
+text.value = body;
+let chosenKind = kind;
+const repl = h('textarea', { rows: 2, className: 'rv-replacement', placeholder: 'Replace with…', 'aria-label': 'Replacement text', hidden: kind !== 'replace' });
+repl.value = replacement;
+const kinds = anchored ? h('div', { className: 'rv-kinds', role: 'group', 'aria-label': 'Annotation type' },
+...KINDS.map(([k, l]) => h('button', { type: 'button', className: 'rv-kind', 'data-kind': k, 'aria-pressed': String(k === kind), textContent: l }))) : null;
+kinds?.addEventListener('click', e => {
+const b = e.target.closest('[data-kind]');
+if (!b) return;
+chosenKind = b.dataset.kind;
+kinds.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+repl.hidden = chosenKind !== 'replace';
+});
+let chosenLabel = qlabel;
+const qrow = QLABELS.length ? h('div', { className: 'rv-qlabels', role: 'group', 'aria-label': 'Quick labels' },
+...QLABELS.map(q => h('button', { type: 'button', className: 'rv-qlabel', 'aria-pressed': String(q.label === qlabel?.label), textContent: q.label }))) : null;
+qrow?.addEventListener('click', e => {
+const b = e.target.closest('.rv-qlabel');
+if (!b) return;
+const q = QLABELS.find(x => x.label === b.textContent);
+chosenLabel = chosenLabel?.label === q.label ? null : q;
+qrow.querySelectorAll('.rv-qlabel').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === chosenLabel?.label)));
+});
+const block = isCodeReview ? h('input', { type: 'checkbox', className: 'rv-blocking', checked: blocking }) : null;
+const sug = code ? h('textarea', { rows: 2, className: 'rv-suggestion', placeholder: 'Suggested code (optional)', 'aria-label': 'Suggested code' }) : null;
+if (sug) sug.value = suggestion;
+const fields = () => ({ sev: chosen, body: text.value.trim(),
+...(block ? { blocking: block.checked } : {}), ...(sug ? { suggestion: sug.value.replace(/\s+$/, '') } : {}),
+...(anchored ? { kind: chosenKind } : {}), ...(chosenKind === 'replace' ? { replacement: repl.value.trim() } : {}),
+label: chosenLabel?.label || null, tip: chosenLabel?.tip || null });
+const form = h('div', { className: 'rv-editor' }, kinds, pills, qrow, text, repl, sug,
+block ? h('label', { className: 'rv-inline' }, block, ' blocking') : null, h('div', { className: 'rv-actions' },
+h('button', { type: 'button', className: 'rv-btn rv-primary', 'data-action': 'save', textContent: 'Save' }),
+h('button', { type: 'button', className: 'rv-btn', 'data-action': 'cancel', textContent: 'Cancel' }),
+onDelete ? h('button', { type: 'button', className: 'rv-btn rv-danger', 'data-action': 'delete', textContent: 'Delete' }) : null));
+form.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+if (act === 'save') onSave(fields());
+if (act === 'cancel') onCancel();
+if (act === 'delete') onDelete();
+});
+form.addEventListener('keydown', e => {
+if (e.key === 'Escape') onCancel();
+if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onSave(fields());
+});
+setTimeout(() => text.focus(), 0);
+return form;
+};
+const card = c => {
+const s = sevOf(c.sev);
+const el = h('div', { className: `rv-card${c.outdated ? ' rv-outdated' : ''}${c.addressed ? ' rv-addressed' : ''}`, 'data-tone': s.tone, 'data-id': c.id },
+h('div', { className: 'rv-card-head' },
+h('span', { className: 'rv-badge', 'data-tone': s.tone, textContent: label(c) }),
+c.outdated ? h('span', { className: 'rv-badge rv-flag', textContent: 'outdated', title: 'The highlighted text is no longer on the page' }) : null,
+h('span', { className: 'rv-spacer' }),
+c.anchor && !c.outdated ? h('button', { type: 'button', className: 'rv-link', 'data-action': 'jump', textContent: 'Jump' }) : null,
+h('button', { type: 'button', className: 'rv-link', 'data-action': 'edit', textContent: 'Edit' }),
+h('label', { className: 'rv-link' }, h('input', { type: 'checkbox', 'data-action': 'addressed', checked: !!c.addressed }), ' Done')),
+c.anchor ? h('blockquote', { className: 'rv-quote', textContent: c.anchor.text }) : null,
+c.body ? h('div', { className: 'rv-body', textContent: c.body }) : null,
+c.suggestion ? h('pre', { className: 'rv-suggested' }, h('code', { textContent: c.suggestion })) : null,
+c.kind === 'replace' ? h('div', { className: 'rv-body' }, h('b', { textContent: 'Replace with: ' }), c.replacement || '') : null,
+c.label ? h('span', { className: 'rv-badge rv-flag', textContent: c.label }) : null);
+return el;
+};
+const render = () => {
+for (const sec of sections) {
+sec.querySelectorAll('mark.rv-mark').forEach(m => m.replaceWith(...m.childNodes));
+sec.normalize();
+const mine = state.comments.filter(c => c.sectionId === sec.id);
+for (const c of mine.filter(c => c.anchor)) {
+const m = model(sec);
+const at = locate(m.norm, c.anchor);
+c.outdated = at < 0;
+if (at < 0) continue;
+wrap(m.nodes, m.map[at], m.map[at + c.anchor.text.length - 1] + 1, () =>
+h('mark', { className: 'rv-mark', 'data-tone': sevOf(c.sev).tone, 'data-kind': c.kind || 'comment', 'data-id': c.id, tabIndex: 0 }));
+}
+const cards = sec.querySelector(':scope > .rv-cards');
+cards.replaceChildren(...mine.map(card));
+const done = !!state.reviewed[sec.id];
+sec.classList.toggle('rv-done', done);
+sec.querySelector(':scope > .rv-check input').checked = done;
+toc(sec.id)?.classList.toggle('rv-done', done);
+}
+const open = state.comments.filter(c => !c.addressed).length;
+tray.replaceChildren(`${LABEL} `, h('b', { textContent: String(open) }));
+if (typeof tuck === 'function') tuck();
+if (drawer.classList.contains('rv-open')) { output.value = exportAs(format.value); if (!list.querySelector('.rv-editor')) renderList(); }
+};
+const commit = () => { save(); render(); };
+for (const sec of sections) {
+const check = h('label', { className: 'rv-ui rv-check' }, h('input', { type: 'checkbox' }), ' Reviewed');
+check.querySelector('input').addEventListener('change', e => {
+if (e.target.checked) state.reviewed[sec.id] = true; else delete state.reviewed[sec.id];
+commit();
+});
+const cards = h('div', { className: 'rv-ui rv-cards' });
+const add = h('button', { type: 'button', className: 'rv-ui rv-add', textContent: '+ Comment' });
+add.addEventListener('click', () => {
+const close = () => form.remove();
+const form = h('div', { className: 'rv-ui rv-form' }, editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: sec.id, ...f, ts: Date.now() });
+close();
+commit();
+},
+}));
+add.before(form);
+});
+sec.prepend(check);
+sec.append(cards, add);
+cards.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+const id = e.target.closest('.rv-card')?.dataset.id;
+const c = state.comments.find(x => x.id === id);
+if (!c) return;
+if (act === 'jump') {
+const m = sec.querySelector(`mark.rv-mark[data-id="${id}"]`);
+m?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+}
+if (act === 'edit') openPopover({ comment: c, x: e.clientX, y: e.clientY });
+if (act === 'addressed') { c.addressed = e.target.checked; commit(); }
+});
+}
+const helper = h('button', { type: 'button', className: 'rv-ui rv-helper', textContent: '+ Comment', hidden: true });
+const popover = h('div', { className: 'rv-ui rv-popover', role: 'dialog', 'aria-label': 'Comment on selection', hidden: true });
+let pending = null;
+const place = (el, x, y) => {
+el.hidden = false;
+const w = el.offsetWidth, ht = el.offsetHeight;
+el.style.left = `${Math.max(8, Math.min(x, innerWidth - w - 8))}px`;
+el.style.top = `${y + ht + 8 > innerHeight ? Math.max(8, y - ht - 28) : y}px`;
+};
+const closePopover = () => { popover.hidden = true; popover.replaceChildren(); pending = null; };
+function openPopover({ comment, anchor, sectionId, x, y }) {
+helper.hidden = true;
+const quote = comment?.anchor?.text || anchor?.text;
+const ed = editor({
+sev: comment?.sev, body: comment?.body, blocking: comment?.blocking, suggestion: comment?.suggestion,
+code: !!(comment?.anchor || anchor)?.code, anchored: !!(comment?.anchor || anchor),
+kind: comment?.kind, replacement: comment?.replacement, qlabel: comment?.label ? { label: comment.label, tip: comment.tip } : null,
+onCancel: closePopover,
+onDelete: comment ? () => { state.comments = state.comments.filter(c => c !== comment); closePopover(); commit(); } : null,
+onSave: f => {
+if (comment) Object.assign(comment, f);
+else state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId, ...f, anchor, ts: Date.now() });
+closePopover();
+getSelection().removeAllRanges();
+commit();
+},
+});
+popover.replaceChildren(quote ? h('blockquote', { className: 'rv-quote', textContent: quote }) : '', ed);
+place(popover, x, y);
+}
+const onSelect = () => setTimeout(() => {
+const sel = getSelection();
+if (!sel.rangeCount || sel.isCollapsed || !sel.toString().trim()) { helper.hidden = true; return; }
+const r = sel.getRangeAt(0);
+const node = r.commonAncestorContainer;
+const host = (node.nodeType === 1 ? node : node.parentElement);
+const sec = host.closest('main > section[id]');
+if (!sec || host.closest('.rv-ui, [data-ui]')) { helper.hidden = true; return; }
+const m = model(sec);
+const start = offsetOf(m.nodes, r.startContainer, r.startOffset);
+const end = offsetOf(m.nodes, r.endContainer, r.endOffset);
+const c = collapse(m.raw.slice(0, start)).norm.length;
+const text = collapse(m.raw.slice(start, end)).norm.trim();
+if (!text) { helper.hidden = true; return; }
+const found = m.norm.indexOf(text, Math.max(0, c - 1));
+const lead = found < 0 ? c : found;
+pending = { sectionId: sec.id, anchor: {
+text, prefix: m.norm.slice(Math.max(0, lead - CONTEXT), lead), suffix: m.norm.slice(lead + text.length, lead + text.length + CONTEXT),
+...(host.closest('pre') ? { code: true } : {}),
+} };
+const rects = r.getClientRects();
+const last = rects[rects.length - 1] || r.getBoundingClientRect();
+place(helper, last.right - 20, last.bottom + 6);
+}, 0);
+document.addEventListener('mouseup', e => { if (!e.target.closest?.('.rv-helper, .rv-popover')) onSelect(); });
+document.addEventListener('keyup', e => { if (e.shiftKey) onSelect(); });
+helper.addEventListener('click', () => {
+if (!pending) return;
+const { left, top } = helper.getBoundingClientRect();
+openPopover({ ...pending, x: left, y: top });
+});
+main.addEventListener('click', e => {
+const m = e.target.closest('mark.rv-mark');
+const c = m && state.comments.find(x => x.id === m.dataset.id);
+if (c && getSelection().isCollapsed) openPopover({ comment: c, x: e.clientX, y: e.clientY + 12 });
+});
+main.addEventListener('keydown', e => {
+if (e.key === 'Enter' && e.target.matches('mark.rv-mark')) e.target.click();
+});
+document.addEventListener('mousedown', e => {
+if (!popover.hidden && !e.target.closest('.rv-popover, mark.rv-mark, .rv-card')) closePopover();
+});
+const exportAs = fmt => {
+const title = document.querySelector('h1')?.textContent.trim() || document.title;
+const general = { id: GENERAL, isGeneral: true };
+const bySection = [general, ...sections].map(sec => [sec, state.comments.filter(c => c.sectionId === sec.id)]).filter(([, cs]) => cs.length);
+const secLabel = sec => (sec.isGeneral ? 'General' : labelOf(sec));
+if (fmt === 'json') {
+return JSON.stringify({
+artifact: { title, path: location.pathname, id: meta('artifact-id') || null },
+exportedAt: new Date().toISOString(),
+reviewed: sections.filter(s => state.reviewed[s.id]).map(s => s.id),
+blocks: HA.blocks ? HA.blocks() : {},
+comments: bySection.flatMap(([sec, cs]) => cs.map(c => ({
+id: c.id, section: sec.id, sectionLabel: secLabel(sec), kind: c.kind || 'comment', severity: sevOf(c.sev).label, blocking: !!c.blocking,
+body: c.body, replacement: c.replacement ?? null, suggestion: c.suggestion || null, label: c.label || null, tip: c.tip || null,
+quote: c.anchor?.text ?? null, prefix: c.anchor?.prefix ?? null, suffix: c.anchor?.suffix ?? null,
+outdated: !!c.outdated, addressed: !!c.addressed,
+}))),
+}, null, 2);
+}
+if (fmt === 'bullets') {
+return bySection.map(([sec, cs]) => `*${secLabel(sec)}* — ${cs.length} item${cs.length > 1 ? 's' : ''}\n` + cs.map(c =>
+`  • [${label(c)}] ${c.anchor ? `"${c.anchor.text.slice(0, 60)}${c.anchor.text.length > 60 ? '…' : ''}" ` : ''}${c.body.split('\n')[0]}`).join('\n')).join('\n\n');
+}
+const blockList = Object.entries(HA.blocks ? HA.blocks() : {});
+const blocksMd = blockList.length ? `\n### Interactive state\n\n${blockList.map(([n, b]) => `- **${n}**: ${b.summary ?? JSON.stringify(b.state)}`).join('\n')}\n` : '';
+return `## ${title} — review notes\n\n` + bySection.map(([sec, cs]) => `### ${secLabel(sec)}\n\n` + cs.map(c =>
+`**[${label(c)}]**${c.outdated ? ' _(outdated: the highlighted text is no longer on the page)_' : ''}${c.addressed ? ' _(done)_' : ''}\n\n` +
+(c.anchor ? `> ${c.anchor.text}\n\n` : '') + (c.kind === 'replace' ? `Replace with: ${c.replacement || ''}\n\n` : '')
++ (c.kind === 'delete' && !c.body ? 'Remove this text.\n' : '') + (c.body ? `${c.body}\n` : '')
++ (c.label ? `\n_${c.label}. Agent tip: ${c.tip}_\n` : '')
++ (c.suggestion ? `\n\`\`\`suggestion\n${c.suggestion}\n\`\`\`\n` : '')).join('\n')).join('\n') + blocksMd;
+};
+const tray = h('button', { type: 'button', className: 'rv-ui rv-tray', 'aria-haspopup': 'dialog' });
+const format = h('select', { 'aria-label': 'Export format' },
+h('option', { value: 'markdown', textContent: 'Markdown' }), h('option', { value: 'bullets', textContent: 'Slack bullets' }),
+h('option', { value: 'json', textContent: 'JSON for an agent' }));
+const output = h('textarea', { readOnly: true, 'aria-label': 'Export output' });
+const copyBtn = h('button', { type: 'button', className: 'rv-btn', textContent: 'Copy' });
+const sendBtn = h('button', { type: 'button', className: 'rv-btn rv-primary rv-send', textContent: 'Send to Claude' });
+const sendStatus = h('p', { className: 'rv-send-status', 'aria-live': 'polite' });
+const clearBtn = h('button', { type: 'button', className: 'rv-btn rv-danger', textContent: 'Clear all' });
+const generalBtn = h('button', { type: 'button', className: 'rv-btn rv-general', textContent: '+ General comment' });
+const shareBtn = h('button', { type: 'button', className: 'rv-btn rv-share', textContent: 'Copy share link' });
+const tabs = h('div', { className: 'rv-tabs', role: 'tablist' },
+h('button', { type: 'button', role: 'tab', 'data-tab': 'list', 'aria-selected': 'true', textContent: 'Comments' }),
+h('button', { type: 'button', role: 'tab', 'data-tab': 'export', 'aria-selected': 'false', textContent: 'Export' }));
+const list = h('div', { className: 'rv-list', role: 'tabpanel' });
+const exportPane = h('div', { className: 'rv-export', role: 'tabpanel', hidden: true });
+const closeBtn = h('button', { type: 'button', className: 'rv-btn rv-close', 'aria-label': 'Close', textContent: '×' });
+const drawer = h('aside', { className: 'rv-ui rv-drawer', role: 'dialog', 'aria-label': `${LABEL} export` },
+h('div', { className: 'rv-drawer-head' }, h('strong', { textContent: LABEL }), closeBtn),
+h('div', { className: 'rv-row' }, sendBtn, sendStatus), tabs, list, exportPane);
+exportPane.append(h('div', { className: 'rv-row' }, format, copyBtn, shareBtn, clearBtn), output);
+const docOrder = () => {
+const pos = c => {
+const m = c.anchor && document.querySelector(`mark.rv-mark[data-id="${c.id}"]`);
+const sIdx = c.sectionId === GENERAL ? -1 : sections.findIndex(x => x.id === c.sectionId);
+return [sIdx, m ? 0 : 1, m];
+};
+return [...state.comments].sort((a, b) => {
+const [sa, ua, ma] = pos(a), [sb, ub, mb] = pos(b);
+if (sa !== sb) return sa - sb;
+if (ua !== ub) return ua - ub;
+return ma && mb ? (ma.compareDocumentPosition(mb) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0;
+});
+};
+const renderList = () => {
+const items = docOrder().map(c => {
+const sec = sections.find(x => x.id === c.sectionId);
+const item = h('button', { type: 'button', className: `rv-list-item${c.addressed ? ' rv-addressed' : ''}`, 'data-id': c.id, 'data-tone': sevOf(c.sev).tone },
+h('span', { className: 'rv-badge', 'data-tone': sevOf(c.sev).tone, textContent: label(c) }),
+h('small', { textContent: c.sectionId === GENERAL ? 'General' : sec ? labelOf(sec) : '' }),
+c.anchor ? h('q', { textContent: c.anchor.text }) : null,
+c.body ? h('span', { className: 'rv-list-body', textContent: c.body }) : null);
+return item;
+});
+list.replaceChildren(generalBtn, ...(items.length ? items : [h('p', { className: 'rv-empty', textContent: 'No comments yet. Select text on the page, or use + Comment under a section.' })]));
+};
+list.addEventListener('click', e => {
+const item = e.target.closest('.rv-list-item');
+if (!item) return;
+const m = document.querySelector(`mark.rv-mark[data-id="${item.dataset.id}"]`);
+const target = m || document.querySelector(`.rv-card[data-id="${item.dataset.id}"]`);
+toggleDrawer(false);
+target?.scrollIntoView({ block: 'center' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+});
+tabs.addEventListener('click', e => {
+const t = e.target.closest('[data-tab]');
+if (!t) return;
+tabs.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+list.hidden = t.dataset.tab !== 'list';
+exportPane.hidden = t.dataset.tab !== 'export';
+});
+generalBtn.addEventListener('click', () => {
+const close = () => { form.remove(); generalBtn.hidden = false; };
+const form = editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: GENERAL, ...f, ts: Date.now() });
+close();
+commit();
+},
+});
+generalBtn.hidden = true;
+generalBtn.after(form);
+});
+const toggleDrawer = open => {
+drawer.classList.toggle('rv-open', open);
+if (open) { output.value = exportAs(format.value); renderList(); closeBtn.focus(); }
+};
+tray.addEventListener('click', () => toggleDrawer(!drawer.classList.contains('rv-open')));
+closeBtn.addEventListener('click', () => toggleDrawer(false));
+format.addEventListener('change', () => { output.value = exportAs(format.value); });
+const copyText = async text => {
+try { await navigator.clipboard.writeText(text); return true; } catch {
+const t = h('textarea', {}); t.value = text; document.body.append(t); t.select();
+const ok = document.execCommand('copy'); t.remove(); return ok;
+}
+};
+sendBtn.addEventListener('click', async () => {
+const payload = exportAs('json');
+const url = window.__CLAUDE_SUBMIT_URL__;
+sendStatus.textContent = 'Sending…';
+if (url) {
+try {
+const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload });
+if (res.ok) { sendStatus.textContent = 'Sent to Claude.'; return; }
+} catch { /* fall through to the clipboard */ }
+}
+await copyText(payload);
+sendStatus.textContent = url ? 'Claude wasn\'t listening, so the review is on your clipboard. Paste it into the chat.'
+: 'Copied to your clipboard. Paste it into the chat.';
+});
+copyBtn.addEventListener('click', async () => {
+try { await navigator.clipboard.writeText(output.value); } catch { output.select(); document.execCommand('copy'); }
+copyBtn.textContent = 'Copied';
+setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+});
+clearBtn.addEventListener('click', () => {
+if (clearBtn.dataset.armed) {
+state.comments = [];
+state.reviewed = {};
+delete clearBtn.dataset.armed;
+clearBtn.textContent = 'Clear all';
+commit();
+} else {
+clearBtn.dataset.armed = '1';
+clearBtn.textContent = 'Click again to clear';
+}
+});
+document.addEventListener('keydown', e => {
+if (e.key !== 'Escape') return;
+if (!popover.hidden) closePopover();
+else if (drawer.classList.contains('rv-open')) toggleDrawer(false);
+});
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+const shareLink = async () => {
+const packed = await pipe(new TextEncoder().encode(JSON.stringify({ comments: state.comments, reviewed: state.reviewed })), new CompressionStream('deflate-raw'));
+return `${location.href.split('#')[0]}#ha=${b64(packed)}`;
+};
+const importShared = async () => {
+const m = location.hash.match(/^#ha=([\w-]+)/);
+if (!m) return;
+try {
+const data = JSON.parse(new TextDecoder().decode(await pipe(unb64(m[1]), new DecompressionStream('deflate-raw'))));
+const known = new Set(state.comments.map(c => c.id));
+const added = (data.comments || []).filter(c => !known.has(c.id));
+state.comments.push(...added);
+Object.assign(state.reviewed, data.reviewed || {});
+commit();
+notice(`Merged ${added.length} comment${added.length === 1 ? '' : 's'} from a shared link.`);
+} catch { notice('This share link could not be read.'); }
+history.replaceState(null, '', location.pathname + location.search);
+};
+const notice = text => {
+const n = h('div', { className: 'rv-ui rv-notice', role: 'status', textContent: text });
+document.body.append(n);
+setTimeout(() => n.remove(), 4000);
+};
+shareBtn.addEventListener('click', async () => {
+const ok = await copyText(await shareLink());
+shareBtn.textContent = ok ? 'Link copied' : 'Copy failed';
+setTimeout(() => { shareBtn.textContent = 'Copy share link'; }, 1400);
+});
+const SEEN = `html-artifact:${location.pathname}:seen`;
+const built = (() => { try { return JSON.parse(document.querySelector('script[data-component="sections"]')?.textContent || '{}'); } catch { return {}; } })();
+const seen = HA.store.get(SEEN, {});
+const wordDiff = (a, b) => {
+const x = a.split(/(\s+)/), y = b.split(/(\s+)/);
+if (x.length * y.length > 4e6) return [['del', a], ['ins', b]];
+const L = Array.from({ length: x.length + 1 }, () => new Uint32Array(y.length + 1));
+for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+const out = [];
+const push = (t, v) => { if (out.length && out[out.length - 1][0] === t) out[out.length - 1][1] += v; else out.push([t, v]); };
+let i = 0, j = 0;
+while (i < x.length && j < y.length) {
+if (x[i] === y[j]) { push('eq', x[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) push('del', x[i++]); else push('ins', y[j++]);
+}
+while (i < x.length) push('del', x[i++]);
+while (j < y.length) push('ins', y[j++]);
+return out;
+};
+for (const sec of sections) {
+const now = built[sec.id];
+if (now === undefined) continue;
+const before = seen[sec.id];
+if (before === undefined) { seen[sec.id] = now; continue; }
+if (before === now) continue;
+sec.classList.add('rv-changed');
+const diff = h('div', { className: 'rv-ui rv-diff', hidden: true },
+...wordDiff(before, now).map(([t, v]) => (t === 'eq' ? v : h(t, { textContent: v }))));
+const showBtn = h('button', { type: 'button', className: 'rv-link rv-changed-btn', textContent: 'Show changes' });
+const seenBtn = h('button', { type: 'button', className: 'rv-link', textContent: 'Mark as seen' });
+const bar = h('div', { className: 'rv-ui rv-changed-bar' }, h('span', { textContent: 'Changed since you last looked.' }), showBtn, seenBtn);
+showBtn.addEventListener('click', () => { diff.hidden = !diff.hidden; showBtn.textContent = diff.hidden ? 'Show changes' : 'Hide changes'; });
+seenBtn.addEventListener('click', () => { seen[sec.id] = now; HA.store.set(SEEN, seen); bar.remove(); diff.remove(); sec.classList.remove('rv-changed'); });
+sec.querySelector(':scope > .rv-check').after(bar, diff);
+}
+HA.store.set(SEEN, seen);
+const narrow = matchMedia('(max-width: 700px)');
+const tuck = () => tray.classList.toggle('rv-tucked', narrow.matches && scrollY < innerHeight * 0.6
+&& !state.comments.length && !drawer.classList.contains('rv-open'));
+addEventListener('scroll', tuck, { passive: true });
+narrow.addEventListener('change', tuck);
+document.body.append(helper, popover, tray, drawer);
+render();
+tuck();
+importShared();
+performance.measure('ha:review-init', 'ha:review-start');
+HA.review = { export: exportAs, shareLink, state: () => JSON.parse(JSON.stringify(state)), clear: () => { state.comments = []; state.reviewed = {}; commit(); } };
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();</script>
+<script data-component="diagram">(() => {
+const HA = window.HA;
+const SVG = 'http://www.w3.org/2000/svg';
+const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'dominant-baseline', 'opacity'];
+const serialize = svg => {
+const clone = svg.cloneNode(true);
+const src = [svg, ...svg.querySelectorAll('*')];
+const dst = [clone, ...clone.querySelectorAll('*')];
+src.forEach((el, i) => {
+const cs = getComputedStyle(el);
+for (const p of PAINT) {
+const v = cs.getPropertyValue(p);
+if (v && v !== 'none' && v !== 'normal' && v !== 'auto' || (p === 'fill' && v === 'none')) dst[i].setAttribute(p, v);
+}
+dst[i].removeAttribute('class');
+dst[i].removeAttribute('tabindex');
+dst[i].removeAttribute('role');
+});
+clone.setAttribute('xmlns', SVG);
+return clone.outerHTML;
+};
+document.querySelectorAll('figure.diagram').forEach((fig, n) => {
+const svg = fig.querySelector('svg');
+if (!svg) return;
+const id = `ha-arrow-${n}`;
+const defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(SVG, 'defs'), svg.firstChild);
+const marker = document.createElementNS(SVG, 'marker');
+Object.entries({ id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' })
+.forEach(([k, v]) => marker.setAttribute(k, v));
+const head = document.createElementNS(SVG, 'path');
+head.setAttribute('d', 'M0,0 L10,5 L0,10 z');
+head.setAttribute('class', 'arrowhead');
+marker.append(head);
+defs.append(marker);
+svg.querySelectorAll('.edge').forEach(e => { if (!e.getAttribute('marker-end')) e.setAttribute('marker-end', `url(#${id})`); });
+const panel = document.createElement('div');
+panel.className = 'detail';
+panel.dataset.ui = '';
+panel.hidden = true;
+panel.setAttribute('aria-live', 'polite');
+const open = node => {
+const was = node.classList.contains('open');
+svg.querySelectorAll('.node.open').forEach(x => x.classList.remove('open'));
+if (was) { panel.hidden = true; return; }
+node.classList.add('open');
+const title = document.createElement('b');
+title.textContent = (node.querySelector('text') || node.querySelector('.fo')?.firstChild)?.textContent.trim() || '';
+panel.replaceChildren(title, node.dataset.detail);
+panel.hidden = false;
+};
+svg.querySelectorAll('.node[data-detail]').forEach(node => {
+node.setAttribute('tabindex', '0');
+node.setAttribute('role', 'button');
+node.addEventListener('click', () => open(node));
+node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(node); } });
+});
+const tools = document.createElement('div');
+tools.className = 'tools';
+tools.dataset.ui = '';
+const copy = document.createElement('button');
+copy.type = 'button';
+copy.className = 'copy-svg';
+copy.textContent = 'Copy SVG';
+copy.addEventListener('click', async () => {
+const text = serialize(svg);
+try { await navigator.clipboard.writeText(text); } catch {
+const t = Object.assign(document.createElement('textarea'), { value: text });
+document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+}
+copy.textContent = 'Copied';
+setTimeout(() => { copy.textContent = 'Copy SVG'; }, 1200);
+});
+tools.append(copy);
+(fig.querySelector('figcaption') || svg).after(panel, tools);
+});
+HA.diagram = { serialize };
+})();</script>
+</body>
+</html>

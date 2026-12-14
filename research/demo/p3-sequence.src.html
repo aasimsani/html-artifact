@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="demo-p3-sequence">
+<title>Login and order-read flows — design review</title>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Design review · checkout web app · 2026-12-14</p>
+  <h1>The login flow is safe to ship, because the web app checks state before it spends the code. The order read needs a bounded retry, since one slow Postgres call can now hold a request for 900ms.</h1>
+  <p class="lede">Four sequence diagrams below come from text blocks in this page. The build draws the lifelines, activations, frames and notes, and each figure has a text version for screen readers and phones.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="login">
+  <p class="eyebrow">01 · Login</p>
+  <h2>The web app exchanges the code only after the state check passes.</h2>
+  <p>The browser starts a PKCE login, and the auth server redirects back with a one-time code. Message 6 is the state check, which stops a forged callback before the web app spends the code. When the verifier is wrong, the auth server answers 400 and the user signs in again.</p>
+  <figure class="diagram"><script type="text/sequence">
+user = Browser [actor]
+app = Web app
+idp = Auth server [external]
+api = Resource API
+user -> app : GET /login
+app ..> user : 302 to /authorize
+user -> idp : GET /authorize?code_challenge
+idp ..> user : 302 /callback?code
+user -> app : GET /callback?code&state
+app -> app : check state
+app -> idp : POST /token code + verifier
+alt verifier ok
+  idp ..> app : access + refresh token
+  app -> api : GET /me (Bearer)
+  api ..> app : 200 profile
+  app ..> user : set session, 302 /
+else bad code
+  idp ..> app : 400 invalid_grant
+  app ..> user : 401 sign in again
+end
+</script><figcaption>The OAuth code exchange with PKCE, from the first redirect to the session cookie.</figcaption></figure>
+</section>
+
+<section id="orders">
+  <p class="eyebrow">02 · Order read</p>
+  <h2>A cache miss retries Postgres up to three times, so the worst read takes about 900ms.</h2>
+  <p>The Orders API reads Redis first. On a miss it queries Postgres with a 100ms backoff between tries, then writes the row back to Redis without waiting for the write. The note marks the window where a reader can see a stale order.</p>
+  <figure class="diagram"><script type="text/sequence">
+client = Client
+svc = Orders API
+cache = Redis [store]
+db = Postgres [store]
+client -> svc : GET /orders/42
+svc -> cache : GET order:42
+cache ..> svc : nil (miss)
+loop up to 3 tries, 100ms backoff
+  svc -> db : SELECT order 42
+  db ..> svc : timeout / row
+end
+svc --> cache : SET order:42 EX 300
+note svc : stale reads possible for 300s
+svc ..> client : 200 order
+</script><figcaption>An order read that misses the cache and retries the database.</figcaption></figure>
+</section>
+
+<section id="checkout">
+  <p class="eyebrow">03 · Checkout</p>
+  <h2>Checkout reserves stock and charges the card in parallel, and it skips the fraud check for saved cards.</h2>
+  <p>The two parallel branches share no state, so either can fail first. The optional fraud check runs inside the payment branch, and the note across both services records the shared idempotency key.</p>
+  <figure class="diagram"><script type="text/sequence">
+web = Web app
+co = Checkout
+inv = Inventory
+pay = Payments [external]
+web -> co : POST /checkout
+co -> co : build idempotency key
+par
+  co -> inv : reserve 2 items
+  inv ..> co : reserved
+and
+  opt new card
+    co -> pay : fraud score
+    pay ..> co : score 12
+  end
+  co -> pay : charge 48.00 GBP
+  pay ..> co : charged
+end
+note inv pay : both calls carry key ck_7f3
+co --> web : order.created event
+co ..> web : 201 order 9913
+</script><figcaption>Checkout runs the stock reservation and the charge in parallel.</figcaption></figure>
+</section>
+
+<section id="call">
+  <p class="eyebrow">04 · Call setup</p>
+  <h2>The SIP call rings 120ms after the INVITE and connects at 2.4 seconds.</h2>
+  <p>A time prefix on each message prints a time column, which is how telecom call flows are usually read. The proxy forwards each request and each response unchanged.</p>
+  <figure class="diagram"><script type="text/sequence">
+alice = Alice phone [actor]
+proxy = SIP proxy
+bob = Bob phone [actor]
+@0ms alice -> proxy : INVITE
+@4ms proxy -> bob : INVITE
+@120ms bob ..> proxy : 180 Ringing
+@124ms proxy --> alice : 180 Ringing
+@2400ms bob --> proxy : 200 OK
+@2404ms proxy ..> alice : 200 OK
+@2410ms alice --> bob : ACK
+</script><figcaption>A SIP INVITE ladder with times from the packet capture.</figcaption></figure>
+</section>
+
+</main></div>
+</body>
+</html>
