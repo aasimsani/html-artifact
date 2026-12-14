@@ -1,0 +1,60 @@
+plugins/html-artifact/skills/html-artifact/references/rules/diagrams.md
+  s_eeae96ce1e9642::t_466a950f9623d2 3,19,21
+plugins/html-artifact/skills/html-artifact/scripts/diagram.mjs
+  s_eeae96ce1e9642::t_8e8f11d912a185 13-14,21-22,36,83-96,98-140,163,169,193-194,212-213,216,219
+  s_eeae96ce1e9642::t_55c4c570035882 97
+  s_eeae96ce1e9642::t_abaacc7b98f4de 188
+plugins/html-artifact/skills/html-artifact/references/visualizations.md
+  s_eeae96ce1e9642::t_21b3fd070c1f47 32-33,213-214,244
+research/demo/p1-graph.html
+  s_eeae96ce1e9642::t_1069813b005ea4 24,27-28,37-39,46-47,100,110-111
+  s_eeae96ce1e9642::t_7b5afee7e08844 23,25-26,29-36,40-45,48-55
+  s_eeae96ce1e9642::t_21dddd4d7f0334 64,76,82
+  s_eeae96ce1e9642::t_0fc343ec2164a9 1-22,56-62,92-98,118-863
+  s_eeae96ce1e9642::t_de130b73abc899 63,65-75,77-81,83-91,99,101-109,112-117
+plugins/html-artifact/skills/html-artifact/scripts/graph.mjs
+  s_eeae96ce1e9642::t_1069813b005ea4 17-72
+  s_eeae96ce1e9642::t_316ff3d2f5483b 1-16,73-99
+plugins/html-artifact/skills/html-artifact/references/types/graph.md
+  s_eeae96ce1e9642::t_6fcfad2b01f09d 1-65
+plugins/html-artifact/tests/layout.test.mjs
+  s_eeae96ce1e9642::t_05b5bdddabbc15 117-124
+  s_eeae96ce1e9642::t_9c33addbd2b5ad 125-131
+  s_eeae96ce1e9642::t_e51cc79dfbdf49 106-116
+plugins/html-artifact/skills/html-artifact/scripts/layout.mjs
+  s_eeae96ce1e9642::t_f116004fd5847e 194,197,200-203
+  s_eeae96ce1e9642::t_cc10435ad49288 227-230
+  s_eeae96ce1e9642::t_5effedd6f7166c 195-196,205-208,210-215,219,260-261,272
+plugins/html-artifact/tests/graph.test.mjs
+  s_eeae96ce1e9642::t_9bb9e38b6b087c 81-82
+  s_eeae96ce1e9642::t_51d939e303f474 1-80,83-191
+  s_eeae96ce1e9642::t_dbed2dacc8e425 192-198
+plugins/html-artifact/skills/html-artifact/references/components.md
+  s_eeae96ce1e9642::t_466a950f9623d2 122-125
+plugins/html-artifact/skills/html-artifact/SKILL.md
+  s_eeae96ce1e9642::t_466a950f9623d2 47,162
+plugins/html-artifact/skills/html-artifact/components/diagram.css
+  s_eeae96ce1e9642::t_50f8d332665372 36-44,63-87
+plugins/html-artifact/skills/html-artifact/components/diagram.js
+  s_eeae96ce1e9642::t_7c92dfaf5b5e0c 2-3,62-83
+plugins/html-artifact/skills/html-artifact/scripts/build.mjs
+  s_eeae96ce1e9642::t_fcba1562b1083a 18,119,121,124,127-128
+research/demo/p1-graph.src.html
+  s_eeae96ce1e9642::t_a4377d8ddbf42a 1-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "0e778029bc3b8d559a8a310a7d7ce547ecac94bb",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
