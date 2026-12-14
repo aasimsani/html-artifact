@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="demo-dictionary">
+<title>Scenario to visualization dictionary — demo</title>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Demo · references/visualizations.md</p>
+  <h1>417 scenarios each map to one component and one reason.</h1>
+  <p class="lede">The skill reads this dictionary when the router has no row for the information. Every component a row recommends is documented, and a test fails when one isn't.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+<script type="text/source" data-id="dict">
+from  = file data/dictionary.csv
+query = select * from src
+</script>
+<section id="patterns">
+  <p class="eyebrow">01 · Grokkable patterns</p>
+  <h2>Most scenarios reduce to 32 questions, and the form follows the question.</h2>
+  <p>The reader's question picks the picture, never the data's source. A comparison wants bars on a shared baseline, a change over time wants a line, and a path through a system wants a diagram.</p>
+  <table data-sortable><thead><tr><th>The reader asks…</th><th>Use</th><th>Why</th></tr></thead><tbody>
+<tr><td>What is the one number?</td><td><code>dl.stats</code> with one item, or a <code>data data-bind</code> inside the sentence</td><td>One number needs no axis. A chart around it hides it.</td></tr>
+<tr><td>How do these few numbers compare?</td><td><code>dl.stats</code> for up to five, a short <code>table</code> for more</td><td>People compare digits faster than bar lengths when there are few.</td></tr>
+<tr><td>Which is biggest or smallest?</td><td><code>figure.chart data-mark="bar"</code>, sorted, labelled at the bar ends</td><td>Sorted bars make rank visible without reading numbers.</td></tr>
+<tr><td>What share of the whole is each part?</td><td><code>div.bar</code> with up to five segments</td><td>A stacked bar keeps parts on one scale. Pies make people compare angles.</td></tr>
+<tr><td>How did it change over time?</td><td><code>figure.chart data-mark="line"</code> with the time on x</td><td>A line shows direction, rate and turning points at once.</td></tr>
+<tr><td>How much accumulated over time?</td><td><code>figure.chart data-mark="area"</code> from zero</td><td>The filled area reads as a quantity that builds up.</td></tr>
+<tr><td>How are values spread out?</td><td><code>figure.chart data-mark="bar"</code> over buckets the query computes</td><td>A histogram shows skew, gaps and outliers that an average hides.</td></tr>
+<tr><td>Do two measures move together?</td><td><code>figure.chart data-mark="dot"</code> with numeric x and y</td><td>A scatter shows correlation, clusters and outliers in one view.</td></tr>
+<tr><td>What happened, in what order?</td><td><code>ol.timeline</code></td><td>Timestamps down the left make gaps and bursts visible.</td></tr>
+<tr><td>What are the steps?</td><td><code>ol.stepper</code> for 3–6, a numbered list for more</td><td>Numbered steps can be referred to and followed.</td></tr>
+<tr><td>What causes what?</td><td><code>ol.chain</code> with the defect step toned crit</td><td>A chain shows the path from trigger to impact.</td></tr>
+<tr><td>How does a request move through the system?</td><td><code>figure.flow</code> for a straight chain, <code>figure.diagram</code> with <code>text/diagram</code> for branches</td><td>The reader traces one path with their finger.</td></tr>
+<tr><td>Who talks to whom, and in what order?</td><td><code>text/sequence</code></td><td>Lifelines put time on the vertical axis.</td></tr>
+<tr><td>What states can it be in?</td><td><code>text/graph</code> with <code>[*]</code> for the start and end states and events on the arrows</td><td>States as boxes and events as arrows show every allowed move.</td></tr>
+<tr><td>What depends on what?</td><td><code>text/graph</code>, which layers nodes by depth</td><td>Layers by depth show what breaks when a node fails.</td></tr>
+<tr><td>What is inside what?</td><td><code>ul.mindmap</code> for ideas, <code>text/diagram</code> with <code>zone</code> lines</td><td>Nesting shows containment and boundaries.</td></tr>
+<tr><td>How is it structured, top to bottom?</td><td><code>ul.mindmap</code>, or a nested list</td><td>A tree shows parent and child without a drawing.</td></tr>
+<tr><td>Which option should we pick?</td><td><code>table</code> with a verdict column, <code>table.matrix</code> when criteria have weights</td><td>Options in rows and criteria in columns make trade-offs scannable.</td></tr>
+<tr><td>What do you need me to decide?</td><td><code>div.ask</code> with a <code>data-default</code></td><td>The decision sits in the section it changes, with the recommendation selected.</td></tr>
+<tr><td>What should I do next?</td><td><code>ul.checklist</code> with owners and dates</td><td>An action without an owner and a date doesn't happen.</td></tr>
+<tr><td>Where do I look first?</td><td><code>ol.ranked</code></td><td>Order states the priority without a separate column.</td></tr>
+<tr><td>How sure are you?</td><td><code>span.claim</code> with <code>data-evidence</code></td><td>The reader sees which claims rest on evidence.</td></tr>
+<tr><td>What does it look like?</td><td><code>figure.mock</code> with numbered <code>ol.pins</code></td><td>Real HTML beats a description of a screen.</td></tr>
+<tr><td>What changed in the code?</td><td><code>pre.diff</code> inside <code>div.annotated</code></td><td>The diff is the evidence, and the notes sit beside the lines.</td></tr>
+<tr><td>How does this parameter feel?</td><td><code>form.playground</code></td><td>Moving a slider teaches more than a table of values.</td></tr>
+<tr><td>How does the answer change with my input?</td><td><code>div.ask</code> bound to a <code>$param</code> in a <code>text/source</code> query</td><td>Every bound block re-renders, so the reader explores without a server.</td></tr>
+<tr><td>Which of these rows matter?</td><td><code>div.explorer</code> with <code>data-facets</code></td><td>Facets and search let the reader slice rows themselves.</td></tr>
+<tr><td>Where is it slow, or costly?</td><td><code>figure.flame</code></td><td>Width proportional to cost shows the hot path at a glance.</td></tr>
+<tr><td>Is it inside the limit?</td><td><code>figure.chart data-refs</code></td><td>A line against its threshold answers yes or no visually.</td></tr>
+<tr><td>Where are the hot spots in two dimensions?</td><td><code>figure.chart data-mark="heat"</code></td><td>Colour intensity on a grid shows concentration.</td></tr>
+<tr><td>Which quadrant is each item in?</td><td><code>div.quadrant</code></td><td>Two axes sort items into four actions.</td></tr>
+<tr><td>What is the main point?</td><td><code>aside.callout</code> with a <code>data-tone</code></td><td>A callout states the verdict before the detail.</td></tr>
+  </tbody></table>
+</section>
+<section id="rules">
+  <p class="eyebrow">02 · Ten rules</p>
+  <h2>Ten rules make any visual grokkable.</h2>
+  <ol>
+    <li>One figure answers one question. If the caption needs "and", split the figure.</li>
+    <li>The caption states the takeaway as a sentence, not the topic.</li>
+    <li>Sort categories by value unless their order means something, such as time or a pipeline stage.</li>
+    <li>Label marks directly. A legend is the fallback, and a tooltip is never the only way to read a value.</li>
+    <li>Use colour for meaning only, with three colours at most, and pair each colour with a shape, a dash or a label.</li>
+    <li>Keep diagrams to 12 nodes. Split a larger picture into a map plus a detail view per area.</li>
+    <li>Put the main path on the first row or column, and the exceptions below it.</li>
+    <li>Give every diagram a text version the reader can scan on a phone: a list, a table or a numbered legend.</li>
+    <li>Start bar axes at zero, state units, and say which percentile a latency number is.</li>
+    <li>Show the source and the time it was measured. <code>text/source</code> blocks do this for you.</li>
+  </ol>
+</section>
+<section id="domains">
+  <p class="eyebrow">03 · Every domain</p>
+  <h2>17 domain tables cover data, infrastructure, code, incidents, product and strategy.</h2>
+  <div class="explorer" data-source="dict" data-facets="Domain"></div>
+</section>
+<section id="mistakes">
+  <p class="eyebrow">04 · Common mistakes</p>
+  <h2>The common mistakes table names the better form for each one.</h2>
+  <table><thead><tr><th>Mistake</th><th>Use instead</th><th>Why</th></tr></thead><tbody>
+<tr><td>A pie chart of shares</td><td><code>div.bar</code> with up to five segments</td><td>People compare lengths more accurately than angles.</td></tr>
+<tr><td>A 3D chart</td><td>A flat <code>figure.chart</code></td><td>Depth distorts the values.</td></tr>
+<tr><td>A dual-axis chart</td><td>Two stacked <code>figure.chart</code> blocks</td><td>Two axes let the scale invent a correlation.</td></tr>
+<tr><td>A line chart of categories with no order</td><td><code>figure.chart data-mark="bar"</code></td><td>A line implies continuity that categories don't have.</td></tr>
+<tr><td>A diagram with twenty nodes</td><td>A map <code>figure.diagram</code> plus detail diagrams</td><td>Nobody follows twenty boxes.</td></tr>
+<tr><td>A table of three numbers</td><td><code>dl.stats</code></td><td>A table adds borders around almost nothing.</td></tr>
+<tr><td>A chart of numbers that need to be exact</td><td>A <code>table</code></td><td>Charts show shape, and tables show values.</td></tr>
+<tr><td>A word cloud</td><td><code>figure.chart data-mark="bar"</code> of term counts</td><td>Word size is hard to compare, and long words look bigger.</td></tr>
+<tr><td>A radar chart</td><td><code>table.matrix</code>, or grouped bars</td><td>Area depends on axis order and exaggerates differences.</td></tr>
+<tr><td>A rainbow colour scale</td><td>A single-hue <code>figure.chart</code> or toned <code>table</code> cells</td><td>Rainbow scales create false boundaries.</td></tr>
+<tr><td>A gauge or speedometer</td><td><code>dl.stats</code> with a tone</td><td>A gauge spends space to show one number.</td></tr>
+<tr><td>A screenshot of a chart</td><td><code>figure.chart</code> with a <code>text/source</code></td><td>The page can re-run the query and the reader can read the values.</td></tr>
+<tr><td>A screenshot of code</td><td><code>pre data-src</code></td><td>Code text is searchable and copyable.</td></tr>
+<tr><td>A flowchart for a straight sequence</td><td><code>ol.stepper</code> or <code>figure.flow</code></td><td>A straight line needs no boxes and arrows.</td></tr>
+<tr><td>An architecture diagram without a caption</td><td><code>figure.diagram</code> with a <code>figcaption</code> stating the takeaway</td><td>The caption is the picture's accessible name and its point.</td></tr>
+<tr><td>Colour as the only signal</td><td>Tones paired with labels, dashes or shapes</td><td>Readers with colour blindness, or printing in greyscale, lose the meaning.</td></tr>
+  </tbody></table>
+</section>
+</main></div>
+</body>
+</html>
