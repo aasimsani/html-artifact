@@ -10,6 +10,7 @@ plugins/html-artifact/tests/frameworks.test.mjs
 plugins/html-artifact/skills/html-artifact/scripts/build.mjs
   s_eeae96ce1e9642::t_7a5ff74f77b6d8 20
   s_eeae96ce1e9642::t_ac1ed4a56ef57e 127-128,131,133-134
+  s_eeae96ce1e9642::t_dfce7959128238 121-125,129-130
 ---
 {
   "schema_version": "authorship/3.0.0",
