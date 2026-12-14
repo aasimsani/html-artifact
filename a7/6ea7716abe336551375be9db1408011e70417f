@@ -40,12 +40,14 @@ plugins/html-artifact/skills/html-artifact/scripts/sequence.mjs
   s_eeae96ce1e9642::t_72a3bc28e61e14 86
 plugins/html-artifact/skills/html-artifact/scripts/build.mjs
   s_eeae96ce1e9642::t_edc6941b67ac45 19,129
+  s_eeae96ce1e9642::t_5c79ac89f4631e 120,122,125
 plugins/html-artifact/skills/html-artifact/references/visualizations.md
   s_eeae96ce1e9642::t_274436fefe2aa1 31,235-236,252-253,324
 plugins/html-artifact/skills/html-artifact/references/components.md
   s_eeae96ce1e9642::t_76035ad39e7a95 126
 plugins/html-artifact/skills/html-artifact/references/rules/diagrams.md
   s_eeae96ce1e9642::t_76035ad39e7a95 10
+  s_eeae96ce1e9642::t_5c79ac89f4631e 3
 ---
 {
   "schema_version": "authorship/3.0.0",
