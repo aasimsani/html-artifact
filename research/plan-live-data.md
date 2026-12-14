@@ -44,3 +44,11 @@ RED → GREEN → REFACTOR for each cycle, in order.
 - [x] 4. Render functions move to a pure `render.mjs` that the build and the page both run
 - [x] 5. Changing an input in the page re-renders every bound block, the explorer and the sortable table included (`tests/data-live.test.mjs`)
 - [x] 6. Docs, full suite, and screenshots
+
+### Phase P3 · Local server
+
+- [x] 1. `serve.mjs` builds the page and serves it on 127.0.0.1 behind a random token, and refuses a wrong token or a foreign Host header (`tests/serve.test.mjs`)
+- [x] 2. `GET /q/<id>` runs only sources marked `refresh = serve`, re-runs the sources they read, and refuses a param value the page's inputs don't offer
+- [x] 3. On the served page, `live.js` replaces the snapshot with the server's rows, on load and when an answer changes
+- [x] 4. Without the server, or when a request fails, the blocks keep the snapshot and the note says it is stale
+- [x] 5. Docs, full suite, and screenshots

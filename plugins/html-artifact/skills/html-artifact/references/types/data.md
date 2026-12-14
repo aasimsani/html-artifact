@@ -46,6 +46,21 @@ A query names a page input as `$name`, and the input is the `div.ask` with `data
 - Keep it to small choices, such as a region, a plan or a quarter. The build refuses more than 64 combinations.
 - Write the `h1` about the default answer, because that is the view the reader sees first.
 
+## A page that stays current
+
+Add `refresh = serve` to a source when the reader should see today's rows, not the rows from the build. Then run the server instead of only the build:
+
+```bash
+node <skill-dir>/scripts/serve.mjs report.src.html --root <repo>
+```
+
+It builds the page, serves it on 127.0.0.1, and prints a `URL=` line with a token. Give the reader that URL. On load and on every changed answer, the page asks the server to re-run the source and the sources it reads, and each note under a block says `live`.
+
+- The server runs only sources marked `refresh = serve`, and only with answers the page's inputs offer.
+- The server answers only on 127.0.0.1 and only with its token, so the URL is the key. Don't paste it in a shared channel.
+- Opened as a file, or after the server stops, the page keeps its snapshot and each note says `stale`.
+- Mark every source the reader sees as live. A source without `refresh = serve` keeps its snapshot even when the sources it reads are live.
+
 ## Avoid
 
 - Typing a number from a query into prose by hand. Bind it, or quote it from the snapshot you just built.

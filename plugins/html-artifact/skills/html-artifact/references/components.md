@@ -222,6 +222,8 @@ expect = count(*) > 0
 
 The build runs a query with `$params` once for every combination of answers, at most 64, and embeds each result. When the reader changes the answer, every block bound to the source, and to sources built from it, re-renders in place. `expect` is a SQL condition over the result, and the build prints a ✗ line when it is false for any answer.
 
+A source with `refresh = serve` re-runs on a local server while the reader has the page open. `types/data.md` shows how to start the server.
+
 ## Code
 
 ```html

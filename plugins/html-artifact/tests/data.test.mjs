@@ -216,3 +216,10 @@ test('a data element bound to an unknown source or column is a problem', () => {
   assert.match(problems[0], /data-bind="kpis.Profit".*no column "Profit"/);
   assert.match(problems[1], /data-bind="nope.x" names no source/);
 });
+
+test('a source without params runs after a parameterised one it does not read', () => {
+  const { html, problems } = run(ASK + source('orders', 'from  = file orders.csv\nquery = select * from src where region = $region')
+    + source('fixed', 'query = select 1 as n'), { 'orders.csv': ORDERS });
+  assert.deepEqual(problems, []);
+  assert.deepEqual(snapshot(html, 'fixed').rows, [[1]]);
+});
