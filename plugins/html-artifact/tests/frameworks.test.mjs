@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderFishbone } from '../skills/html-artifact/scripts/frameworks.mjs';
+import { renderFishbone, renderCynefin } from '../skills/html-artifact/scripts/frameworks.mjs';
 import { build } from '../skills/html-artifact/scripts/build.mjs';
 import { verify } from '../skills/html-artifact/scripts/verify.mjs';
 import { launch } from '../skills/html-artifact/scripts/cdp.mjs';
@@ -124,4 +124,100 @@ test('on a phone the fishbone shows its categories as text instead of the pictur
   })`);
   await p.close();
   assert.deepEqual(seen, { svg: false, cause: true });
+});
+
+const CYN = `
+complex: Search relevance | New pricing model
+complicated: DB migration
+clear: Rotate API keys
+chaotic: Outage
+confused: Bug or feature? | Flaky test | Slow login | Odd invoice
+complex > complicated : pattern found
+clear > chaotic : complacency
+chaotic > complex : stabilised
+`;
+// The domain boxes by key, with their rectangle and the item badges inside each.
+const domains = svg => Object.fromEntries([...svg.matchAll(/<g class="domain" data-domain="(\w+)"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"[\s\S]*?<\/g><!--\/domain-->/g)]
+  .map(([all, key, x, y, w, h]) => [key, { x: +x, y: +y, w: +w, h: +h, items: [...all.matchAll(/<g class="item">[\s\S]*?<text[^>]*>([^<]*)<\/text>/g)].map(m => m[1]) }]));
+
+test('a Cynefin map puts Complex top left, Complicated top right, Chaotic bottom left and Clear bottom right', () => {
+  const { svg, problems } = renderCynefin(CYN, 'Where each problem sits');
+  assert.deepEqual(problems, []);
+  assert.match(svg, /role="img" aria-label="Where each problem sits"/);
+  const d = domains(svg);
+  assert.ok(d.complex.x < d.complicated.x && d.complex.y === d.complicated.y);
+  assert.ok(d.chaotic.x === d.complex.x && d.chaotic.y > d.complex.y);
+  assert.ok(d.clear.x === d.complicated.x && d.clear.y === d.chaotic.y);
+  assert.deepEqual(d.complex.items, ['Search relevance', 'New pricing model']);
+  assert.deepEqual(d.clear.items, ['Rotate API keys']);
+});
+
+test('each domain names its response, and the halves read unordered and ordered', () => {
+  const { svg } = renderCynefin(CYN);
+  for (const r of ['probe → sense → respond', 'sense → analyse → respond', 'act → sense → respond', 'sense → categorise → respond']) assert.ok(svg.includes(r), r);
+  assert.match(svg, />Unordered</);
+  assert.match(svg, />Ordered</);
+});
+
+test('Confused sits in the middle with three items and a count of the rest', () => {
+  const { svg } = renderCynefin(CYN);
+  const blob = svg.match(/<g class="confused">[\s\S]*?<\/g>/)[0];
+  assert.match(blob, /<ellipse/);
+  for (const t of ['Bug or feature?', 'Flaky test', 'Slow login', '+1 more']) assert.ok(blob.includes(t), t);
+  assert.ok(!blob.includes('Odd invoice'));
+});
+
+test('moves are labelled arrows, the cliff is a jagged line, and a legend explains both', () => {
+  const { svg: all } = renderCynefin(CYN);
+  const svg = all.split('<p class="legend">')[0];
+  assert.equal((svg.match(/<path class="move"/g) || []).length, 3);
+  assert.equal((svg.match(/<polygon class="arrowhead"/g) || []).length, 3);
+  for (const l of ['pattern found', 'complacency', 'stabilised']) assert.match(svg, new RegExp(`<g class="move-label"><rect[^>]*/><text[^>]*>${l}</text>`));
+  assert.match(svg, /<polyline class="cliff" points="([\d.]+,[\d.]+ ){6,}/);
+  assert.match(all, /<p class="legend">[\s\S]*move[\s\S]*cliff/);
+});
+
+test('the text version stacks Clear, Complicated, Complex, Chaotic and Confused, and spells out each move', () => {
+  const { svg } = renderCynefin(CYN);
+  const titles = [...svg.matchAll(/<details open><summary>([^<]*)<\/summary>/g)].map(m => m[1].split(' · ')[0]);
+  assert.deepEqual(titles, ['Clear', 'Complicated', 'Complex', 'Chaotic', 'Confused']);
+  assert.match(svg, /<li>Moves to Chaotic because complacency<\/li>/);
+  assert.match(svg, /<li>Odd invoice<\/li>/);
+});
+
+test('Mermaid names for the domains work too', () => {
+  const { svg, problems } = renderCynefin('obvious: A\nsimple: B\ndisorder: C\nobvious > chaotic');
+  assert.deepEqual(problems, []);
+  assert.deepEqual(domains(svg).clear.items, ['A', 'B']);
+});
+
+test('the Cynefin map reports the mistakes it can find in the text', () => {
+  has(renderCynefin('murky: a').problems, /line 1: murky is not a domain/);
+  has(renderCynefin('clear > swamp : x').problems, /line 1: swamp is not a domain/);
+  has(renderCynefin('clear > clear : x').problems, /line 1: .*itself/);
+  has(renderCynefin('clear > chaotic : a\nchaotic > clear : b').problems, /line 2: .*one move/);
+  has(renderCynefin('clear > chaotic : this label is far too long to fit').problems, /line 1: .*24/);
+  has(renderCynefin('just words').problems, /line 1: "just words"/);
+});
+
+const CYN_FIG = `<figure class="cynefin"><script type="text/cynefin">${CYN}</script><figcaption>Where each open problem sits.</figcaption></figure>`;
+
+test('a Cynefin page passes verify, and no text overlaps other text or the cliff', async () => {
+  const fx = fixture(page(CYN_FIG));
+  const [r] = await verify([fx.file]);
+  assert.deepEqual(r.problems, []);
+  const p = await browser.open(fx.url);
+  assert.deepEqual(await p.eval(COLLISIONS('figure.cynefin', '.cliff')), []);
+  await p.close();
+});
+
+test('on a phone the Cynefin map shows stacked domains instead of the picture', async () => {
+  const fx = fixture(page(CYN_FIG));
+  const p = await browser.open(fx.url, { width: 390 });
+  const seen = await p.eval(`({
+    svg: document.querySelector('figure.cynefin svg').checkVisibility(),
+    move: [...document.querySelectorAll('figure.cynefin details.alt li')].find(li => li.textContent.startsWith('Moves to Chaotic')).checkVisibility(),
+  })`);
+  await p.close();
+  assert.deepEqual(seen, { svg: false, move: true });
 });

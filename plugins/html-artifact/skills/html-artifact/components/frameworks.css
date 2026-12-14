@@ -1,11 +1,13 @@
 /* requires: shell */
-/* enhances: .fishbone */
-/* Thinking frameworks. The build draws figure.fishbone from text (scripts/frameworks.mjs) and
-   follows each picture with a details.alt text version, which replaces the picture on a phone. */
+/* enhances: .fishbone, .cynefin */
+/* Thinking frameworks. The build draws figure.fishbone and figure.cynefin from text
+   (scripts/frameworks.mjs) and follows each picture with a details.alt text version, which replaces
+   the picture on a phone. */
 
-.fishbone .scroll { overflow-x: auto; }
-.fishbone .scroll svg { display: block; max-width: none; height: auto; }
-.fishbone text { fill: var(--ink); font: 13px var(--sans); }
+:is(.fishbone, .cynefin) .scroll { overflow-x: auto; }
+:is(.fishbone, .cynefin) .scroll svg { display: block; max-width: none; height: auto; }
+:is(.fishbone, .cynefin) text { fill: var(--ink); font: 13px var(--sans); }
+
 .fishbone .spine { stroke: var(--ink-2); stroke-width: 3; }
 .fishbone .rib-line { stroke: var(--ink-3); stroke-width: 2; }
 .fishbone .twig { stroke: var(--rule-strong); stroke-width: 1.5; fill: none; }
@@ -14,14 +16,32 @@
 .fishbone text.cat { font: 600 14px var(--sans); fill: var(--accent); }
 .fishbone text.sub { font-size: 12px; fill: var(--ink-2); }
 
+.cynefin .domain > rect { fill: var(--bg-elev); stroke: var(--rule-strong); stroke-width: 1.5; }
+.cynefin text.name { font: 600 15px var(--sans); }
+.cynefin text.response, .cynefin text.half { font: 12px var(--mono); fill: var(--ink-3); }
+.cynefin text.half { text-transform: uppercase; letter-spacing: .08em; }
+.cynefin .item rect { fill: var(--accent-soft); stroke: var(--accent); }
+.cynefin .item text { font: 12px var(--mono); }
+.cynefin .confused ellipse { fill: var(--bg-sunken); stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.cynefin .confused text { font-size: 12px; fill: var(--ink-2); }
+.cynefin .confused text.name { font: 600 14px var(--sans); fill: var(--ink); }
+.cynefin .cliff { fill: none; stroke: var(--sev-crit); stroke-width: 3.5; stroke-linejoin: round; }
+.cynefin .move { fill: none; stroke: var(--ink-2); stroke-width: 1.75; }
+.cynefin .arrowhead { fill: var(--ink-2); }
+.cynefin .move-label rect { fill: var(--bg); }
+.cynefin .move-label text { font: 12px var(--mono); fill: var(--ink-2); }
+.cynefin .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+.cynefin .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cynefin .swatch { flex: none; }
+
 /* The text version is a closed "As text" disclosure on a wide screen, and the whole figure on a phone. */
-.fishbone details.alt { margin-top: 8px; font-size: 14px; }
-.fishbone details.alt > summary { cursor: pointer; font: 12px var(--mono); color: var(--ink-3); }
-.fishbone details.alt details { margin: 8px 0; }
-.fishbone details.alt details > summary { font-weight: 600; cursor: pointer; }
-.fishbone details.alt ul { margin: 4px 0; }
+:is(.fishbone, .cynefin) details.alt { margin-top: 8px; font-size: 14px; }
+:is(.fishbone, .cynefin) details.alt > summary { cursor: pointer; font: 12px var(--mono); color: var(--ink-3); }
+:is(.fishbone, .cynefin) details.alt details { margin: 8px 0; }
+:is(.fishbone, .cynefin) details.alt details > summary { font-weight: 600; cursor: pointer; }
+:is(.fishbone, .cynefin) details.alt ul { margin: 4px 0; }
 @media (max-width: 560px) {
-  .fishbone .scroll { display: none; }
-  .fishbone details.alt > summary { display: none; }
-  .fishbone details.alt::details-content { content-visibility: visible; }
+  :is(.fishbone, .cynefin) :is(.scroll, .legend) { display: none; }
+  :is(.fishbone, .cynefin) details.alt > summary { display: none; }
+  :is(.fishbone, .cynefin) details.alt::details-content { content-visibility: visible; }
 }

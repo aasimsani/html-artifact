@@ -152,3 +152,163 @@ export function renderFishbone(src, title = 'Fishbone diagram') {
     + alt(`<p>Problem: ${esc(problem)}</p>`, cats.map(c => ({ title: c.name, items: c.causes })));
   return { svg, problems };
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Cynefin, in the line format of Mermaid's cynefin-beta, so text pastes across:
+//
+//   complex: Search relevance | New pricing model
+//   confused: Bug or feature?
+//   complex > complicated : pattern found
+
+const DOMAINS = {
+  complex: { name: 'Complex', response: 'probe → sense → respond', col: 0, row: 0 },
+  complicated: { name: 'Complicated', response: 'sense → analyse → respond', col: 1, row: 0 },
+  chaotic: { name: 'Chaotic', response: 'act → sense → respond', col: 0, row: 1 },
+  clear: { name: 'Clear', response: 'sense → categorise → respond', col: 1, row: 1 },
+  confused: { name: 'Confused', response: 'break it into parts that fit a domain' },
+};
+const ALIASES = { obvious: 'clear', simple: 'clear', disorder: 'confused', disordered: 'confused' };
+const domainKey = s => { const k = s.trim().toLowerCase(); return ALIASES[k] ?? (DOMAINS[k] ? k : null); };
+
+function parseCynefin(src, problems) {
+  const items = Object.fromEntries(Object.keys(DOMAINS).map(k => [k, []]));
+  const moves = [];
+  src.split('\n').forEach((raw, i) => {
+    const line = raw.replace(/\s+#\s.*$|^\s*#.*$/, '').trim();
+    const at = `line ${i + 1}`;
+    let m;
+    if (!line) return;
+    if ((m = line.match(/^(\w+)\s*>\s*(\w+)\s*(?::\s*(.*))?$/))) {
+      const [from, to] = [domainKey(m[1]), domainKey(m[2])];
+      const label = (m[3] || '').trim();
+      const bad = [[m[1], from], [m[2], to]].find(([, k]) => !k || k === 'confused');
+      if (bad) problems.push(`${at}: ${bad[0]} is not a domain a move can join. Use complex, complicated, clear or chaotic`);
+      else if (from === to) problems.push(`${at}: a move from ${m[1]} to itself has nowhere to go`);
+      else if (moves.some(o => [o.from, o.to].sort().join() === [from, to].sort().join())) problems.push(`${at}: the map draws one move per pair of domains, so merge the two moves between ${DOMAINS[from].name} and ${DOMAINS[to].name}`);
+      else if (label.length > 24) problems.push(`${at}: the move label is ${label.length} characters. Shorten it to 24`);
+      else moves.push({ from, to, label });
+    } else if ((m = line.match(/^(\w+)\s*:\s*(.*)$/))) {
+      const key = domainKey(m[1]);
+      if (!key) problems.push(`${at}: ${m[1]} is not a domain. Use complex, complicated, clear, chaotic or confused`);
+      else items[key].push(...m[2].split('|').map(s => s.trim()).filter(Boolean));
+    } else {
+      problems.push(`${at}: "${line}" is not a domain line like clear: item | item, or a move like clear > chaotic : why`);
+    }
+  });
+  return { items, moves };
+}
+
+// An arrowhead at `to`, pointing away from `from`.
+const arrowhead = ([fx, fy], [tx, ty]) => {
+  const a = Math.atan2(ty - fy, tx - fx), p = (r, d) => `${r1(tx + Math.cos(a + r) * d)},${r1(ty + Math.sin(a + r) * d)}`;
+  return `<polygon class="arrowhead" points="${r1(tx)},${r1(ty)} ${p(Math.PI - 0.45, 10)} ${p(Math.PI + 0.45, 10)}"/>`;
+};
+const tag = (cls, x, y, s) => {
+  const w = Math.ceil(s.length * CHAR + 12);
+  return `<g class="${cls}"><rect x="${r1(x - w / 2)}" y="${r1(y - 9)}" width="${w}" height="18" rx="3"/><text x="${r1(x)}" y="${r1(y + 4)}" text-anchor="middle">${esc(s)}</text></g>`;
+};
+
+export function renderCynefin(src, title = 'Cynefin map') {
+  const problems = [];
+  const { items, moves } = parseCynefin(src, problems);
+  if (problems.length) return { svg: null, problems };
+
+  const PAD = 24, QW = 340, G = 16, HEAD = 50, BH = 24, ROW = BH + 6, IN = 14;
+  // Item badges flow in rows across a quadrant.
+  const flow = list => {
+    const rows = [[]];
+    let used = 0;
+    for (const s of list) {
+      const w = Math.min(QW - 2 * IN, Math.ceil(s.length * CHAR + 18));
+      if (used && used + 6 + w > QW - 2 * IN) { rows.push([]); used = 0; }
+      if (used) used += 6;
+      rows.at(-1).push({ s, w, x: used });
+      used += w;
+    }
+    return rows;
+  };
+  const laid = Object.fromEntries(['complex', 'complicated', 'chaotic', 'clear'].map(k => [k, flow(items[k])]));
+  const rowsH = (...ks) => Math.max(...ks.map(k => laid[k].length)) * ROW;
+  const shown = items.confused.slice(0, 3), more = items.confused.length - shown.length;
+  const blobLines = shown.length + (more > 0 ? 1 : 0);
+  const rx = 108, ry = Math.max(40, (blobLines + 1) * 8 + 22);
+  const K = ry + 40;
+  const qTop = PAD + 24;
+  const cx = PAD + QW + G / 2;
+  const cy = qTop + HEAD + rowsH('complex', 'complicated') + K;
+  const qBot = cy + K + rowsH('chaotic', 'clear') + HEAD;
+  const W = 2 * QW + G + 2 * PAD, H = qBot + 28 + PAD;
+
+  const out = [];
+  out.push(`<text class="half" x="${PAD + QW / 2}" y="${PAD + 8}" text-anchor="middle">Unordered</text>`);
+  out.push(`<text class="half" x="${cx + G / 2 + QW / 2}" y="${PAD + 8}" text-anchor="middle">Ordered</text>`);
+  for (const [key, rows] of Object.entries(laid)) {
+    const d = DOMAINS[key];
+    const x = d.col ? cx + G / 2 : PAD;
+    const [y, h] = d.row ? [cy + G / 2, qBot - cy - G / 2] : [qTop, cy - G / 2 - qTop];
+    // The name and response sit on the outer edge, and the badges grow toward the middle.
+    const nameY = d.row ? qBot - 28 : qTop + 22;
+    const firstRow = d.row ? cy + K : qTop + HEAD;
+    const g = [`<rect x="${r1(x)}" y="${r1(y)}" width="${QW}" height="${r1(h)}" rx="10"/>`,
+      `<text class="name" x="${r1(x + IN)}" y="${r1(nameY)}">${d.name}</text>`,
+      `<text class="response" x="${r1(x + IN)}" y="${r1(nameY + 17)}">${d.response}</text>`];
+    rows.forEach((row, r) => row.forEach(b => {
+      const bx = x + IN + b.x, by = firstRow + r * ROW;
+      g.push(`<g class="item"><rect x="${r1(bx)}" y="${r1(by)}" width="${b.w}" height="${BH}" rx="${BH / 2}"/>`
+        + `<text x="${r1(bx + b.w / 2)}" y="${r1(by + 16)}" text-anchor="middle">${esc(b.s)}</text></g>`);
+    }));
+    out.push(`<g class="domain" data-domain="${key}">${g.join('')}</g><!--/domain-->`);
+  }
+
+  // The cliff runs down the Chaotic and Clear boundary from below Confused to the bottom edge.
+  const zig = [];
+  for (let y = cy + K, i = 0; y <= qBot; y += 9, i++) zig.push(`${r1(cx + (i % 2 ? 5 : -5))},${r1(y)}`);
+  out.push(`<polyline class="cliff" points="${zig.join(' ')}"/>`);
+  out.push(`<text class="half" x="${cx}" y="${qBot + 20}" text-anchor="middle">cliff</text>`);
+
+  const lines = [`<text class="name" x="${cx}" y="${r1(cy - (blobLines * 16) / 2 - 2)}" text-anchor="middle">Confused</text>`,
+    ...[...shown.map(s => (s.length > 26 ? `${s.slice(0, 25)}…` : s)), ...(more > 0 ? [`+${more} more`] : [])]
+      .map((s, i) => `<text x="${cx}" y="${r1(cy - (blobLines * 16) / 2 + 18 + i * 16)}" text-anchor="middle">${esc(s)}</text>`)];
+  out.push(`<g class="confused"><ellipse cx="${cx}" cy="${r1(cy)}" rx="${rx}" ry="${ry}"/>${lines.join('')}</g>`);
+
+  // A move between two domains in a row arcs over (or under) Confused. A move between two domains in a
+  // column bows outward past Confused, and a diagonal move swings around one side of it.
+  const labels = [];
+  for (const mv of moves) {
+    const a = DOMAINS[mv.from], b = DOMAINS[mv.to];
+    let p, q, c, c2, at;
+    const w = mv.label.length * CHAR + 12;
+    if (a.row === b.row) {
+      const s = a.row ? 1 : -1, y = cy + s * (ry - 10);
+      [p, q] = [[cx + (a.col ? 1 : -1) * (rx + 40), y], [cx + (b.col ? 1 : -1) * (rx + 40), y]];
+      c = [cx, cy + s * (ry + 56)];
+      at = [cx, cy + s * (ry + 23)];
+    } else if (a.col === b.col) {
+      const s = a.col ? 1 : -1, x = cx + s * (G / 2 + QW / 2);
+      [p, q] = [[x, cy + (a.row ? 1 : -1) * (K - 6)], [x, cy + (b.row ? 1 : -1) * (K - 6)]];
+      c = [x + s * 40, cy];
+      at = [s > 0 ? Math.max(x + 20, cx + rx + 8 + w / 2) : Math.min(x - 20, cx - rx - 8 - w / 2), cy];
+    } else {
+      const s = a.row === a.col ? 1 : -1; // Complex to Clear passes right of Confused, Complicated to Chaotic left.
+      [p, q] = [[cx + (a.col ? 1 : -1) * 30, cy + (a.row ? 1 : -1) * (K - 6)], [cx + (b.col ? 1 : -1) * 30, cy + (b.row ? 1 : -1) * (K - 6)]];
+      [c, c2] = [[cx + s * (rx + 70), p[1]], [cx + s * (rx + 70), q[1]]];
+      at = [cx + s * (rx + 8 + w / 2), cy];
+    }
+    const curve = c2 ? `C${r1(c[0])},${r1(c[1])} ${r1(c2[0])},${r1(c2[1])}` : `Q${r1(c[0])},${r1(c[1])}`;
+    out.push(`<path class="move" d="M${r1(p[0])},${r1(p[1])} ${curve} ${r1(q[0])},${r1(q[1])}"/>${arrowhead(c2 ?? c, q)}`);
+    if (mv.label) labels.push(tag('move-label', at[0], at[1], mv.label));
+  }
+  out.push(...labels);
+
+  const sw = (body) => `<svg class="swatch" viewBox="0 0 28 12" width="28" height="12" aria-hidden="true">${body}</svg>`;
+  const legend = `<p class="legend"><span>${sw('<path class="move" d="M2,6 H20"/><polygon class="arrowhead" points="26,6 18,2 18,10"/>')} a move from one domain to another</span>`
+    + `<span>${sw('<polyline class="cliff" points="2,2 7,10 12,2 17,10 22,2 26,8"/>')} the cliff, where complacency tips Clear into Chaotic</span></p>`;
+  const order = ['clear', 'complicated', 'complex', 'chaotic', 'confused'];
+  const groups = order.map(k => ({
+    title: `${DOMAINS[k].name} · ${DOMAINS[k].response}`,
+    items: [...items[k], ...moves.filter(mv => mv.from === k).map(mv => `Moves to ${DOMAINS[mv.to].name}${mv.label ? ` because ${mv.label}` : ''}`)],
+  }));
+  const svg = `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">\n`
+    + `${out.join('\n')}\n</svg></div>${legend}${alt('', groups)}`;
+  return { svg, problems };
+}
