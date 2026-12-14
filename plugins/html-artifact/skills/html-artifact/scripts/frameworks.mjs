@@ -312,3 +312,36 @@ export function renderCynefin(src, title = 'Cynefin map') {
     + `${out.join('\n')}\n</svg></div>${legend}${alt('', groups)}`;
   return { svg, problems };
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Iceberg: four bands, with events above the waterline and the three causes below it.
+//
+//   events: Checkout failed for 40 minutes
+//   patterns: Errors spike every Monday | Retries double the load
+
+const LAYERS = {
+  events: { name: 'Events', q: 'What happened?' },
+  patterns: { name: 'Patterns', q: 'What keeps happening?' },
+  structures: { name: 'Structures', q: 'What causes the pattern?' },
+  models: { name: 'Mental models', q: 'What beliefs keep the structure in place?' },
+};
+
+export function renderIceberg(src, title = 'Iceberg') {
+  const problems = [];
+  const items = Object.fromEntries(Object.keys(LAYERS).map(k => [k, []]));
+  src.split('\n').forEach((raw, i) => {
+    const line = raw.replace(/\s+#\s.*$|^\s*#.*$/, '').trim();
+    const m = line.match(/^([\w ]+?)\s*:\s*(.*)$/);
+    if (!line) return;
+    const key = m && (m[1].toLowerCase() === 'mental models' ? 'models' : m[1].toLowerCase());
+    if (!m) problems.push(`line ${i + 1}: "${line}" is not a layer line like events: item | item`);
+    else if (!LAYERS[key]) problems.push(`line ${i + 1}: ${m[1]} is not a layer. Use events, patterns, structures or mental models`);
+    else items[key].push(...m[2].split('|').map(s => s.trim()).filter(Boolean));
+  });
+  if (!problems.length && !Object.values(items).some(l => l.length)) problems.push('the iceberg has no layers. Add a line like events: Checkout failed for 40 minutes');
+  if (problems.length) return { svg: null, problems };
+  const band = k => `<div class="band ${k}"><b>${LAYERS[k].name}</b><span class="q">${LAYERS[k].q}</span>`
+    + `${items[k].length ? altList(items[k]) : ''}</div>`;
+  return { svg: `<div class="berg" role="group" aria-label="${esc(title)}">${band('events')}<p class="waterline"><span>waterline</span></p>`
+    + `${['patterns', 'structures', 'models'].map(band).join('')}</div>`, problems };
+}

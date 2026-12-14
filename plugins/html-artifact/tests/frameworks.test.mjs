@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderFishbone, renderCynefin } from '../skills/html-artifact/scripts/frameworks.mjs';
+import { renderFishbone, renderCynefin, renderIceberg } from '../skills/html-artifact/scripts/frameworks.mjs';
 import { build } from '../skills/html-artifact/scripts/build.mjs';
 import { verify } from '../skills/html-artifact/scripts/verify.mjs';
 import { launch } from '../skills/html-artifact/scripts/cdp.mjs';
@@ -220,4 +220,48 @@ test('on a phone the Cynefin map shows stacked domains instead of the picture', 
   })`);
   await p.close();
   assert.deepEqual(seen, { svg: false, move: true });
+});
+
+const ICE = `
+patterns: Errors spike every Monday | Retries double the load
+events: Checkout failed for 40 minutes
+structures: Batch jobs share the checkout database
+mental models: "Batch work is free because it runs at night"
+`;
+
+test('an iceberg stacks events above the waterline and patterns, structures and mental models below it', () => {
+  const { svg, problems } = renderIceberg(ICE, 'Why checkout keeps failing');
+  assert.deepEqual(problems, []);
+  const order = [...svg.matchAll(/<div class="band (\w+)"|<p class="waterline"/g)].map(m => m[1] ?? 'waterline');
+  assert.deepEqual(order, ['events', 'waterline', 'patterns', 'structures', 'models']);
+  assert.match(svg, /<div class="band events"><b>Events<\/b><span class="q">[^<]+<\/span><ul><li>Checkout failed for 40 minutes<\/li><\/ul><\/div>/);
+  assert.match(svg, /<li>&quot;Batch work is free because it runs at night&quot;<\/li>/);
+});
+
+test('a layer the text skips still shows its question, so the gap is visible', () => {
+  const { svg } = renderIceberg('events: Outage');
+  assert.match(svg, /<div class="band structures"><b>Structures<\/b><span class="q">[^<]+<\/span><\/div>/);
+});
+
+test('the iceberg reports the mistakes it can find in the text', () => {
+  has(renderIceberg('feelings: a').problems, /line 1: feelings is not a layer/);
+  has(renderIceberg('just words').problems, /line 1: "just words"/);
+  has(renderIceberg('').problems, /no layers/);
+});
+
+const ICE_FIG = `<figure class="iceberg"><script type="text/iceberg">${ICE}</script><figcaption>Why checkout keeps failing.</figcaption></figure>`;
+
+test('an iceberg page passes verify, widens toward the base on a desktop and stacks evenly on a phone', async () => {
+  const fx = fixture(page(ICE_FIG));
+  const [r] = await verify([fx.file]);
+  assert.deepEqual(r.problems, []);
+  const widths = `[...document.querySelectorAll('figure.iceberg .band')].map(b => Math.round(b.getBoundingClientRect().width))`;
+  const desk = await browser.open(fx.url);
+  const w = await desk.eval(widths);
+  await desk.close();
+  assert.ok(w[0] < w[1] && w[1] < w[2] && w[2] < w[3], `desktop widths ${w}`);
+  const phone = await browser.open(fx.url, { width: 390 });
+  const pw = await phone.eval(widths);
+  await phone.close();
+  assert.equal(new Set(pw).size, 1, `phone widths ${pw}`);
 });

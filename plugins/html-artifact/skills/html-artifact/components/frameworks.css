@@ -1,5 +1,5 @@
 /* requires: shell */
-/* enhances: .fishbone, .cynefin */
+/* enhances: .fishbone, .cynefin, .iceberg */
 /* Thinking frameworks. The build draws figure.fishbone and figure.cynefin from text
    (scripts/frameworks.mjs) and follows each picture with a details.alt text version, which replaces
    the picture on a phone. */
@@ -34,6 +34,19 @@
 .cynefin .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cynefin .swatch { flex: none; }
 
+/* The iceberg narrows toward its tip, and each band below the waterline sits deeper in the accent. */
+.iceberg .berg { display: flex; flex-direction: column; align-items: center; }
+.iceberg .band { width: 100%; padding: 10px 16px; border: 1px solid var(--rule-strong); font-size: 14px; background: var(--bg-elev); }
+.iceberg .band b { font: 600 15px var(--sans); margin-right: 10px; }
+.iceberg .band .q { font: 12px var(--mono); color: var(--ink-3); }
+.iceberg .band ul { margin: 6px 0 0; }
+.iceberg .events { width: 46%; border-radius: 48px 48px 0 0; padding-top: 16px; text-align: center; }
+.iceberg .events ul { text-align: left; }
+.iceberg .patterns { width: 64%; border-bottom: 0; background: color-mix(in srgb, var(--accent) 8%, var(--bg-elev)); }
+.iceberg .structures { width: 82%; border-bottom: 0; background: color-mix(in srgb, var(--accent) 14%, var(--bg-elev)); }
+.iceberg .models { border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--accent) 20%, var(--bg-elev)); }
+main .iceberg .waterline { align-self: stretch; max-width: none; margin: 0; border-top: 2px dashed var(--accent); text-align: right; font: 12px/1.6 var(--mono); color: var(--accent); }
+
 /* The text version is a closed "As text" disclosure on a wide screen, and the whole figure on a phone. */
 :is(.fishbone, .cynefin) details.alt { margin-top: 8px; font-size: 14px; }
 :is(.fishbone, .cynefin) details.alt > summary { cursor: pointer; font: 12px var(--mono); color: var(--ink-3); }
@@ -44,4 +57,5 @@
   :is(.fishbone, .cynefin) :is(.scroll, .legend) { display: none; }
   :is(.fishbone, .cynefin) details.alt > summary { display: none; }
   :is(.fishbone, .cynefin) details.alt::details-content { content-visibility: visible; }
+  .iceberg .band { width: 100%; border-radius: 0; text-align: left; }
 }
