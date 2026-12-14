@@ -265,3 +265,51 @@ test('an iceberg page passes verify, widens toward the base on a desktop and sta
   await phone.close();
   assert.equal(new Set(pw).size, 1, `phone widths ${pw}`);
 });
+
+// The author writes the lists in any order, and data-q places each one.
+const QUAD = `<div class="quadrant" data-x="Effort" data-y="Impact">
+  <ul data-q="br" data-name="Money pit"><li>Rewrite the billing engine in a new language</li></ul>
+  <ul data-q="tl" data-name="Quick wins"><li>Cache the pricing page</li><li>Fix the signup typo</li></ul>
+  <ul data-q="tr" data-name="Big bets"><li>Self-serve enterprise plan</li></ul>
+  <ul data-q="bl" data-name="Fill-ins"><li>Rename settings tabs</li></ul>
+</div>`;
+const PLACES = `Object.fromEntries([...document.querySelectorAll('.quadrant > ul')].map(u => {
+  const r = u.getBoundingClientRect();
+  return [u.dataset.q, { x: Math.round(r.left), y: Math.round(r.top), name: getComputedStyle(u, '::before').content }];
+}))`;
+
+test('auto mode inlines the frameworks component for div.quadrant', () => {
+  assert.match(build(page(QUAD)), /data-component="frameworks"/);
+});
+
+test('a quadrant places each list by data-q, names it from data-name and labels both axes', async () => {
+  const fx = fixture(page(QUAD));
+  const [r] = await verify([fx.file]);
+  assert.deepEqual(r.problems, []);
+  for (const width of [1280, 390]) {
+    const p = await browser.open(fx.url, { width });
+    const q = await p.eval(PLACES);
+    const axes = await p.eval(`[getComputedStyle(document.querySelector('.quadrant'), '::before').content, getComputedStyle(document.querySelector('.quadrant'), '::after').content]`);
+    await p.close();
+    assert.ok(q.tl.x < q.tr.x && q.tl.y === q.tr.y, `${width}: tl and tr share the top row`);
+    assert.ok(q.bl.x === q.tl.x && q.bl.y > q.tl.y && q.br.y === q.bl.y && q.br.x === q.tr.x, `${width}: bl and br share the bottom row`);
+    assert.equal(q.tl.name, '"Quick wins"');
+    assert.match(axes[0], /Impact/);
+    assert.match(axes[1], /Effort/);
+  }
+});
+
+test('the eisenhower and impact-effort presets name the quadrants and the axes', async () => {
+  const lists = '<ul data-q="tl"><li>a</li></ul><ul data-q="tr"><li>b</li></ul><ul data-q="bl"><li>c</li></ul><ul data-q="br"><li>d</li></ul>';
+  const fx = fixture(page(`<div class="quadrant" data-preset="eisenhower">${lists}</div><div class="quadrant" data-preset="impact-effort">${lists}</div>`));
+  const p = await browser.open(fx.url);
+  const got = await p.eval(`[...document.querySelectorAll('.quadrant')].map(d => ({
+    names: [...d.querySelectorAll('ul')].map(u => getComputedStyle(u, '::before').content.replace(/"/g, '')),
+    x: getComputedStyle(d, '::after').content, y: getComputedStyle(d, '::before').content }))`);
+  await p.close();
+  assert.deepEqual(got.map(g => g.names), [['Do', 'Schedule', 'Delegate', 'Delete'], ['Quick wins', 'Big bets', 'Fill-ins', 'Money pit']]);
+  assert.match(got[0].x, /urgent/i);
+  assert.match(got[0].y, /important/i);
+  assert.match(got[1].x, /Effort/);
+  assert.match(got[1].y, /Impact/);
+});

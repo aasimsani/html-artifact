@@ -1,5 +1,5 @@
 /* requires: shell */
-/* enhances: .fishbone, .cynefin, .iceberg */
+/* enhances: .fishbone, .cynefin, .iceberg, .quadrant */
 /* Thinking frameworks. The build draws figure.fishbone and figure.cynefin from text
    (scripts/frameworks.mjs) and follows each picture with a details.alt text version, which replaces
    the picture on a phone. */
@@ -33,6 +33,31 @@
 .cynefin .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
 .cynefin .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cynefin .swatch { flex: none; }
+
+/* div.quadrant is plain HTML. data-q places each list, CSS writes data-name above it, and the axis
+   labels come from data-x and data-y, so the page reads the same before any script runs. */
+.quadrant { display: grid; grid-template-columns: auto 1fr 1fr; grid-template-rows: 1fr 1fr auto; grid-template-areas: "y tl tr" "y bl br" ". x x"; gap: 6px; margin: 24px 0; }
+.quadrant::before, .quadrant::after { font: 12px var(--mono); color: var(--ink-3); text-align: center; }
+.quadrant::before { content: attr(data-y) " →"; grid-area: y; writing-mode: vertical-rl; transform: rotate(180deg); }
+.quadrant::after { content: attr(data-x) " →"; grid-area: x; }
+main .quadrant > ul { margin: 0; padding: 10px 12px 12px 30px; min-height: 96px; font-size: 14px; background: var(--bg-elev); border: 1px solid var(--rule-strong); border-radius: 8px; }
+.quadrant > ul::before { content: attr(data-name); display: block; margin: 0 0 4px -18px; font: 600 14px var(--sans); }
+.quadrant > [data-q="tl"] { grid-area: tl; }
+.quadrant > [data-q="tr"] { grid-area: tr; }
+.quadrant > [data-q="bl"] { grid-area: bl; }
+.quadrant > [data-q="br"] { grid-area: br; }
+.quadrant[data-preset="eisenhower"]:not([data-x])::after { content: "← more urgent"; }
+.quadrant[data-preset="eisenhower"]:not([data-y])::before { content: "more important →"; }
+.quadrant[data-preset="eisenhower"] > [data-q="tl"]:not([data-name])::before { content: "Do"; }
+.quadrant[data-preset="eisenhower"] > [data-q="tr"]:not([data-name])::before { content: "Schedule"; }
+.quadrant[data-preset="eisenhower"] > [data-q="bl"]:not([data-name])::before { content: "Delegate"; }
+.quadrant[data-preset="eisenhower"] > [data-q="br"]:not([data-name])::before { content: "Delete"; }
+.quadrant[data-preset="impact-effort"]:not([data-x])::after { content: "Effort →"; }
+.quadrant[data-preset="impact-effort"]:not([data-y])::before { content: "Impact →"; }
+.quadrant[data-preset="impact-effort"] > [data-q="tl"]:not([data-name])::before { content: "Quick wins"; }
+.quadrant[data-preset="impact-effort"] > [data-q="tr"]:not([data-name])::before { content: "Big bets"; }
+.quadrant[data-preset="impact-effort"] > [data-q="bl"]:not([data-name])::before { content: "Fill-ins"; }
+.quadrant[data-preset="impact-effort"] > [data-q="br"]:not([data-name])::before { content: "Money pit"; }
 
 /* The iceberg narrows toward its tip, and each band below the waterline sits deeper in the accent. */
 .iceberg .berg { display: flex; flex-direction: column; align-items: center; }
