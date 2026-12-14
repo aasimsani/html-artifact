@@ -65,6 +65,7 @@ Pick the simplest component that shows the information's shape.
 | a network, a cluster or a trust boundary | `text/diagram` with `zone` lines (see `types/network.md`) |
 | ideas to grow, prune and reorganise | `ul.mindmap`, with `data-levels` when each depth has a name |
 | causes by category, a problem's domain, a 2x2, a story map or an iceberg | `figure.fishbone`, `figure.cynefin`, `div.quadrant`, `figure.storymap` or `figure.iceberg` (see `types/frameworks.md`) |
+| where a profile spends time, or one request's spans | `figure.flame` for a CPU or memory profile; `figure.waterfall` for a trace (see `types/perf.md`) |
 | 3–4 alternatives to compare in full | `div.variants` |
 | a parameter the reader should feel | `form.playground` |
 | a list to triage, reorder or label | `ol.editor-list` |
@@ -166,6 +167,7 @@ Optional metas:
 | `references/types/graph.md` | State machine, dependency graph, or any diagram the build should lay out itself |
 | `references/types/sequence.md` | Sequence diagram: calls, replies and the order they happen in |
 | `references/types/network.md` | Network map: VPCs, subnets, clusters, namespaces and trust boundaries |
+| `references/types/perf.md` | Flame graph of a profile, waterfall of a trace |
 | `references/types/mindmap.md` | Mind map, idea tree |
 | `references/types/frameworks.md` | Fishbone, Cynefin map, 2x2 quadrant, iceberg, story map |
 | `references/types/brainstorm.md` | Brainstorm grid of alternatives |
