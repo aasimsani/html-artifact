@@ -62,6 +62,7 @@ Pick the simplest component that shows the information's shape.
 | steps someone will test and tick off | `div.testplan` (see `types/testplan.md`) |
 | a dataset to filter and search | `div.explorer` |
 | a database schema | `div.erd` |
+| a network, a cluster or a trust boundary | `text/diagram` with `zone` lines (see `types/network.md`) |
 | ideas to grow, prune and reorganise | `ul.mindmap` |
 | 3–4 alternatives to compare in full | `div.variants` |
 | a parameter the reader should feel | `form.playground` |
@@ -162,6 +163,7 @@ Optional metas:
 | `references/types/erd.md` | Database schema |
 | `references/types/graph.md` | State machine, dependency graph, or any diagram the build should lay out itself |
 | `references/types/sequence.md` | Sequence diagram: calls, replies and the order they happen in |
+| `references/types/network.md` | Network map: VPCs, subnets, clusters, namespaces and trust boundaries |
 | `references/types/mindmap.md` | Mind map, idea tree |
 | `references/types/brainstorm.md` | Brainstorm grid of alternatives |
 | `references/types/playground.md` | Parameter playground or tuner |

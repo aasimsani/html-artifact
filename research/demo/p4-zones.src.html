@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="demo-p4-zones">
+<title>Checkout network review</title>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Network review · checkout · demo for P4 zones</p>
+  <h1>Every flow into checkout crosses its trust boundary on TLS, and the one link left to review is Aurora replication between availability zones.</h1>
+  <p class="lede">Each diagram below comes from a few lines of text. Zones frame the VPC, the subnets, the cluster and the trust boundaries, and every flow that crosses a boundary names its protocol and port.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="vpc">
+  <p class="eyebrow">01 · VPC</p>
+  <h2>Each availability zone runs its own web and app tier, and only the ALB faces the internet.</h2>
+  <p>The VPC is the trust boundary. Inside it, each availability zone holds a private app subnet and a data subnet, and the app tier in zone b writes to the Aurora writer in zone a.</p>
+  <figure class="diagram"><script type="text/diagram">
+users = Users / browsers [external]
+alb   = ALB / public subnets a+b
+web-a = Web / ASG, :8080
+web-b = Web / ASG, :8080
+app-a = App / :9000
+app-b = App / :9000
+db-a  = Aurora writer / :5432 [store]   # Takes every write, from both availability zones.
+db-b  = Aurora reader / :5432 [store]   # Replicates from the writer and serves reads in us-east-1b.
+
+zone vpc    = VPC us-east-1 / 10.0.0.0/16 [boundary] { alb az-a az-b }
+zone az-a   = AZ us-east-1a { priv-a data-a }
+zone az-b   = AZ us-east-1b { priv-b data-b }
+zone priv-a = App / 10.0.11.0/24 { web-a app-a }
+zone priv-b = App / 10.0.12.0/24 { web-b app-b }
+zone data-a = Data / 10.0.21.0/24 { db-a }
+zone data-b = Data / 10.0.22.0/24 { db-b }
+
+| .     | users | .     |
+| .     | alb   | .     |
+| web-a | .     | web-b |
+| app-a | .     | app-b |
+| db-a  | .     | db-b  |
+
+users -> alb : HTTPS 443
+alb -> web-a : HTTP 8080
+alb -> web-b : HTTP 8080
+web-a -> app-a : gRPC 9000
+web-b -> app-b : gRPC 9000
+app-a -> db-a : SQL 5432
+app-b -> db-a : writes 5432
+db-a --> db-b : replication [problem]
+</script><figcaption>The VPC is the trust boundary, and each AZ runs its own web and app tier.</figcaption></figure>
+</section>
+
+<section id="cluster">
+  <p class="eyebrow">02 · Cluster</p>
+  <h2>The checkout pods sit in one namespace, and the database lives outside the cluster.</h2>
+  <p>The cloud account is external to the team, and the EKS cluster is the trust boundary. The deployment reaches the managed Postgres over TLS on 5432.</p>
+  <figure class="diagram"><script type="text/diagram">
+client = Client / mobile, web [external]
+lb     = Cloud LB / TCP 443
+ing    = Ingress shop / TLS, host shop.example.com
+svc    = Service api / ClusterIP :80
+deploy = Deployment api / 3 pods :8080
+db     = Postgres / managed, 10.20.5.4:5432 [store]
+
+zone cloud   = Cloud account [external] { lb cluster }
+zone cluster = EKS prod / 10.1.0.0/16 [boundary] { ns }
+zone ns      = Namespace shop { ing svc deploy }
+
+| client | .  |
+| lb     | .  |
+| ing    | .  |
+| svc    | .  |
+| deploy | db |
+
+client -> lb : HTTPS
+lb -> ing : HTTPS 443
+ing -> svc : HTTP /api
+svc -> deploy : port 8080
+deploy -> db : SQL 5432, TLS
+</script><figcaption>Only the ingress takes traffic into the cluster, and the database sits outside it.</figcaption></figure>
+</section>
+
+<section id="boundaries">
+  <p class="eyebrow">03 · Trust boundaries</p>
+  <h2>Two boundaries split the payment flow, and each crossing checks a token.</h2>
+  <p>The gateway sits in its own boundary and checks the session token. The core network checks a service token on every call from the gateway.</p>
+  <figure class="diagram"><script type="text/diagram">
+browser = Browser [external]
+psp     = Payment provider / card capture [external]
+gw      = API gateway / session check
+api     = Checkout API / service token
+db      = Orders DB [store]
+events  = Order events [queue]
+
+zone net  = Internet [external] { browser psp }
+zone dmz  = Edge / DMZ [boundary] { gw }
+zone core = Core network [boundary] { api events db }
+
+| browser | psp    |
+| gw      | .      |
+| api     | events |
+| db      | .      |
+
+browser -> gw : HTTPS 443
+psp -> gw : webhook 443
+gw -> api : mTLS 8443
+api -> db : SQL 5432
+api --> events : order.placed
+</script><figcaption>Every flow that crosses a boundary names its protocol and port.</figcaption></figure>
+</section>
+
+<section id="medallion">
+  <p class="eyebrow">04 · Pipeline</p>
+  <h2>The revenue table reads only silver tables, so a bad bronze load never reaches finance.</h2>
+  <p>Plain zones mark the medallion layers. The sources are external, so the legend explains the dashed frame.</p>
+  <figure class="diagram"><script type="text/diagram">
+orders-raw = Orders / Kafka topic [external]
+users-raw  = Users / Postgres CDC [external]
+orders-b   = orders_raw
+users-b    = users_raw
+orders-s   = orders / deduplicated
+users-s    = users / one row per id
+revenue    = daily_revenue [hot]
+
+zone src    = Sources [external] { orders-raw users-raw }
+zone bronze = Bronze { orders-b users-b }
+zone silver = Silver { orders-s users-s }
+zone gold   = Gold { revenue }
+
+| orders-raw | users-raw |
+| orders-b   | users-b   |
+| orders-s   | users-s   |
+| revenue    | .         |
+
+orders-raw -> orders-b : ingest
+users-raw -> users-b : ingest
+orders-b -> orders-s : dedupe
+users-b -> users-s : merge
+orders-s -> revenue : sum
+users-s -> revenue : join
+</script><figcaption>Gold reads silver only.</figcaption></figure>
+</section>
+
+</main></div>
+</body>
+</html>

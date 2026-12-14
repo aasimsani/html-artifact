@@ -59,6 +59,17 @@ main .flow li[data-label] { --gap: 112px; }
 /* A diagram the build draws from text keeps its size, and a wide one scrolls inside its own box. */
 .diagram .scroll { overflow-x: auto; }
 .diagram .scroll svg { width: auto; max-width: none; }
+/* <g class="zone boundary" data-zone="vpc"><rect/><text/></g> is a frame the build draws around grouped nodes.
+   A plain zone is solid, an external zone is dashed, and a trust boundary is dashed in the crit tone.
+   The label's tag hides any edge that passes under it. */
+.diagram .zone rect { fill: none; stroke: var(--ink-3); stroke-width: 1.25; }
+.diagram .zone.external rect { stroke-dasharray: 6 4; }
+.diagram .zone.boundary rect { stroke: var(--sev-crit); stroke-width: 1.5; stroke-dasharray: 10 5; }
+.diagram .zone text { font-size: 12px; fill: var(--ink-2); text-anchor: start; }
+.diagram .zone rect.tag { fill: var(--bg); stroke: none; }
+.diagram .zone text[text-anchor="end"] { text-anchor: end; }
+.diagram .zone.boundary text { fill: var(--sev-crit); }
+.diagram .legend svg { display: inline-block; width: 28px; height: 14px; margin-right: 6px; vertical-align: middle; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
 /* A legend swatch is a short line for an edge style and a small box for a node kind. */
 .legend .sw { display: inline-block; width: 22px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--ink-2); }

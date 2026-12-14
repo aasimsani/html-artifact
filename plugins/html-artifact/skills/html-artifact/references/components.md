@@ -115,6 +115,7 @@ limiter ..> jobs : 429 + Retry-After [problem]
 |---|---|
 | `id = Label / sublabel [kind] # detail` | A node. The kinds are `hot` (changed), `problem` (broken), `external` (third-party, dashed), `store` (cylinder) and `queue` (pill). The detail opens when the reader clicks the node |
 | `\| a \| b \| . \|` | One grid row. It places nodes left to right, and `.` leaves a cell empty. Up to four nodes need no rows and sit in one line |
+| `zone id = Label / sublabel [kind] { ids }` | A frame around the nodes and zones it lists, so zones nest. The kinds are `boundary` (a trust boundary, dashed in the crit tone) and `external` (dashed). A zone with neither is solid. See `types/network.md` |
 | `a -> b : label` | An edge. `->` is a synchronous call, `-->` is asynchronous (dashed) and `..>` is a fallback (dotted). End the line with `[hot]` or `[problem]` to colour it. Put spaces around the arrow |
 
 The build prints a ✗ line for a diagram it can't draw well: an unknown node, more than 12 nodes or 4 columns, a label over 32 characters, or an edge that runs through another node. When an edge runs through a node, move the nodes in the grid rows.

@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="demo-p4-zones">
+<title>Checkout network review</title>
+<style data-component="shell">:root{color-scheme:light;--bg:#fafaf7;--bg-elev:#ffffff;--bg-sunken:#f3f2ed;--rule:#e2e0d6;--rule-strong:#cdcabd;--ink:#1e1d1a;--ink-2:#4a473f;--ink-3:#6f6b60;--ink-4:#a8a496;--accent:#4338ca;--accent-soft:#eef0fb;--sev-crit:#b91c1c;--sev-crit-bg:#fbecec;--sev-high:#b45309;--sev-high-bg:#fdf3e3;--sev-med:#8a6a08;--sev-med-bg:#fbf6dc;--sev-low:#1d4ed8;--sev-low-bg:#e9eefe;--sev-good:#166534;--sev-good-bg:#e3f1e6;--sev-q:#6d28d9;--sev-q-bg:#efe9fb;--diff-add:#dff3df;--diff-add-2:#b8e1b8;--diff-del:#f8d4d4;--diff-del-2:#ecb4b4;--diff-hunk:#e9e8e0;--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--serif:"Newsreader","Source Serif Pro",Charter,Georgia,serif;--shadow:0 8px 28px rgba(30,29,26,.14);}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}}:root[data-theme="dark"]{color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}[data-tone="crit"]{--tone:var(--sev-crit);--tone-bg:var(--sev-crit-bg);}[data-tone="high"]{--tone:var(--sev-high);--tone-bg:var(--sev-high-bg);}[data-tone="med"]{--tone:var(--sev-med);--tone-bg:var(--sev-med-bg);}[data-tone="low"]{--tone:var(--sev-low);--tone-bg:var(--sev-low-bg);}[data-tone="good"]{--tone:var(--sev-good);--tone-bg:var(--sev-good-bg);}[data-tone="q"]{--tone:var(--sev-q);--tone-bg:var(--sev-q-bg);}[data-tone="nit"]{--tone:var(--ink-3);--tone-bg:var(--bg-sunken);}*,*::before,*::after{box-sizing:border-box;}html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:24px;}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);font-feature-settings:"ss01","cv11";}.masthead{max-width:1240px;margin:0 auto;padding:56px 24px 8px;}.page{max-width:1240px;margin:0 auto;padding:0 24px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;}main{min-width:0;}main > section{padding:40px 0;border-top:1px solid var(--rule);}main > section:first-child{border-top:0;padding-top:16px;}nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding-top:16px;font-size:13px;}nav.toc a{display:block;padding:5px 10px;color:var(--ink-3);text-decoration:none;border-left:2px solid var(--rule);line-height:1.35;}nav.toc a:hover{color:var(--ink);}nav.toc a[aria-current="true"]{color:var(--ink);border-left-color:var(--accent);}h1{font:500 clamp(34px,5vw,54px)/1.06 var(--serif);letter-spacing:-.02em;margin:10px 0 18px;text-wrap:balance;}h2{font:500 clamp(26px,3.4vw,36px)/1.12 var(--serif);letter-spacing:-.015em;margin:6px 0 14px;text-wrap:balance;}h3{font:600 17px/1.35 var(--sans);margin:30px 0 8px;}h4{font:600 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:24px 0 8px;}.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0;}.lede{font:400 19px/1.5 var(--serif);color:var(--ink-2);max-width:68ch;margin:0 0 20px;}main p,main li{max-width:72ch;overflow-wrap:break-word;}main ul,main ol{padding-left:1.3em;}main li + li{margin-top:4px;}a{color:var(--accent);text-underline-offset:2px;}strong{font-weight:600;}hr{border:0;border-top:1px solid var(--rule);margin:32px 0;}blockquote{margin:12px 0;padding:2px 16px;max-width:72ch;border-left:3px solid var(--rule-strong);color:var(--ink-2);}code{font:.88em var(--mono);background:var(--bg-sunken);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere;}pre{font:13px/1.55 var(--mono);background:var(--bg-sunken);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:16px 0;overflow-x:auto;max-width:100%;}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal;}table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:16px 0;}th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--rule);}th{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);border-bottom:2px solid var(--rule-strong);}th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;}tbody tr:hover{background:var(--bg-sunken);}svg,img,video{max-width:100%;height:auto;}figure{margin:24px 0;}figcaption{font-size:13px;color:var(--ink-3);margin-top:8px;}[data-theme-toggle]{position:fixed;top:12px;right:12px;z-index:20;font:12px var(--mono);color:var(--ink-2);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:999px;padding:5px 12px;cursor:pointer;}[data-theme-toggle]:hover{color:var(--ink);}:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}@media (max-width:900px){.page{grid-template-columns:minmax(0,1fr);gap:0;}nav.toc{display:none;}.masthead{padding-top:48px;}}@media print{nav.toc,[data-theme-toggle]{display:none;}.page{display:block;}:root{--bg:#fff;--bg-sunken:#f5f5f5;--ink:#000;}main > section{break-inside:avoid-page;}}</style>
+<style data-component="review">main > section{position:relative;}.rv-check{position:absolute;top:40px;right:0;display:flex;gap:6px;align-items:center;font:12px var(--mono);color:var(--ink-3);cursor:pointer;user-select:none;}main > section:first-child > .rv-check{top:16px;}.rv-check input{accent-color:var(--accent);margin:0;}main > section.rv-done > :not(.rv-ui){opacity:.55;}main > section.rv-done > .eyebrow{text-decoration:line-through;}nav.toc a.rv-done::after{content:" ✓";color:var(--sev-good);}.rv-add{margin-top:20px;font:12px var(--mono);color:var(--ink-3);background:none;border:1px dashed var(--rule-strong);border-radius:6px;padding:6px 12px;cursor:pointer;}.rv-add:hover{color:var(--ink);border-color:var(--ink-3);}.rv-form{margin-top:16px;}.rv-editor{display:grid;gap:10px;}.rv-sevs{display:flex;flex-wrap:wrap;gap:6px;}.rv-pill{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-pill[aria-pressed="true"]{background:var(--tone-bg);color:var(--tone);border-color:var(--tone);}.rv-editor textarea,.rv-drawer textarea{width:100%;font:14px/1.5 var(--sans);color:var(--ink);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:6px;padding:8px 10px;resize:vertical;}.rv-actions,.rv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-btn{font:13px var(--sans);padding:5px 12px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);cursor:pointer;}.rv-primary{background:var(--accent);border-color:var(--accent);color:var(--bg);}.rv-danger{color:var(--sev-crit);}.rv-cards:not(:empty){display:grid;gap:10px;margin-top:20px;}.rv-card{border:1px solid var(--rule);border-left:3px solid var(--tone);background:var(--bg-elev);border-radius:6px;padding:10px 12px;font-size:14px;max-width:72ch;}.rv-card.rv-addressed{opacity:.55;}.rv-card.rv-outdated{border-style:dashed;border-left-style:solid;}.rv-card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-spacer{flex:1;}.rv-badge{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--tone);background:var(--tone-bg);padding:1px 7px;border-radius:4px;}.rv-flag{color:var(--ink-3);background:var(--bg-sunken);}.rv-link{font:12px var(--mono);color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;gap:4px;align-items:center;}.rv-link:hover{color:var(--ink);}.rv-quote{margin:8px 0 0;padding:2px 0 2px 10px;border-left:2px solid var(--rule-strong);color:var(--ink-2);font:italic 14px/1.5 var(--serif);}.rv-body{margin-top:6px;white-space:pre-wrap;overflow-wrap:break-word;}mark.rv-mark{background:var(--tone-bg);color:inherit;border-bottom:2px solid var(--tone);padding:0 1px;cursor:pointer;}mark.rv-mark:hover,mark.rv-mark.rv-flash{filter:brightness(.92);}:root[data-theme="dark"] mark.rv-mark:hover,:root[data-theme="dark"] mark.rv-mark.rv-flash{filter:brightness(1.25);}.rv-helper{position:fixed;z-index:40;font:600 12px var(--sans);padding:5px 10px;border-radius:6px;border:0;background:var(--ink);color:var(--bg);box-shadow:var(--shadow);cursor:pointer;}.rv-popover{position:fixed;z-index:41;width:min(380px,calc(100vw - 16px));background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:8px;padding:12px;box-shadow:var(--shadow);}.rv-popover .rv-quote{margin:0 0 10px;max-height:6em;overflow:auto;}.rv-helper[hidden],.rv-popover[hidden]{display:none;}.rv-tray{position:fixed;right:16px;bottom:16px;z-index:30;font:13px var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);box-shadow:var(--shadow);cursor:pointer;}.rv-tray b{margin-left:4px;padding:0 7px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;}.rv-drawer{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(480px,100vw);display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg-elev);border-left:1px solid var(--rule-strong);box-shadow:var(--shadow);transform:translateX(105%);visibility:hidden;transition:transform .2s cubic-bezier(.22,.61,.36,1),visibility 0s .2s;}.rv-drawer.rv-open{transform:none;visibility:visible;transition:transform .2s cubic-bezier(.22,.61,.36,1);}.rv-drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;}.rv-drawer select{font:13px var(--sans);padding:5px 8px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);}.rv-drawer textarea{flex:1;font:12.5px/1.5 var(--mono);resize:none;}.rv-close{border:0;font-size:20px;line-height:1;padding:2px 8px;}@media (max-width:900px){.rv-check{position:static;margin-bottom:8px;}}@media print{.rv-ui:not(.rv-cards){display:none !important;}}.rv-inline{font:12px var(--mono);color:var(--ink-2);display:inline-flex;gap:6px;align-items:center;}.rv-inline input{accent-color:var(--sev-crit);margin:0;}.rv-editor textarea.rv-suggestion{font:13px/1.5 var(--mono);background:var(--bg-sunken);}.rv-suggested{margin:8px 0 0;font-size:12.5px;}.rv-send-status{margin:0;font-size:13px;color:var(--ink-3);flex:1;min-width:160px;}.rv-kinds,.rv-qlabels{display:flex;flex-wrap:wrap;gap:6px;}.rv-kind{font:12px var(--sans);padding:3px 10px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-kind[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);}.rv-qlabel{font:12px var(--mono);padding:2px 9px;border-radius:999px;border:1px dashed var(--rule-strong);background:none;color:var(--ink-3);cursor:pointer;}.rv-qlabel[aria-pressed="true"]{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}.rv-editor textarea[hidden]{display:none;}mark.rv-mark[data-kind="delete"]{text-decoration:line-through;text-decoration-color:var(--sev-crit);}mark.rv-mark[data-kind="replace"]{border-bottom-style:dashed;}.rv-tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);}.rv-tabs button{font:600 13px var(--sans);padding:6px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-3);cursor:pointer;}.rv-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);}.rv-list{display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;}.rv-list[hidden],.rv-export[hidden]{display:none;}.rv-export{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;}.rv-list-item{display:grid;gap:3px;text-align:left;font:14px/1.4 var(--sans);color:var(--ink);padding:8px 10px;border:1px solid var(--rule);border-left:3px solid var(--tone);border-radius:6px;background:var(--bg);cursor:pointer;}.rv-list-item small{font:12px var(--mono);color:var(--ink-3);}.rv-list-item q{font:italic 14px var(--serif);color:var(--ink-2);}.rv-list-item .rv-badge{justify-self:start;}.rv-list-body{white-space:pre-wrap;}.rv-empty{color:var(--ink-3);font-size:14px;}.rv-general{align-self:flex-start;}.rv-notice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:var(--shadow);}.rv-changed-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 10px;padding:6px 10px;border-radius:6px;font-size:13px;color:var(--sev-high);background:var(--sev-high-bg);}.rv-diff{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;font-size:14px;line-height:1.6;background:var(--bg-elev);}.rv-diff[hidden]{display:none;}.rv-diff ins{text-decoration:none;background:var(--diff-add-2);}.rv-diff del{background:var(--diff-del-2);}.rv-tray{transition:opacity .15s,transform .15s;}.rv-tray.rv-tucked{opacity:0;transform:translateY(12px);pointer-events:none;}</style>
+<style data-component="diagram">.flow > ol{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;}.flow > ol + ol{margin-top:20px;}main .flow li{--gap:56px;position:relative;flex:1 1 0;min-width:0;max-width:none;margin:0 0 0 var(--gap);padding:10px 12px;font:600 14px/1.3 var(--sans);overflow-wrap:anywhere;background:var(--tone-bg,var(--bg-elev));border:1px solid var(--tone,var(--rule-strong));border-radius:6px;}main .flow li:first-child{margin-left:0;}main .flow li[data-label]{--gap:112px;}.flow > ol:has(li[data-label]){padding-top:16px;}.flow li small{display:block;margin-top:4px;font:400 12px/1.4 var(--mono);color:var(--ink-3);}.flow li + li::before{content:"→";position:absolute;left:calc(-1 * var(--gap));width:var(--gap);top:50%;transform:translateY(-50%);text-align:center;font:20px/1 var(--sans);color:var(--ink-3);}.flow li[data-label]::after{content:attr(data-label);position:absolute;left:calc(-1 * var(--gap));width:var(--gap);bottom:calc(50% + 12px);box-sizing:border-box;padding:0 4px;text-align:center;font:12px/1.2 var(--mono);color:var(--ink-2);overflow-wrap:anywhere;}@media (max-width:700px){.flow > ol{flex-direction:column;}main .flow li{margin:40px 0 0;}main .flow li:first-child{margin-top:0;}.flow li + li::before{content:"↓";left:0;top:-32px;width:24px;transform:none;}.flow li[data-label]::after{left:28px;top:-28px;bottom:auto;width:auto;padding:0;text-align:left;}}.diagram{margin:24px 0;}.diagram svg{display:block;width:100%;height:auto;color:var(--ink-2);overflow:visible;}.diagram .node rect,.diagram .node path,.diagram .node ellipse,.diagram .node circle,.diagram .node polygon{fill:var(--bg-elev);stroke:currentColor;stroke-width:1.5;}.diagram .node.hot rect,.diagram .node.hot path,.diagram .node.hot ellipse{fill:var(--accent-soft);stroke:var(--accent);}.diagram .node.problem rect,.diagram .node.problem path,.diagram .node.problem ellipse{fill:var(--sev-crit-bg);stroke:var(--sev-crit);}.diagram .node.external rect,.diagram .node.external path{stroke-dasharray:5 4;}.diagram .node.store path,.diagram .node.store ellipse{fill:var(--bg-sunken);}.diagram .node[data-tone] rect,.diagram .node[data-tone] path{fill:var(--tone-bg);stroke:var(--tone);}.diagram .node[data-detail]{cursor:pointer;}.diagram .node[data-detail]:focus{outline:none;}.diagram .node[data-detail]:focus-visible rect,.diagram .node[data-detail]:focus-visible path,.diagram .node.open rect,.diagram .node.open path{stroke-width:3;}.diagram text{font:13px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:middle;}.diagram text.sub{fill:var(--ink-3);font-size:12px;}.diagram .edge{fill:none;stroke:currentColor;stroke-width:1.5;}.diagram .edge.async{stroke-dasharray:6 4;}.diagram .edge.fallback{stroke-dasharray:2 4;}.diagram .edge.hot{stroke:var(--accent);stroke-width:2.5;}.diagram .edge.problem{stroke:var(--sev-crit);}.diagram .label rect{fill:var(--bg-elev);stroke:none;}.diagram .label text{fill:var(--ink-2);font-size:12px;}.diagram .arrowhead{fill:currentColor;}.diagram .detail{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0;font-size:14px;max-width:72ch;}.diagram .detail b{display:block;font:600 12px var(--mono);text-transform:uppercase;color:var(--accent);}.diagram .tools{display:flex;gap:8px;margin-top:6px;}.diagram .copy-svg{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.diagram .scroll{overflow-x:auto;}.diagram .scroll svg{width:auto;max-width:none;}.diagram .zone rect{fill:none;stroke:var(--ink-3);stroke-width:1.25;}.diagram .zone.external rect{stroke-dasharray:6 4;}.diagram .zone.boundary rect{stroke:var(--sev-crit);stroke-width:1.5;stroke-dasharray:10 5;}.diagram .zone text{font-size:12px;fill:var(--ink-2);text-anchor:start;}.diagram .zone rect.tag{fill:var(--bg);stroke:none;}.diagram .zone text[text-anchor="end"]{text-anchor:end;}.diagram .zone.boundary text{fill:var(--sev-crit);}.diagram .legend svg{display:inline-block;width:28px;height:14px;margin-right:6px;vertical-align:middle;}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:var(--ink-3);}.diagram .fo{box-sizing:border-box;width:100%;height:100%;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;font:600 13px/1.25 var(--sans);color:var(--ink);overflow-wrap:anywhere;overflow:hidden;}.diagram .fo small{font:400 12px/1.3 var(--mono);color:var(--ink-3);}</style>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Network review · checkout · demo for P4 zones</p>
+  <h1>Every flow into checkout crosses its trust boundary on TLS, and the one link left to review is Aurora replication between availability zones.</h1>
+  <p class="lede">Each diagram below comes from a few lines of text. Zones frame the VPC, the subnets, the cluster and the trust boundaries, and every flow that crosses a boundary names its protocol and port.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="vpc">
+  <p class="eyebrow">01 · VPC</p>
+  <h2>Each availability zone runs its own web and app tier, and only the ALB faces the internet.</h2>
+  <p>The VPC is the trust boundary. Inside it, each availability zone holds a private app subnet and a data subnet, and the app tier in zone b writes to the Aurora writer in zone a.</p>
+  <figure class="diagram"><div class="scroll"><svg viewBox="0 0 866 664" width="866" height="664" role="img" aria-label="The VPC is the trust boundary, and each AZ runs its own web and app tier.">
+<path class="edge" d="M433,76 L433,142"/>
+<path class="edge" d="M383.6,194 L193.4,294"/>
+<path class="edge" d="M482.4,194 L672.6,294"/>
+<path class="edge" d="M144,346 L144,410"/>
+<path class="edge" d="M722,346 L722,410"/>
+<path class="edge" d="M144,462 L144,540"/>
+<path class="edge" d="M638,455.8 L228,552.2"/>
+<path class="edge async problem" d="M228,572 L638,572"/>
+<g class="zone boundary" data-zone="vpc"><rect x="24" y="108" width="818" height="532" rx="10"/><rect class="tag" x="32" y="115" width="202.4" height="18"/><text x="36" y="124">VPC us-east-1 · 10.0.0.0/16</text></g>
+<g class="zone" data-zone="az-a"><rect x="36" y="226" width="216" height="402" rx="4"/><rect class="tag" x="44" y="233" width="101.6" height="18"/><text x="48" y="242">AZ us-east-1a</text></g>
+<g class="zone" data-zone="az-b"><rect x="614" y="226" width="216" height="402" rx="4"/><rect class="tag" x="622" y="233" width="101.6" height="18"/><text x="626" y="242">AZ us-east-1b</text></g>
+<g class="zone" data-zone="priv-a"><rect x="48" y="260" width="192" height="214" rx="4"/><rect class="tag" x="56" y="267" width="137.6" height="18"/><text x="60" y="276">App · 10.0.11.0/24</text></g>
+<g class="zone" data-zone="priv-b"><rect x="626" y="260" width="192" height="214" rx="4"/><rect class="tag" x="672.4" y="267" width="137.6" height="18"/><text x="806" y="276" text-anchor="end">App · 10.0.12.0/24</text></g>
+<g class="zone" data-zone="data-a"><rect x="48" y="506" width="192" height="110" rx="4"/><rect class="tag" x="56" y="513" width="144.8" height="18"/><text x="60" y="522">Data · 10.0.21.0/24</text></g>
+<g class="zone" data-zone="data-b"><rect x="626" y="506" width="192" height="110" rx="4"/><rect class="tag" x="634" y="513" width="144.8" height="18"/><text x="638" y="522">Data · 10.0.22.0/24</text></g>
+<g class="node external"><rect x="349" y="24" width="168" height="52" rx="6"/><foreignObject x="349" y="24" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Users<small>browsers</small></div></foreignObject></g>
+<g class="node"><rect x="349" y="142" width="168" height="52" rx="6"/><foreignObject x="349" y="142" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">ALB<small>public subnets a+b</small></div></foreignObject></g>
+<g class="node"><rect x="60" y="294" width="168" height="52" rx="6"/><foreignObject x="60" y="294" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Web<small>ASG, :8080</small></div></foreignObject></g>
+<g class="node"><rect x="638" y="294" width="168" height="52" rx="6"/><foreignObject x="638" y="294" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Web<small>ASG, :8080</small></div></foreignObject></g>
+<g class="node"><rect x="60" y="410" width="168" height="52" rx="6"/><foreignObject x="60" y="410" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">App<small>:9000</small></div></foreignObject></g>
+<g class="node"><rect x="638" y="410" width="168" height="52" rx="6"/><foreignObject x="638" y="410" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">App<small>:9000</small></div></foreignObject></g>
+<g class="node store" data-detail="Takes every write, from both availability zones."><path d="M60,547 a84,7 0 0 1 168,0 v50 a84,7 0 0 1 -168,0 z M60,547 a84,7 0 0 0 168,0"/><foreignObject x="60" y="552" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Aurora writer<small>:5432</small></div></foreignObject></g>
+<g class="node store" data-detail="Replicates from the writer and serves reads in us-east-1b."><path d="M638,547 a84,7 0 0 1 168,0 v50 a84,7 0 0 1 -168,0 z M638,547 a84,7 0 0 0 168,0"/><foreignObject x="638" y="552" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Aurora reader<small>:5432</small></div></foreignObject></g>
+<g class="label"><rect x="394.5" y="83" width="77" height="18" rx="3"/><text x="433" y="92">HTTPS 443</text></g>
+<g class="label"><rect x="273.3" y="222.8" width="77" height="18" rx="3"/><text x="311.8" y="231.8">HTTP 8080</text></g>
+<g class="label"><rect x="515.7" y="222.8" width="77" height="18" rx="3"/><text x="554.2" y="231.8">HTTP 8080</text></g>
+<g class="label"><rect x="105.5" y="369" width="77" height="18" rx="3"/><text x="144" y="378">gRPC 9000</text></g>
+<g class="label"><rect x="683.5" y="369" width="77" height="18" rx="3"/><text x="722" y="378">gRPC 9000</text></g>
+<g class="label"><rect x="109" y="488" width="70" height="18" rx="3"/><text x="144" y="497">SQL 5432</text></g>
+<g class="label"><rect x="387" y="495" width="92" height="18" rx="3"/><text x="433" y="504">writes 5432</text></g>
+<g class="label"><rect x="387" y="563" width="92" height="18" rx="3"/><text x="433" y="572">replication</text></g>
+</svg></div><div class="legend"><span><svg width="28" height="14" aria-hidden="true"><g class="zone boundary"><rect x="1" y="1" width="26" height="12" rx="3"/></g></svg>Trust boundary</span><span><svg width="28" height="14" aria-hidden="true"><g class="zone"><rect x="1" y="1" width="26" height="12" rx="3"/></g></svg>Zone</span></div><details class="alt"><summary>As text</summary><ul><li>Users · browsers</li><li>VPC us-east-1 · 10.0.0.0/16 (trust boundary)<ul><li>ALB · public subnets a+b</li><li>AZ us-east-1a<ul><li>App · 10.0.11.0/24<ul><li>Web (web-a) · ASG, :8080</li><li>App (app-a) · :9000</li></ul></li><li>Data · 10.0.21.0/24<ul><li>Aurora writer · :5432</li></ul></li></ul></li><li>AZ us-east-1b<ul><li>App · 10.0.12.0/24<ul><li>Web (web-b) · ASG, :8080</li><li>App (app-b) · :9000</li></ul></li><li>Data · 10.0.22.0/24<ul><li>Aurora reader · :5432</li></ul></li></ul></li></ul></li></ul><p>Flows</p><ul><li>Users → ALB: HTTPS 443</li><li>ALB → Web (web-a): HTTP 8080</li><li>ALB → Web (web-b): HTTP 8080</li><li>Web (web-a) → App (app-a): gRPC 9000</li><li>Web (web-b) → App (app-b): gRPC 9000</li><li>App (app-a) → Aurora writer: SQL 5432</li><li>App (app-b) → Aurora writer: writes 5432</li><li>Aurora writer → Aurora reader: replication</li></ul></details><figcaption>The VPC is the trust boundary, and each AZ runs its own web and app tier.</figcaption></figure>
+</section>
+
+<section id="cluster">
+  <p class="eyebrow">02 · Cluster</p>
+  <h2>The checkout pods sit in one namespace, and the database lives outside the cluster.</h2>
+  <p>The cloud account is external to the team, and the EKS cluster is the trust boundary. The deployment reaches the managed Postgres over TLS on 5432.</p>
+  <figure class="diagram"><div class="scroll"><svg viewBox="0 0 570 682" width="570" height="682" role="img" aria-label="Only the ingress takes traffic into the cluster, and the database sits outside it.">
+<path class="edge" d="M144,76 L144,142"/>
+<path class="edge" d="M144,194 L144,294"/>
+<path class="edge" d="M144,362 L144,426"/>
+<path class="edge" d="M144,478 L144,542"/>
+<path class="edge" d="M228,582 L378,582"/>
+<g class="zone external" data-zone="cloud"><rect x="24" y="108" width="240" height="550" rx="4"/><rect class="tag" x="32" y="115" width="101.6" height="18"/><text x="36" y="124">Cloud account</text></g>
+<g class="zone boundary" data-zone="cluster"><rect x="36" y="226" width="216" height="420" rx="10"/><rect class="tag" x="44" y="233" width="166.4" height="18"/><text x="48" y="242">EKS prod · 10.1.0.0/16</text></g>
+<g class="zone" data-zone="ns"><rect x="48" y="260" width="192" height="374" rx="4"/><rect class="tag" x="56" y="267" width="108.8" height="18"/><text x="60" y="276">Namespace shop</text></g>
+<g class="node external"><rect x="60" y="24" width="168" height="52" rx="6"/><foreignObject x="60" y="24" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Client<small>mobile, web</small></div></foreignObject></g>
+<g class="node"><rect x="60" y="142" width="168" height="52" rx="6"/><foreignObject x="60" y="142" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Cloud LB<small>TCP 443</small></div></foreignObject></g>
+<g class="node"><rect x="60" y="294" width="168" height="68" rx="6"/><foreignObject x="60" y="294" width="168" height="68"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Ingress shop<small>TLS, host shop.example.com</small></div></foreignObject></g>
+<g class="node"><rect x="60" y="426" width="168" height="52" rx="6"/><foreignObject x="60" y="426" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Service api<small>ClusterIP :80</small></div></foreignObject></g>
+<g class="node"><rect x="60" y="542" width="168" height="80" rx="6"/><foreignObject x="60" y="542" width="168" height="80"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Deployment api<small>3 pods :8080</small></div></foreignObject></g>
+<g class="node store"><path d="M378,549 a84,7 0 0 1 168,0 v66 a84,7 0 0 1 -168,0 z M378,549 a84,7 0 0 0 168,0"/><foreignObject x="378" y="554" width="168" height="68"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Postgres<small>managed, 10.20.5.4:5432</small></div></foreignObject></g>
+<g class="label"><rect x="120" y="83" width="48" height="18" rx="3"/><text x="144" y="92">HTTPS</text></g>
+<g class="label"><rect x="105.5" y="201" width="77" height="18" rx="3"/><text x="144" y="210">HTTPS 443</text></g>
+<g class="label"><rect x="105.5" y="385" width="77" height="18" rx="3"/><text x="144" y="394">HTTP /api</text></g>
+<g class="label"><rect x="105.5" y="501" width="77" height="18" rx="3"/><text x="144" y="510">port 8080</text></g>
+<g class="label"><rect x="250" y="573" width="106" height="18" rx="3"/><text x="303" y="582">SQL 5432, TLS</text></g>
+</svg></div><div class="legend"><span><svg width="28" height="14" aria-hidden="true"><g class="zone boundary"><rect x="1" y="1" width="26" height="12" rx="3"/></g></svg>Trust boundary</span><span><svg width="28" height="14" aria-hidden="true"><g class="zone external"><rect x="1" y="1" width="26" height="12" rx="3"/></g></svg>External</span><span><svg width="28" height="14" aria-hidden="true"><g class="zone"><rect x="1" y="1" width="26" height="12" rx="3"/></g></svg>Zone</span></div><details class="alt"><summary>As text</summary><ul><li>Client · mobile, web</li><li>Cloud account (external)<ul><li>Cloud LB · TCP 443</li><li>EKS prod · 10.1.0.0/16 (trust boundary)<ul><li>Namespace shop<ul><li>Ingress shop · TLS, host shop.example.com</li><li>Service api · ClusterIP :80</li><li>Deployment api · 3 pods :8080</li></ul></li></ul></li></ul></li><li>Postgres · managed, 10.20.5.4:5432</li></ul><p>Flows</p><ul><li>Client → Cloud LB: HTTPS</li><li>Cloud LB → Ingress shop: HTTPS 443</li><li>Ingress shop → Service api: HTTP /api</li><li>Service api → Deployment api: port 8080</li><li>Deployment api → Postgres: SQL 5432, TLS</li></ul></details><figcaption>Only the ingress takes traffic into the cluster, and the database sits outside it.</figcaption></figure>
+</section>
+
+<section id="boundaries">
+  <p class="eyebrow">03 · Trust boundaries</p>
+  <h2>Two boundaries split the payment flow, and each crossing checks a token.</h2>
+  <p>The gateway sits in its own boundary and checks the session token. The core network checks a service token on every call from the gateway.</p>
+  <figure class="diagram"><div class="scroll"><svg viewBox="0 0 551 518" width="551" height="518" role="img" aria-label="Every flow that crosses a boundary names its protocol and port.">
+<path class="edge" d="M120,110 L120,188"/>
+<path class="edge" d="M368.8,110 L182.2,188"/>
+<path class="edge" d="M120,240 L120,318"/>
+<path class="edge" d="M120,370 L120,434"/>
+<path class="edge async" d="M204,344 L347,344"/>
+<g class="zone external" data-zone="net"><rect x="24" y="24" width="503" height="98" rx="4"/><rect class="tag" x="32" y="31" width="65.6" height="18"/><text x="36" y="40">Internet</text></g>
+<g class="zone boundary" data-zone="dmz"><rect x="24" y="154" width="192" height="98" rx="10"/><rect class="tag" x="32" y="161" width="80" height="18"/><text x="36" y="170">Edge · DMZ</text></g>
+<g class="zone boundary" data-zone="core"><rect x="24" y="284" width="503" height="210" rx="10"/><rect class="tag" x="424.6" y="291" width="94.4" height="18"/><text x="515" y="300" text-anchor="end">Core network</text></g>
+<g class="node external"><rect x="36" y="58" width="168" height="52" rx="6"/><foreignObject x="36" y="58" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Browser</div></foreignObject></g>
+<g class="node external"><rect x="347" y="58" width="168" height="52" rx="6"/><foreignObject x="347" y="58" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Payment provider<small>card capture</small></div></foreignObject></g>
+<g class="node"><rect x="36" y="188" width="168" height="52" rx="6"/><foreignObject x="36" y="188" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">API gateway<small>session check</small></div></foreignObject></g>
+<g class="node"><rect x="36" y="318" width="168" height="52" rx="6"/><foreignObject x="36" y="318" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Checkout API<small>service token</small></div></foreignObject></g>
+<g class="node store"><path d="M36,441 a84,7 0 0 1 168,0 v34 a84,7 0 0 1 -168,0 z M36,441 a84,7 0 0 0 168,0"/><foreignObject x="36" y="446" width="168" height="36"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Orders DB</div></foreignObject></g>
+<g class="node"><rect x="347" y="318" width="168" height="52" rx="26"/><foreignObject x="347" y="318" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Order events</div></foreignObject></g>
+<g class="label"><rect x="81.5" y="136" width="77" height="18" rx="3"/><text x="120" y="145">HTTPS 443</text></g>
+<g class="label"><rect x="215.3" y="145.9" width="92" height="18" rx="3"/><text x="261.3" y="154.9">webhook 443</text></g>
+<g class="label"><rect x="81.5" y="266" width="77" height="18" rx="3"/><text x="120" y="275">mTLS 8443</text></g>
+<g class="label"><rect x="85" y="393" width="70" height="18" rx="3"/><text x="120" y="402">SQL 5432</text></g>
+<g class="label"><rect x="226" y="335" width="99" height="18" rx="3"/><text x="275.5" y="344">order.placed</text></g>
+</svg></div><div class="legend"><span><svg width="28" height="14" aria-hidden="true"><g class="zone boundary"><rect x="1" y="1" width="26" height="12" rx="3"/></g></svg>Trust boundary</span><span><svg width="28" height="14" aria-hidden="true"><g class="zone external"><rect x="1" y="1" width="26" height="12" rx="3"/></g></svg>External</span></div><details class="alt"><summary>As text</summary><ul><li>Internet (external)<ul><li>Browser</li><li>Payment provider · card capture</li></ul></li><li>Edge · DMZ (trust boundary)<ul><li>API gateway · session check</li></ul></li><li>Core network (trust boundary)<ul><li>Checkout API · service token</li><li>Order events</li><li>Orders DB</li></ul></li></ul><p>Flows</p><ul><li>Browser → API gateway: HTTPS 443</li><li>Payment provider → API gateway: webhook 443</li><li>API gateway → Checkout API: mTLS 8443</li><li>Checkout API → Orders DB: SQL 5432</li><li>Checkout API → Order events: order.placed</li></ul></details><figcaption>Every flow that crosses a boundary names its protocol and port.</figcaption></figure>
+</section>
+
+<section id="medallion">
+  <p class="eyebrow">04 · Pipeline</p>
+  <h2>The revenue table reads only silver tables, so a bad bronze load never reaches finance.</h2>
+  <p>Plain zones mark the medallion layers. The sources are external, so the legend explains the dashed frame.</p>
+  <figure class="diagram"><div class="scroll"><svg viewBox="0 0 493 528" width="493" height="528" role="img" aria-label="Gold reads silver only.">
+<path class="edge" d="M120,110 L120,188"/>
+<path class="edge" d="M373,110 L373,188"/>
+<path class="edge" d="M120,236 L120,314"/>
+<path class="edge" d="M373,236 L373,314"/>
+<path class="edge" d="M120,366 L120,444"/>
+<path class="edge" d="M321.6,366 L167.4,444"/>
+<g class="zone external" data-zone="src"><rect x="24" y="24" width="445" height="98" rx="4"/><rect class="tag" x="32" y="31" width="58.4" height="18"/><text x="36" y="40">Sources</text></g>
+<g class="zone" data-zone="bronze"><rect x="24" y="154" width="445" height="94" rx="4"/><rect class="tag" x="32" y="161" width="51.2" height="18"/><text x="36" y="170">Bronze</text></g>
+<g class="zone" data-zone="silver"><rect x="24" y="280" width="445" height="98" rx="4"/><rect class="tag" x="32" y="287" width="51.2" height="18"/><text x="36" y="296">Silver</text></g>
+<g class="zone" data-zone="gold"><rect x="24" y="410" width="192" height="94" rx="4"/><rect class="tag" x="32" y="417" width="36.8" height="18"/><text x="36" y="426">Gold</text></g>
+<g class="node external"><rect x="36" y="58" width="168" height="52" rx="6"/><foreignObject x="36" y="58" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Orders<small>Kafka topic</small></div></foreignObject></g>
+<g class="node external"><rect x="289" y="58" width="168" height="52" rx="6"/><foreignObject x="289" y="58" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Users<small>Postgres CDC</small></div></foreignObject></g>
+<g class="node"><rect x="36" y="188" width="168" height="48" rx="6"/><foreignObject x="36" y="188" width="168" height="48"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">orders_raw</div></foreignObject></g>
+<g class="node"><rect x="289" y="188" width="168" height="48" rx="6"/><foreignObject x="289" y="188" width="168" height="48"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">users_raw</div></foreignObject></g>
+<g class="node"><rect x="36" y="314" width="168" height="52" rx="6"/><foreignObject x="36" y="314" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">orders<small>deduplicated</small></div></foreignObject></g>
+<g class="node"><rect x="289" y="314" width="168" height="52" rx="6"/><foreignObject x="289" y="314" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">users<small>one row per id</small></div></foreignObject></g>
+<g class="node hot"><rect x="36" y="444" width="168" height="48" rx="6"/><foreignObject x="36" y="444" width="168" height="48"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">daily_revenue</div></foreignObject></g>
+<g class="label"><rect x="92" y="136" width="56" height="18" rx="3"/><text x="120" y="145">ingest</text></g>
+<g class="label"><rect x="345" y="136" width="56" height="18" rx="3"/><text x="373" y="145">ingest</text></g>
+<g class="label"><rect x="92" y="262" width="56" height="18" rx="3"/><text x="120" y="271">dedupe</text></g>
+<g class="label"><rect x="349" y="262" width="48" height="18" rx="3"/><text x="373" y="271">merge</text></g>
+<g class="label"><rect x="103" y="392" width="34" height="18" rx="3"/><text x="120" y="401">sum</text></g>
+<g class="label"><rect x="222.6" y="396.7" width="41" height="18" rx="3"/><text x="243.1" y="405.7">join</text></g>
+</svg></div><div class="legend"><span><svg width="28" height="14" aria-hidden="true"><g class="zone external"><rect x="1" y="1" width="26" height="12" rx="3"/></g></svg>External</span><span><svg width="28" height="14" aria-hidden="true"><g class="zone"><rect x="1" y="1" width="26" height="12" rx="3"/></g></svg>Zone</span></div><details class="alt"><summary>As text</summary><ul><li>Sources (external)<ul><li>Orders · Kafka topic</li><li>Users · Postgres CDC</li></ul></li><li>Bronze<ul><li>orders_raw</li><li>users_raw</li></ul></li><li>Silver<ul><li>orders · deduplicated</li><li>users · one row per id</li></ul></li><li>Gold<ul><li>daily_revenue</li></ul></li></ul><p>Flows</p><ul><li>Orders → orders_raw: ingest</li><li>Users → users_raw: ingest</li><li>orders_raw → orders: dedupe</li><li>users_raw → users: merge</li><li>orders → daily_revenue: sum</li><li>users → daily_revenue: join</li></ul></details><figcaption>Gold reads silver only.</figcaption></figure>
+</section>
+
+</main></div>
+<script type="application/json" data-component="sections">{"vpc":"01 · VPC Each availability zone runs its own web and app tier, and only the ALB faces the internet. The VPC is the trust boundary. Inside it, each availability zone holds a private app subnet and a data subnet, and the app tier in zone b writes to the Aurora writer in zone a. VPC us-east-1 · 10.0.0.0/16 AZ us-east-1a AZ us-east-1b App · 10.0.11.0/24 App · 10.0.12.0/24 Data · 10.0.21.0/24 Data · 10.0.22.0/24 Users browsers ALB public subnets a+b Web ASG,:8080 Web ASG,:8080 App:9000 App:9000 Aurora writer:5432 Aurora reader:5432 HTTPS 443 HTTP 8080 HTTP 8080 gRPC 9000 gRPC 9000 SQL 5432 writes 5432 replication Trust boundary Zone As text Users · browsers VPC us-east-1 · 10.0.0.0/16 (trust boundary) ALB · public subnets a+b AZ us-east-1a App · 10.0.11.0/24 Web (web-a) · ASG,:8080 App (app-a) ·:9000 Data · 10.0.21.0/24 Aurora writer ·:5432 AZ us-east-1b App · 10.0.12.0/24 Web (web-b) · ASG,:8080 App (app-b) ·:9000 Data · 10.0.22.0/24 Aurora reader ·:5432 Flows Users → ALB: HTTPS 443 ALB → Web (web-a): HTTP 8080 ALB → Web (web-b): HTTP 8080 Web (web-a) → App (app-a): gRPC 9000 Web (web-b) → App (app-b): gRPC 9000 App (app-a) → Aurora writer: SQL 5432 App (app-b) → Aurora writer: writes 5432 Aurora writer → Aurora reader: replication The VPC is the trust boundary, and each AZ runs its own web and app tier.","cluster":"02 · Cluster The checkout pods sit in one namespace, and the database lives outside the cluster. The cloud account is external to the team, and the EKS cluster is the trust boundary. The deployment reaches the managed Postgres over TLS on 5432. Cloud account EKS prod · 10.1.0.0/16 Namespace shop Client mobile, web Cloud LB TCP 443 Ingress shop TLS, host shop.example.com Service api ClusterIP:80 Deployment api 3 pods:8080 Postgres managed, 10.20.5.4:5432 HTTPS HTTPS 443 HTTP /api port 8080 SQL 5432, TLS Trust boundary External Zone As text Client · mobile, web Cloud account (external) Cloud LB · TCP 443 EKS prod · 10.1.0.0/16 (trust boundary) Namespace shop Ingress shop · TLS, host shop.example.com Service api · ClusterIP:80 Deployment api · 3 pods:8080 Postgres · managed, 10.20.5.4:5432 Flows Client → Cloud LB: HTTPS Cloud LB → Ingress shop: HTTPS 443 Ingress shop → Service api: HTTP /api Service api → Deployment api: port 8080 Deployment api → Postgres: SQL 5432, TLS Only the ingress takes traffic into the cluster, and the database sits outside it.","boundaries":"03 · Trust boundaries Two boundaries split the payment flow, and each crossing checks a token. The gateway sits in its own boundary and checks the session token. The core network checks a service token on every call from the gateway. Internet Edge · DMZ Core network Browser Payment provider card capture API gateway session check Checkout API service token Orders DB Order events HTTPS 443 webhook 443 mTLS 8443 SQL 5432 order.placed Trust boundary External As text Internet (external) Browser Payment provider · card capture Edge · DMZ (trust boundary) API gateway · session check Core network (trust boundary) Checkout API · service token Order events Orders DB Flows Browser → API gateway: HTTPS 443 Payment provider → API gateway: webhook 443 API gateway → Checkout API: mTLS 8443 Checkout API → Orders DB: SQL 5432 Checkout API → Order events: order.placed Every flow that crosses a boundary names its protocol and port.","medallion":"04 · Pipeline The revenue table reads only silver tables, so a bad bronze load never reaches finance. Plain zones mark the medallion layers. The sources are external, so the legend explains the dashed frame. Sources Bronze Silver Gold Orders Kafka topic Users Postgres CDC orders_raw users_raw orders deduplicated users one row per id daily_revenue ingest ingest dedupe merge sum join External Zone As text Sources (external) Orders · Kafka topic Users · Postgres CDC Bronze orders_raw users_raw Silver orders · deduplicated users · one row per id Gold daily_revenue Flows Orders → orders_raw: ingest Users → users_raw: ingest orders_raw → orders: dedupe users_raw → users: merge orders → daily_revenue: sum users → daily_revenue: join Gold reads silver only."}</script>
+<script data-component="shell">(() => {
+const HA = (window.HA = window.HA || {});
+HA.store = {
+get(key, fallback = null) {
+try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+},
+set(key, value) {
+try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked; state lives for this visit only */ }
+},
+};
+const blocks = new Map();
+const blockKey = name => `html-artifact:${location.pathname}:block:${name}`;
+HA.register = (name, block) => {
+blocks.set(name, block);
+const saved = HA.store.get(blockKey(name));
+if (saved !== null && block.restore) block.restore(saved);
+};
+HA.changed = name => { const b = blocks.get(name); if (b) HA.store.set(blockKey(name), b.state()); };
+HA.blocks = () => Object.fromEntries([...blocks].map(([name, b]) => [name, { state: b.state(), summary: b.summary ? b.summary() : null }]));
+const SCROLL = `html-artifact:scroll:${location.pathname}`;
+try {
+const y = sessionStorage.getItem(SCROLL);
+if (y !== null) { sessionStorage.removeItem(SCROLL); addEventListener('load', () => scrollTo(0, +y)); }
+} catch { /* storage blocked */ }
+const submit = window.__CLAUDE_SUBMIT_URL__;
+if (submit && 'EventSource' in window) {
+const events = new EventSource(submit.replace('/?', '/events?'));
+events.onmessage = e => {
+let data;
+try { data = JSON.parse(e.data); } catch { return; }
+if (data.type !== 'built' || data.path !== decodeURIComponent(location.pathname)) return;
+try { sessionStorage.setItem(SCROLL, String(scrollY)); } catch { /* storage blocked */ }
+location.reload();
+};
+}
+const root = document.documentElement;
+const THEME = 'html-artifact:theme';
+const saved = HA.store.get(THEME);
+if (saved) root.dataset.theme = saved;
+const toggle = document.querySelector('[data-theme-toggle]') || document.body.appendChild(Object.assign(
+document.createElement('button'), { type: 'button', textContent: 'Theme' }));
+toggle.setAttribute('data-theme-toggle', '');
+toggle.setAttribute('aria-label', 'Switch light or dark theme');
+toggle.addEventListener('click', () => {
+const dark = (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+root.dataset.theme = dark ? 'light' : 'dark';
+HA.store.set(THEME, root.dataset.theme);
+});
+const toc = document.querySelector('nav.toc');
+const sections = [...document.querySelectorAll('main > section[id]')];
+if (toc && !toc.querySelector('a')) {
+for (const s of sections) {
+const a = document.createElement('a');
+a.href = `#${s.id}`;
+const eyebrow = s.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim();
+a.textContent = eyebrow || (s.querySelector('h2') || s).textContent.trim();
+toc.appendChild(a);
+}
+}
+if (toc && 'IntersectionObserver' in window) {
+const links = new Map([...toc.querySelectorAll('a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
+const io = new IntersectionObserver(entries => {
+for (const e of entries) {
+if (!e.isIntersecting || !links.has(e.target.id)) continue;
+links.forEach(a => a.removeAttribute('aria-current'));
+links.get(e.target.id).setAttribute('aria-current', 'true');
+}
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => io.observe(s));
+}
+})();</script>
+<script data-component="review">(() => {
+const init = () => {
+performance.mark('ha:review-start');
+const HA = window.HA;
+const meta = name => document.querySelector(`meta[name="${name}"]`)?.content;
+const KEY = `html-artifact:${meta('artifact-id') || location.pathname}:review.v2`;
+const LABEL = meta('review-label') || 'Comments';
+const TONES = ['crit', 'low', 'q', 'good', 'nit', 'high', 'med'];
+const SEVS = (meta('review-severities') || 'Concern, Suggest, Question, Praise, Nit')
+.split(',').map(s => s.trim()).filter(Boolean)
+.map((label, i) => ({ id: label.toLowerCase().replace(/\W+/g, '-'), label, tone: TONES[i % TONES.length] }));
+const sevOf = id => SEVS.find(s => s.id === id) || SEVS[0];
+const QLABELS = (meta('review-labels') || 'needs a test: write a failing test before changing code | out of scope: remove this from the document | unclear: rewrite this so a newcomer understands it | needs evidence: back this claim with a source or mark it as a guess')
+.split('|').map(x => x.trim()).filter(Boolean)
+.map(x => { const i = x.indexOf(':'); return i < 0 ? { label: x, tip: '' } : { label: x.slice(0, i).trim(), tip: x.slice(i + 1).trim() }; });
+const KINDS = [['comment', 'Comment'], ['delete', 'Delete'], ['replace', 'Replace']];
+const GENERAL = '__general';
+const CONTEXT = 32;
+const state = HA.store.get(KEY, { reviewed: {}, comments: [] });
+const save = () => HA.store.set(KEY, state);
+const main = document.querySelector('main') || document.body;
+const sections = [...main.querySelectorAll(':scope > section[id]')];
+const toc = id => document.querySelector(`nav.toc a[href="#${CSS.escape(id)}"]`);
+const labelOf = sec => sec.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim()
+|| sec.querySelector('h2')?.textContent.trim() || sec.id;
+const h = (tag, props = {}, ...kids) => {
+const e = document.createElement(tag);
+for (const [k, v] of Object.entries(props)) k in e && k !== 'dataset' ? (e[k] = v) : e.setAttribute(k, v);
+e.append(...kids.filter(k => k !== null && k !== undefined));
+return e;
+};
+const textNodes = root => {
+const out = [];
+const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT,
+{ acceptNode: n => (n.parentElement.closest('.rv-ui, [data-ui]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+for (let n; (n = w.nextNode());) out.push(n);
+return out;
+};
+const collapse = raw => {
+let norm = '';
+const map = [];
+for (let i = 0; i < raw.length; i++) {
+const ws = /\s/.test(raw[i]);
+if (ws && norm.endsWith(' ')) continue;
+norm += ws ? ' ' : raw[i];
+map.push(i);
+}
+map.push(raw.length);
+return { norm, map };
+};
+const model = sec => {
+const nodes = textNodes(sec);
+const raw = nodes.map(n => n.textContent).join('');
+return { nodes, raw, ...collapse(raw) };
+};
+const offsetOf = (nodes, container, offset) => {
+const point = document.createRange();
+point.setStart(container, offset);
+let acc = 0;
+for (const n of nodes) {
+if (n === container) return acc + offset;
+if (point.comparePoint(n, 0) === 1) return acc;
+acc += n.length;
+}
+return acc;
+};
+const common = (a, b, fromEnd) => {
+let k = 0;
+while (k < a.length && k < b.length && (fromEnd ? a[a.length - 1 - k] === b[b.length - 1 - k] : a[k] === b[k])) k++;
+return k;
+};
+const locate = (norm, a) => {
+const exact = norm.indexOf(a.prefix + a.text + a.suffix);
+if (exact >= 0) return exact + a.prefix.length;
+let best = -1, bestScore = -1;
+for (let i = norm.indexOf(a.text); i >= 0; i = norm.indexOf(a.text, i + 1)) {
+const score = common(norm.slice(0, i), a.prefix, true) + common(norm.slice(i + a.text.length), a.suffix, false);
+if (score > bestScore) [best, bestScore] = [i, score];
+}
+return best;
+};
+const wrap = (nodes, start, end, make) => {
+let acc = 0;
+for (const n of nodes) {
+const ns = acc;
+acc += n.length;
+if (acc <= start || ns >= end) continue;
+const a = Math.max(start, ns) - ns, b = Math.min(end, acc) - ns;
+if (!n.textContent.slice(a, b).trim()) continue;
+let node = n;
+if (a > 0) node = node.splitText(a);
+if (b - a < node.length) node.splitText(b - a);
+const m = make();
+node.replaceWith(m);
+m.appendChild(node);
+}
+};
+const isCodeReview = !!document.querySelector('.annotated, pre.diff');
+const label = c => (c.kind === 'delete' ? 'Delete' : c.kind === 'replace' ? 'Replace' : sevOf(c.sev).label + (c.blocking ? ' · blocking' : ''));
+const editor = ({ sev = SEVS[0].id, body = '', blocking = false, suggestion = '', code = false, anchored = false,
+kind = 'comment', replacement = '', qlabel = null, onSave, onCancel, onDelete }) => {
+let chosen = sev;
+const pills = h('div', { className: 'rv-sevs', role: 'radiogroup', 'aria-label': 'Severity' },
+...SEVS.map(s => h('button', { type: 'button', className: 'rv-pill', 'data-sev': s.id, 'data-tone': s.tone,
+'aria-pressed': String(s.id === sev), textContent: s.label })));
+pills.addEventListener('click', e => {
+const b = e.target.closest('[data-sev]');
+if (!b) return;
+chosen = b.dataset.sev;
+pills.querySelectorAll('[data-sev]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+});
+const text = h('textarea', { rows: 3, placeholder: 'Comment (Markdown is fine)', 'aria-label': 'Comment' });
+text.value = body;
+let chosenKind = kind;
+const repl = h('textarea', { rows: 2, className: 'rv-replacement', placeholder: 'Replace with…', 'aria-label': 'Replacement text', hidden: kind !== 'replace' });
+repl.value = replacement;
+const kinds = anchored ? h('div', { className: 'rv-kinds', role: 'group', 'aria-label': 'Annotation type' },
+...KINDS.map(([k, l]) => h('button', { type: 'button', className: 'rv-kind', 'data-kind': k, 'aria-pressed': String(k === kind), textContent: l }))) : null;
+kinds?.addEventListener('click', e => {
+const b = e.target.closest('[data-kind]');
+if (!b) return;
+chosenKind = b.dataset.kind;
+kinds.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+repl.hidden = chosenKind !== 'replace';
+});
+let chosenLabel = qlabel;
+const qrow = QLABELS.length ? h('div', { className: 'rv-qlabels', role: 'group', 'aria-label': 'Quick labels' },
+...QLABELS.map(q => h('button', { type: 'button', className: 'rv-qlabel', 'aria-pressed': String(q.label === qlabel?.label), textContent: q.label }))) : null;
+qrow?.addEventListener('click', e => {
+const b = e.target.closest('.rv-qlabel');
+if (!b) return;
+const q = QLABELS.find(x => x.label === b.textContent);
+chosenLabel = chosenLabel?.label === q.label ? null : q;
+qrow.querySelectorAll('.rv-qlabel').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === chosenLabel?.label)));
+});
+const block = isCodeReview ? h('input', { type: 'checkbox', className: 'rv-blocking', checked: blocking }) : null;
+const sug = code ? h('textarea', { rows: 2, className: 'rv-suggestion', placeholder: 'Suggested code (optional)', 'aria-label': 'Suggested code' }) : null;
+if (sug) sug.value = suggestion;
+const fields = () => ({ sev: chosen, body: text.value.trim(),
+...(block ? { blocking: block.checked } : {}), ...(sug ? { suggestion: sug.value.replace(/\s+$/, '') } : {}),
+...(anchored ? { kind: chosenKind } : {}), ...(chosenKind === 'replace' ? { replacement: repl.value.trim() } : {}),
+label: chosenLabel?.label || null, tip: chosenLabel?.tip || null });
+const form = h('div', { className: 'rv-editor' }, kinds, pills, qrow, text, repl, sug,
+block ? h('label', { className: 'rv-inline' }, block, ' blocking') : null, h('div', { className: 'rv-actions' },
+h('button', { type: 'button', className: 'rv-btn rv-primary', 'data-action': 'save', textContent: 'Save' }),
+h('button', { type: 'button', className: 'rv-btn', 'data-action': 'cancel', textContent: 'Cancel' }),
+onDelete ? h('button', { type: 'button', className: 'rv-btn rv-danger', 'data-action': 'delete', textContent: 'Delete' }) : null));
+form.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+if (act === 'save') onSave(fields());
+if (act === 'cancel') onCancel();
+if (act === 'delete') onDelete();
+});
+form.addEventListener('keydown', e => {
+if (e.key === 'Escape') onCancel();
+if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onSave(fields());
+});
+setTimeout(() => text.focus(), 0);
+return form;
+};
+const card = c => {
+const s = sevOf(c.sev);
+const el = h('div', { className: `rv-card${c.outdated ? ' rv-outdated' : ''}${c.addressed ? ' rv-addressed' : ''}`, 'data-tone': s.tone, 'data-id': c.id },
+h('div', { className: 'rv-card-head' },
+h('span', { className: 'rv-badge', 'data-tone': s.tone, textContent: label(c) }),
+c.outdated ? h('span', { className: 'rv-badge rv-flag', textContent: 'outdated', title: 'The highlighted text is no longer on the page' }) : null,
+h('span', { className: 'rv-spacer' }),
+c.anchor && !c.outdated ? h('button', { type: 'button', className: 'rv-link', 'data-action': 'jump', textContent: 'Jump' }) : null,
+h('button', { type: 'button', className: 'rv-link', 'data-action': 'edit', textContent: 'Edit' }),
+h('label', { className: 'rv-link' }, h('input', { type: 'checkbox', 'data-action': 'addressed', checked: !!c.addressed }), ' Done')),
+c.anchor ? h('blockquote', { className: 'rv-quote', textContent: c.anchor.text }) : null,
+c.body ? h('div', { className: 'rv-body', textContent: c.body }) : null,
+c.suggestion ? h('pre', { className: 'rv-suggested' }, h('code', { textContent: c.suggestion })) : null,
+c.kind === 'replace' ? h('div', { className: 'rv-body' }, h('b', { textContent: 'Replace with: ' }), c.replacement || '') : null,
+c.label ? h('span', { className: 'rv-badge rv-flag', textContent: c.label }) : null);
+return el;
+};
+const render = () => {
+for (const sec of sections) {
+sec.querySelectorAll('mark.rv-mark').forEach(m => m.replaceWith(...m.childNodes));
+sec.normalize();
+const mine = state.comments.filter(c => c.sectionId === sec.id);
+for (const c of mine.filter(c => c.anchor)) {
+const m = model(sec);
+const at = locate(m.norm, c.anchor);
+c.outdated = at < 0;
+if (at < 0) continue;
+wrap(m.nodes, m.map[at], m.map[at + c.anchor.text.length - 1] + 1, () =>
+h('mark', { className: 'rv-mark', 'data-tone': sevOf(c.sev).tone, 'data-kind': c.kind || 'comment', 'data-id': c.id, tabIndex: 0 }));
+}
+const cards = sec.querySelector(':scope > .rv-cards');
+cards.replaceChildren(...mine.map(card));
+const done = !!state.reviewed[sec.id];
+sec.classList.toggle('rv-done', done);
+sec.querySelector(':scope > .rv-check input').checked = done;
+toc(sec.id)?.classList.toggle('rv-done', done);
+}
+const open = state.comments.filter(c => !c.addressed).length;
+tray.replaceChildren(`${LABEL} `, h('b', { textContent: String(open) }));
+if (typeof tuck === 'function') tuck();
+if (drawer.classList.contains('rv-open')) { output.value = exportAs(format.value); if (!list.querySelector('.rv-editor')) renderList(); }
+};
+const commit = () => { save(); render(); };
+for (const sec of sections) {
+const check = h('label', { className: 'rv-ui rv-check' }, h('input', { type: 'checkbox' }), ' Reviewed');
+check.querySelector('input').addEventListener('change', e => {
+if (e.target.checked) state.reviewed[sec.id] = true; else delete state.reviewed[sec.id];
+commit();
+});
+const cards = h('div', { className: 'rv-ui rv-cards' });
+const add = h('button', { type: 'button', className: 'rv-ui rv-add', textContent: '+ Comment' });
+add.addEventListener('click', () => {
+const close = () => form.remove();
+const form = h('div', { className: 'rv-ui rv-form' }, editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: sec.id, ...f, ts: Date.now() });
+close();
+commit();
+},
+}));
+add.before(form);
+});
+sec.prepend(check);
+sec.append(cards, add);
+cards.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+const id = e.target.closest('.rv-card')?.dataset.id;
+const c = state.comments.find(x => x.id === id);
+if (!c) return;
+if (act === 'jump') {
+const m = sec.querySelector(`mark.rv-mark[data-id="${id}"]`);
+m?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+}
+if (act === 'edit') openPopover({ comment: c, x: e.clientX, y: e.clientY });
+if (act === 'addressed') { c.addressed = e.target.checked; commit(); }
+});
+}
+const helper = h('button', { type: 'button', className: 'rv-ui rv-helper', textContent: '+ Comment', hidden: true });
+const popover = h('div', { className: 'rv-ui rv-popover', role: 'dialog', 'aria-label': 'Comment on selection', hidden: true });
+let pending = null;
+const place = (el, x, y) => {
+el.hidden = false;
+const w = el.offsetWidth, ht = el.offsetHeight;
+el.style.left = `${Math.max(8, Math.min(x, innerWidth - w - 8))}px`;
+el.style.top = `${y + ht + 8 > innerHeight ? Math.max(8, y - ht - 28) : y}px`;
+};
+const closePopover = () => { popover.hidden = true; popover.replaceChildren(); pending = null; };
+function openPopover({ comment, anchor, sectionId, x, y }) {
+helper.hidden = true;
+const quote = comment?.anchor?.text || anchor?.text;
+const ed = editor({
+sev: comment?.sev, body: comment?.body, blocking: comment?.blocking, suggestion: comment?.suggestion,
+code: !!(comment?.anchor || anchor)?.code, anchored: !!(comment?.anchor || anchor),
+kind: comment?.kind, replacement: comment?.replacement, qlabel: comment?.label ? { label: comment.label, tip: comment.tip } : null,
+onCancel: closePopover,
+onDelete: comment ? () => { state.comments = state.comments.filter(c => c !== comment); closePopover(); commit(); } : null,
+onSave: f => {
+if (comment) Object.assign(comment, f);
+else state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId, ...f, anchor, ts: Date.now() });
+closePopover();
+getSelection().removeAllRanges();
+commit();
+},
+});
+popover.replaceChildren(quote ? h('blockquote', { className: 'rv-quote', textContent: quote }) : '', ed);
+place(popover, x, y);
+}
+const onSelect = () => setTimeout(() => {
+const sel = getSelection();
+if (!sel.rangeCount || sel.isCollapsed || !sel.toString().trim()) { helper.hidden = true; return; }
+const r = sel.getRangeAt(0);
+const node = r.commonAncestorContainer;
+const host = (node.nodeType === 1 ? node : node.parentElement);
+const sec = host.closest('main > section[id]');
+if (!sec || host.closest('.rv-ui, [data-ui]')) { helper.hidden = true; return; }
+const m = model(sec);
+const start = offsetOf(m.nodes, r.startContainer, r.startOffset);
+const end = offsetOf(m.nodes, r.endContainer, r.endOffset);
+const c = collapse(m.raw.slice(0, start)).norm.length;
+const text = collapse(m.raw.slice(start, end)).norm.trim();
+if (!text) { helper.hidden = true; return; }
+const found = m.norm.indexOf(text, Math.max(0, c - 1));
+const lead = found < 0 ? c : found;
+pending = { sectionId: sec.id, anchor: {
+text, prefix: m.norm.slice(Math.max(0, lead - CONTEXT), lead), suffix: m.norm.slice(lead + text.length, lead + text.length + CONTEXT),
+...(host.closest('pre') ? { code: true } : {}),
+} };
+const rects = r.getClientRects();
+const last = rects[rects.length - 1] || r.getBoundingClientRect();
+place(helper, last.right - 20, last.bottom + 6);
+}, 0);
+document.addEventListener('mouseup', e => { if (!e.target.closest?.('.rv-helper, .rv-popover')) onSelect(); });
+document.addEventListener('keyup', e => { if (e.shiftKey) onSelect(); });
+helper.addEventListener('click', () => {
+if (!pending) return;
+const { left, top } = helper.getBoundingClientRect();
+openPopover({ ...pending, x: left, y: top });
+});
+main.addEventListener('click', e => {
+const m = e.target.closest('mark.rv-mark');
+const c = m && state.comments.find(x => x.id === m.dataset.id);
+if (c && getSelection().isCollapsed) openPopover({ comment: c, x: e.clientX, y: e.clientY + 12 });
+});
+main.addEventListener('keydown', e => {
+if (e.key === 'Enter' && e.target.matches('mark.rv-mark')) e.target.click();
+});
+document.addEventListener('mousedown', e => {
+if (!popover.hidden && !e.target.closest('.rv-popover, mark.rv-mark, .rv-card')) closePopover();
+});
+const exportAs = fmt => {
+const title = document.querySelector('h1')?.textContent.trim() || document.title;
+const general = { id: GENERAL, isGeneral: true };
+const bySection = [general, ...sections].map(sec => [sec, state.comments.filter(c => c.sectionId === sec.id)]).filter(([, cs]) => cs.length);
+const secLabel = sec => (sec.isGeneral ? 'General' : labelOf(sec));
+if (fmt === 'json') {
+return JSON.stringify({
+artifact: { title, path: location.pathname, id: meta('artifact-id') || null },
+exportedAt: new Date().toISOString(),
+reviewed: sections.filter(s => state.reviewed[s.id]).map(s => s.id),
+blocks: HA.blocks ? HA.blocks() : {},
+comments: bySection.flatMap(([sec, cs]) => cs.map(c => ({
+id: c.id, section: sec.id, sectionLabel: secLabel(sec), kind: c.kind || 'comment', severity: sevOf(c.sev).label, blocking: !!c.blocking,
+body: c.body, replacement: c.replacement ?? null, suggestion: c.suggestion || null, label: c.label || null, tip: c.tip || null,
+quote: c.anchor?.text ?? null, prefix: c.anchor?.prefix ?? null, suffix: c.anchor?.suffix ?? null,
+outdated: !!c.outdated, addressed: !!c.addressed,
+}))),
+}, null, 2);
+}
+if (fmt === 'bullets') {
+return bySection.map(([sec, cs]) => `*${secLabel(sec)}* — ${cs.length} item${cs.length > 1 ? 's' : ''}\n` + cs.map(c =>
+`  • [${label(c)}] ${c.anchor ? `"${c.anchor.text.slice(0, 60)}${c.anchor.text.length > 60 ? '…' : ''}" ` : ''}${c.body.split('\n')[0]}`).join('\n')).join('\n\n');
+}
+const blockList = Object.entries(HA.blocks ? HA.blocks() : {});
+const blocksMd = blockList.length ? `\n### Interactive state\n\n${blockList.map(([n, b]) => `- **${n}**: ${b.summary ?? JSON.stringify(b.state)}`).join('\n')}\n` : '';
+return `## ${title} — review notes\n\n` + bySection.map(([sec, cs]) => `### ${secLabel(sec)}\n\n` + cs.map(c =>
+`**[${label(c)}]**${c.outdated ? ' _(outdated: the highlighted text is no longer on the page)_' : ''}${c.addressed ? ' _(done)_' : ''}\n\n` +
+(c.anchor ? `> ${c.anchor.text}\n\n` : '') + (c.kind === 'replace' ? `Replace with: ${c.replacement || ''}\n\n` : '')
++ (c.kind === 'delete' && !c.body ? 'Remove this text.\n' : '') + (c.body ? `${c.body}\n` : '')
++ (c.label ? `\n_${c.label}. Agent tip: ${c.tip}_\n` : '')
++ (c.suggestion ? `\n\`\`\`suggestion\n${c.suggestion}\n\`\`\`\n` : '')).join('\n')).join('\n') + blocksMd;
+};
+const tray = h('button', { type: 'button', className: 'rv-ui rv-tray', 'aria-haspopup': 'dialog' });
+const format = h('select', { 'aria-label': 'Export format' },
+h('option', { value: 'markdown', textContent: 'Markdown' }), h('option', { value: 'bullets', textContent: 'Slack bullets' }),
+h('option', { value: 'json', textContent: 'JSON for an agent' }));
+const output = h('textarea', { readOnly: true, 'aria-label': 'Export output' });
+const copyBtn = h('button', { type: 'button', className: 'rv-btn', textContent: 'Copy' });
+const sendBtn = h('button', { type: 'button', className: 'rv-btn rv-primary rv-send', textContent: 'Send to Claude' });
+const sendStatus = h('p', { className: 'rv-send-status', 'aria-live': 'polite' });
+const clearBtn = h('button', { type: 'button', className: 'rv-btn rv-danger', textContent: 'Clear all' });
+const generalBtn = h('button', { type: 'button', className: 'rv-btn rv-general', textContent: '+ General comment' });
+const shareBtn = h('button', { type: 'button', className: 'rv-btn rv-share', textContent: 'Copy share link' });
+const tabs = h('div', { className: 'rv-tabs', role: 'tablist' },
+h('button', { type: 'button', role: 'tab', 'data-tab': 'list', 'aria-selected': 'true', textContent: 'Comments' }),
+h('button', { type: 'button', role: 'tab', 'data-tab': 'export', 'aria-selected': 'false', textContent: 'Export' }));
+const list = h('div', { className: 'rv-list', role: 'tabpanel' });
+const exportPane = h('div', { className: 'rv-export', role: 'tabpanel', hidden: true });
+const closeBtn = h('button', { type: 'button', className: 'rv-btn rv-close', 'aria-label': 'Close', textContent: '×' });
+const drawer = h('aside', { className: 'rv-ui rv-drawer', role: 'dialog', 'aria-label': `${LABEL} export` },
+h('div', { className: 'rv-drawer-head' }, h('strong', { textContent: LABEL }), closeBtn),
+h('div', { className: 'rv-row' }, sendBtn, sendStatus), tabs, list, exportPane);
+exportPane.append(h('div', { className: 'rv-row' }, format, copyBtn, shareBtn, clearBtn), output);
+const docOrder = () => {
+const pos = c => {
+const m = c.anchor && document.querySelector(`mark.rv-mark[data-id="${c.id}"]`);
+const sIdx = c.sectionId === GENERAL ? -1 : sections.findIndex(x => x.id === c.sectionId);
+return [sIdx, m ? 0 : 1, m];
+};
+return [...state.comments].sort((a, b) => {
+const [sa, ua, ma] = pos(a), [sb, ub, mb] = pos(b);
+if (sa !== sb) return sa - sb;
+if (ua !== ub) return ua - ub;
+return ma && mb ? (ma.compareDocumentPosition(mb) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0;
+});
+};
+const renderList = () => {
+const items = docOrder().map(c => {
+const sec = sections.find(x => x.id === c.sectionId);
+const item = h('button', { type: 'button', className: `rv-list-item${c.addressed ? ' rv-addressed' : ''}`, 'data-id': c.id, 'data-tone': sevOf(c.sev).tone },
+h('span', { className: 'rv-badge', 'data-tone': sevOf(c.sev).tone, textContent: label(c) }),
+h('small', { textContent: c.sectionId === GENERAL ? 'General' : sec ? labelOf(sec) : '' }),
+c.anchor ? h('q', { textContent: c.anchor.text }) : null,
+c.body ? h('span', { className: 'rv-list-body', textContent: c.body }) : null);
+return item;
+});
+list.replaceChildren(generalBtn, ...(items.length ? items : [h('p', { className: 'rv-empty', textContent: 'No comments yet. Select text on the page, or use + Comment under a section.' })]));
+};
+list.addEventListener('click', e => {
+const item = e.target.closest('.rv-list-item');
+if (!item) return;
+const m = document.querySelector(`mark.rv-mark[data-id="${item.dataset.id}"]`);
+const target = m || document.querySelector(`.rv-card[data-id="${item.dataset.id}"]`);
+toggleDrawer(false);
+target?.scrollIntoView({ block: 'center' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+});
+tabs.addEventListener('click', e => {
+const t = e.target.closest('[data-tab]');
+if (!t) return;
+tabs.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+list.hidden = t.dataset.tab !== 'list';
+exportPane.hidden = t.dataset.tab !== 'export';
+});
+generalBtn.addEventListener('click', () => {
+const close = () => { form.remove(); generalBtn.hidden = false; };
+const form = editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: GENERAL, ...f, ts: Date.now() });
+close();
+commit();
+},
+});
+generalBtn.hidden = true;
+generalBtn.after(form);
+});
+const toggleDrawer = open => {
+drawer.classList.toggle('rv-open', open);
+if (open) { output.value = exportAs(format.value); renderList(); closeBtn.focus(); }
+};
+tray.addEventListener('click', () => toggleDrawer(!drawer.classList.contains('rv-open')));
+closeBtn.addEventListener('click', () => toggleDrawer(false));
+format.addEventListener('change', () => { output.value = exportAs(format.value); });
+const copyText = async text => {
+try { await navigator.clipboard.writeText(text); return true; } catch {
+const t = h('textarea', {}); t.value = text; document.body.append(t); t.select();
+const ok = document.execCommand('copy'); t.remove(); return ok;
+}
+};
+sendBtn.addEventListener('click', async () => {
+const payload = exportAs('json');
+const url = window.__CLAUDE_SUBMIT_URL__;
+sendStatus.textContent = 'Sending…';
+if (url) {
+try {
+const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload });
+if (res.ok) { sendStatus.textContent = 'Sent to Claude.'; return; }
+} catch { /* fall through to the clipboard */ }
+}
+await copyText(payload);
+sendStatus.textContent = url ? 'Claude wasn\'t listening, so the review is on your clipboard. Paste it into the chat.'
+: 'Copied to your clipboard. Paste it into the chat.';
+});
+copyBtn.addEventListener('click', async () => {
+try { await navigator.clipboard.writeText(output.value); } catch { output.select(); document.execCommand('copy'); }
+copyBtn.textContent = 'Copied';
+setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+});
+clearBtn.addEventListener('click', () => {
+if (clearBtn.dataset.armed) {
+state.comments = [];
+state.reviewed = {};
+delete clearBtn.dataset.armed;
+clearBtn.textContent = 'Clear all';
+commit();
+} else {
+clearBtn.dataset.armed = '1';
+clearBtn.textContent = 'Click again to clear';
+}
+});
+document.addEventListener('keydown', e => {
+if (e.key !== 'Escape') return;
+if (!popover.hidden) closePopover();
+else if (drawer.classList.contains('rv-open')) toggleDrawer(false);
+});
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+const shareLink = async () => {
+const packed = await pipe(new TextEncoder().encode(JSON.stringify({ comments: state.comments, reviewed: state.reviewed })), new CompressionStream('deflate-raw'));
+return `${location.href.split('#')[0]}#ha=${b64(packed)}`;
+};
+const importShared = async () => {
+const m = location.hash.match(/^#ha=([\w-]+)/);
+if (!m) return;
+try {
+const data = JSON.parse(new TextDecoder().decode(await pipe(unb64(m[1]), new DecompressionStream('deflate-raw'))));
+const known = new Set(state.comments.map(c => c.id));
+const added = (data.comments || []).filter(c => !known.has(c.id));
+state.comments.push(...added);
+Object.assign(state.reviewed, data.reviewed || {});
+commit();
+notice(`Merged ${added.length} comment${added.length === 1 ? '' : 's'} from a shared link.`);
+} catch { notice('This share link could not be read.'); }
+history.replaceState(null, '', location.pathname + location.search);
+};
+const notice = text => {
+const n = h('div', { className: 'rv-ui rv-notice', role: 'status', textContent: text });
+document.body.append(n);
+setTimeout(() => n.remove(), 4000);
+};
+shareBtn.addEventListener('click', async () => {
+const ok = await copyText(await shareLink());
+shareBtn.textContent = ok ? 'Link copied' : 'Copy failed';
+setTimeout(() => { shareBtn.textContent = 'Copy share link'; }, 1400);
+});
+const SEEN = `html-artifact:${location.pathname}:seen`;
+const built = (() => { try { return JSON.parse(document.querySelector('script[data-component="sections"]')?.textContent || '{}'); } catch { return {}; } })();
+const seen = HA.store.get(SEEN, {});
+const wordDiff = (a, b) => {
+const x = a.split(/(\s+)/), y = b.split(/(\s+)/);
+if (x.length * y.length > 4e6) return [['del', a], ['ins', b]];
+const L = Array.from({ length: x.length + 1 }, () => new Uint32Array(y.length + 1));
+for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+const out = [];
+const push = (t, v) => { if (out.length && out[out.length - 1][0] === t) out[out.length - 1][1] += v; else out.push([t, v]); };
+let i = 0, j = 0;
+while (i < x.length && j < y.length) {
+if (x[i] === y[j]) { push('eq', x[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) push('del', x[i++]); else push('ins', y[j++]);
+}
+while (i < x.length) push('del', x[i++]);
+while (j < y.length) push('ins', y[j++]);
+return out;
+};
+for (const sec of sections) {
+const now = built[sec.id];
+if (now === undefined) continue;
+const before = seen[sec.id];
+if (before === undefined) { seen[sec.id] = now; continue; }
+if (before === now) continue;
+sec.classList.add('rv-changed');
+const diff = h('div', { className: 'rv-ui rv-diff', hidden: true },
+...wordDiff(before, now).map(([t, v]) => (t === 'eq' ? v : h(t, { textContent: v }))));
+const showBtn = h('button', { type: 'button', className: 'rv-link rv-changed-btn', textContent: 'Show changes' });
+const seenBtn = h('button', { type: 'button', className: 'rv-link', textContent: 'Mark as seen' });
+const bar = h('div', { className: 'rv-ui rv-changed-bar' }, h('span', { textContent: 'Changed since you last looked.' }), showBtn, seenBtn);
+showBtn.addEventListener('click', () => { diff.hidden = !diff.hidden; showBtn.textContent = diff.hidden ? 'Show changes' : 'Hide changes'; });
+seenBtn.addEventListener('click', () => { seen[sec.id] = now; HA.store.set(SEEN, seen); bar.remove(); diff.remove(); sec.classList.remove('rv-changed'); });
+sec.querySelector(':scope > .rv-check').after(bar, diff);
+}
+HA.store.set(SEEN, seen);
+const narrow = matchMedia('(max-width: 700px)');
+const tuck = () => tray.classList.toggle('rv-tucked', narrow.matches && scrollY < innerHeight * 0.6
+&& !state.comments.length && !drawer.classList.contains('rv-open'));
+addEventListener('scroll', tuck, { passive: true });
+narrow.addEventListener('change', tuck);
+document.body.append(helper, popover, tray, drawer);
+render();
+tuck();
+importShared();
+performance.measure('ha:review-init', 'ha:review-start');
+HA.review = { export: exportAs, shareLink, state: () => JSON.parse(JSON.stringify(state)), clear: () => { state.comments = []; state.reviewed = {}; commit(); } };
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();</script>
+<script data-component="diagram">(() => {
+const HA = window.HA;
+const SVG = 'http://www.w3.org/2000/svg';
+const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'dominant-baseline', 'opacity'];
+const serialize = svg => {
+const clone = svg.cloneNode(true);
+const src = [svg, ...svg.querySelectorAll('*')];
+const dst = [clone, ...clone.querySelectorAll('*')];
+src.forEach((el, i) => {
+const cs = getComputedStyle(el);
+for (const p of PAINT) {
+const v = cs.getPropertyValue(p);
+if (v && v !== 'none' && v !== 'normal' && v !== 'auto' || (p === 'fill' && v === 'none')) dst[i].setAttribute(p, v);
+}
+dst[i].removeAttribute('class');
+dst[i].removeAttribute('tabindex');
+dst[i].removeAttribute('role');
+});
+clone.setAttribute('xmlns', SVG);
+return clone.outerHTML;
+};
+document.querySelectorAll('figure.diagram').forEach((fig, n) => {
+const svg = fig.querySelector('svg');
+if (!svg) return;
+const id = `ha-arrow-${n}`;
+const defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(SVG, 'defs'), svg.firstChild);
+const marker = document.createElementNS(SVG, 'marker');
+Object.entries({ id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' })
+.forEach(([k, v]) => marker.setAttribute(k, v));
+const head = document.createElementNS(SVG, 'path');
+head.setAttribute('d', 'M0,0 L10,5 L0,10 z');
+head.setAttribute('class', 'arrowhead');
+marker.append(head);
+defs.append(marker);
+svg.querySelectorAll('.edge').forEach(e => { if (!e.getAttribute('marker-end')) e.setAttribute('marker-end', `url(#${id})`); });
+const panel = document.createElement('div');
+panel.className = 'detail';
+panel.dataset.ui = '';
+panel.hidden = true;
+panel.setAttribute('aria-live', 'polite');
+const open = node => {
+const was = node.classList.contains('open');
+svg.querySelectorAll('.node.open').forEach(x => x.classList.remove('open'));
+if (was) { panel.hidden = true; return; }
+node.classList.add('open');
+const title = document.createElement('b');
+title.textContent = (node.querySelector('text') || node.querySelector('.fo')?.firstChild)?.textContent.trim() || '';
+panel.replaceChildren(title, node.dataset.detail);
+panel.hidden = false;
+};
+svg.querySelectorAll('.node[data-detail]').forEach(node => {
+node.setAttribute('tabindex', '0');
+node.setAttribute('role', 'button');
+node.addEventListener('click', () => open(node));
+node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(node); } });
+});
+const tools = document.createElement('div');
+tools.className = 'tools';
+tools.dataset.ui = '';
+const copy = document.createElement('button');
+copy.type = 'button';
+copy.className = 'copy-svg';
+copy.textContent = 'Copy SVG';
+copy.addEventListener('click', async () => {
+const text = serialize(svg);
+try { await navigator.clipboard.writeText(text); } catch {
+const t = Object.assign(document.createElement('textarea'), { value: text });
+document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+}
+copy.textContent = 'Copied';
+setTimeout(() => { copy.textContent = 'Copy SVG'; }, 1200);
+});
+tools.append(copy);
+(fig.querySelector('figcaption') || svg).after(panel, tools);
+});
+HA.diagram = { serialize };
+})();</script>
+</body>
+</html>
