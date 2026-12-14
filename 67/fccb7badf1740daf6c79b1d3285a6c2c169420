@@ -1,0 +1,37 @@
+research/plan-diagrams.md
+  s_eeae96ce1e9642::t_01a43f701f2c0e 1-34
+  s_eeae96ce1e9642::t_31963cf1b6e11c 35
+research/roundup_technical-diagrams.html
+  s_eeae96ce1e9642::t_4369fa091eb39f 46-47,288
+  s_eeae96ce1e9642::t_59e02b2b9e9fd6 86
+  s_eeae96ce1e9642::t_7908a470c2b485 1-45,48-85,87-287,289-1084
+research/roundup_technical-diagrams.src.html
+  s_eeae96ce1e9642::t_d5439447eeb7ab 1-40,43-80,82-283
+  s_eeae96ce1e9642::t_4369fa091eb39f 41-42
+  s_eeae96ce1e9642::t_59e02b2b9e9fd6 81
+plugins/html-artifact/tests/visualizations.test.mjs
+  s_eeae96ce1e9642::t_ac75c824949f80 1-27,38-56,59-63,66-73
+  s_eeae96ce1e9642::t_e9eaf06f620bf4 28-37,57-58,64-65
+plugins/html-artifact/skills/html-artifact/references/visualizations.md
+  s_eeae96ce1e9642::t_ff9e24a9f4c787 90,419
+  s_eeae96ce1e9642::t_e9eaf06f620bf4 5
+  s_eeae96ce1e9642::t_d959f38280f748 1-4,6-89,91-418,420-538
+plugins/html-artifact/skills/html-artifact/SKILL.md
+  s_eeae96ce1e9642::t_ff9e24a9f4c787 71,169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "67fccb7badf1740daf6c79b1d3285a6c2c169420",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
