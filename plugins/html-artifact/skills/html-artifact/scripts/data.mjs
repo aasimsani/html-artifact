@@ -9,12 +9,12 @@
 // The DuckDB CLI runs every query, because the plugin ships no package.json and so can't
 // depend on a native Node module.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve as absolute } from 'node:path';
 import { SECRET_FILE, outside } from './lint.mjs';
 import { renderChart } from './chart.mjs';
-import { esc, format, parseFormats, renderTable, renderStats, rowObjects, note } from './render.mjs';
+import { esc, format, parseFormats, pick, renderTable, renderStats, rowObjects, note } from './render.mjs';
 
 // A param from a number input arrives as a number, and an unset chart selection as null.
 const lit = s => (s === null ? 'NULL' : typeof s === 'number' ? String(s) : `'${String(s).replace(/'/g, "''")}'`);
@@ -64,6 +64,18 @@ const FROM = {
   run: (arg, root, tmp) => view(runScript(local(root, arg), root, tmp)),
   sqlite: (arg, root) => attach(local(root, arg), 'sqlite'),
   duckdb: (arg, root) => attach(local(root, arg)),
+  // The page re-reads a connector through the viewer's claude.ai account. The build has no such account,
+  // so it renders a payload the author saved from the same tool.
+  connector: (arg, root, tmp, spec) => {
+    if (!spec.server || !spec.tool) throw new Error('a connector source needs server = <connector name> and tool = <tool name>');
+    try { JSON.parse(spec.input || 'null'); } catch { throw new Error(`input must be JSON, such as {"team": "ENG"}, not ${spec.input}`); }
+    if (!spec.sample) throw new Error("a connector source needs sample = <file>, a payload saved from the same tool, which the build renders until the viewer's connector answers");
+    const rows = pick(JSON.parse(readFileSync(local(root, spec.sample), 'utf8')), spec.rows);
+    if (!Array.isArray(rows)) throw new Error(`rows = ${spec.rows || '(empty)'} does not lead to a list in ${spec.sample}. Name the path to the records, such as rows = issues`);
+    const file = join(tmp, `connector-${Date.now()}-${Math.random().toString(36).slice(2)}.json`);
+    writeFileSync(file, JSON.stringify(rows));
+    return view(file);
+  },
 };
 
 export function parseSource(text) {
@@ -104,7 +116,7 @@ export function runSource(spec, root, { tmp = mkdtempSync(join(tmpdir(), 'ha-src
   const [kind, ...rest] = (spec.from || '').split(/\s+/);
   const max = Number(spec.max_rows) || MAX_ROWS;
   if (kind && !FROM[kind]) throw new Error(`from = ${kind} is not a source kind. Use ${Object.keys(FROM).join(', ')}`);
-  const setup = kind ? FROM[kind](rest.join(' '), root, tmp) : '';
+  const setup = kind ? FROM[kind](rest.join(' '), root, tmp, spec) : '';
   const views = Object.entries(earlier).map(([id, file]) => `CREATE TEMP VIEW ${id} AS SELECT * FROM ${lit(file)};`).join('\n');
   const sets = Object.entries(vars).map(([k, v]) => `SET VARIABLE ${k} = ${lit(v)};`).join('\n');
   const query = (spec.query || 'SELECT * FROM src').replace(PARAM, (_, k) => `getvariable('${k}')`);
@@ -246,6 +258,10 @@ export function runSources(html, root, problems, sources, snaps = {}) {
     const missing = params.find(p => !domains[p]);
     if (missing) return fail(`$${missing} has no input named ${missing}. Add a div.ask with data-id="${missing}", a select or a radio group`);
     const page = spec.refresh === 'page';
+    const connector = spec.from === 'connector';
+    if (connector && params.length) return fail("a connector source can't read $params. Filter in a later refresh = page source");
+    const reads = info.find(s => s !== info[n - 1] && upstream.includes(s.id) && s.spec.from === 'connector');
+    if (reads && !page) return fail(`it reads the connector source "${reads.id}", so it must re-run in the page when the connector answers. Mark it refresh = page`);
     if (page && spec.from) return fail("refresh = page reads only earlier sources, because a page can't reach files or databases. Read the data in an earlier source and drop the from line");
     const open = params.find(p => domains[p].open);
     if (open && !page) return fail(`$${open} comes from an input with open values, so the build can't run every answer. Mark the source refresh = page`);
@@ -271,10 +287,11 @@ export function runSources(html, root, problems, sources, snaps = {}) {
     const snap = { id, from: spec.from, query: spec.query, refresh: spec.refresh || 'build', asof: new Date().toISOString(), columns: result.columns, rows: variants[def] };
     if (params.length) Object.assign(snap, { params, default: def, variants });
     if (page) snap.reads = upstream;
-    sources.push({ id, rows: snap.rows.length, from: spec.from });
+    if (connector) snap.connector = { server: spec.server, tool: spec.tool, input: JSON.parse(spec.input || 'null'), rows: spec.rows || '' };
+    sources.push({ id, rows: snap.rows.length, from: spec.from, ...(connector && { server: spec.server, tool: spec.tool }) });
     snaps[id] = snap;
     // A snapshot with variants or a server behind it needs the page runtime, which data-live tells the build to inline.
-    const live = params.length || spec.refresh === 'serve' || page;
+    const live = params.length || spec.refresh === 'serve' || page || connector;
     return `<script type="application/json" data-snapshot="${id}"${live ? ' data-live' : ''}>${JSON.stringify(snap).replace(/</g, '\\u003c')}</script>`;
   });
 }
