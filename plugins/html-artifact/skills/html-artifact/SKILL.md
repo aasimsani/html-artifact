@@ -44,7 +44,7 @@ Pick the simplest component that shows the information's shape.
 | If the information is… | Use |
 |---|---|
 | events in time | `ol.timeline` for timestamps, `ol.stepper` for 3–6 steps, `div.roadmap` for plans across weeks or months |
-| a process, request path, data flow or state machine | `figure.flow` for a straight chain; `figure.diagram` with a text diagram (following `references/rules/diagrams.md`) for anything with branches, stores or actors |
+| a process, request path, data flow or state machine | `figure.flow` for a straight chain; `figure.diagram` with a text diagram (following `references/rules/diagrams.md`) for anything with branches, stores or actors; `text/graph` (see `types/graph.md`) for a state machine, a dependency graph or more than 12 nodes |
 | a screen, a dialog or a command's output | `figure.mock`: real HTML in a browser, phone or terminal frame, with numbered pins |
 | options to weigh | a comparison `table` with a verdict column; `table.matrix` when criteria have weights |
 | parallel items | bullets |
@@ -159,6 +159,7 @@ Optional metas:
 | `references/types/explorer.md` | Data explorer for a CSV, JSON or log dump |
 | `references/types/data.md` | Any page whose numbers come from a database, a file, a URL or a script: sources, charts and bound blocks |
 | `references/types/erd.md` | Database schema |
+| `references/types/graph.md` | State machine, dependency graph, or any diagram the build should lay out itself |
 | `references/types/mindmap.md` | Mind map, idea tree |
 | `references/types/brainstorm.md` | Brainstorm grid of alternatives |
 | `references/types/playground.md` | Parameter playground or tuner |

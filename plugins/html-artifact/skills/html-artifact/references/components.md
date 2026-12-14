@@ -119,6 +119,10 @@ limiter ..> jobs : 429 + Retry-After [problem]
 
 The build prints a ✗ line for a diagram it can't draw well: an unknown node, more than 12 nodes or 4 columns, a label over 32 characters, or an edge that runs through another node. When an edge runs through a node, move the nodes in the grid rows.
 
+For a state machine, a dependency graph or more than 12 nodes, write `script type="text/graph"` instead. It takes the same node and edge lines without grid rows, and the build lays the nodes out itself. `types/graph.md` covers `direction`, `cluster` and the `[*]` start and end states.
+
+Both kinds add a legend when a line style, a colour or a shape carries meaning, and a `details.alt` with the same facts as text. Hovering or focusing a node dims everything it doesn't touch.
+
 Hand-draw SVG inside `figure.diagram` only for a shape the text can't express, such as a sequence diagram with lifelines. The kit adds arrowheads to every `.edge`, a Copy SVG button, and a detail panel for nodes that carry `data-detail`.
 
 ```html

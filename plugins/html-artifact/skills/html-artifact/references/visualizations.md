@@ -29,8 +29,8 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | What causes what? | `ol.chain` with the defect step toned crit | A chain shows the path from trigger to impact. |
 | How does a request move through the system? | `figure.flow` for a straight chain, `figure.diagram` with `text/diagram` for branches | The reader traces one path with their finger. |
 | Who talks to whom, and in what order? | `text/sequence` · planned P3 — today `figure.diagram` with numbered edge labels | Lifelines put time on the vertical axis. |
-| What states can it be in? | `text/graph` · planned P1 — today `figure.diagram` with `text/diagram` and event labels on edges | States as boxes and events as arrows show every allowed move. |
-| What depends on what? | `text/graph` · planned P1 — today `figure.diagram` with layered grid rows | Layers by depth show what breaks when a node fails. |
+| What states can it be in? | `text/graph` with `[*]` for the start and end states and events on the arrows | States as boxes and events as arrows show every allowed move. |
+| What depends on what? | `text/graph`, which layers nodes by depth | Layers by depth show what breaks when a node fails. |
 | What is inside what? | `ul.mindmap` for ideas, `text/diagram` with `zone` lines · planned P4 — today `figure.diagram` with grouped grid rows | Nesting shows containment and boundaries. |
 | How is it structured, top to bottom? | `ul.mindmap`, or a nested list | A tree shows parent and child without a drawing. |
 | Which option should we pick? | `table` with a verdict column, `table.matrix` when criteria have weights | Options in rows and criteria in columns make trade-offs scannable. |
@@ -210,8 +210,8 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | The shape of an unfamiliar repo | `figure.atlas` · planned P5 — today `ul.mindmap` of top-level modules | A map of modules orients a new reader. |
 | What a function calls | `figure.calls` · planned P5 — today `figure.diagram` with the callees in one row | The call graph shows what a change could break. |
 | Who calls a function | `figure.calls` · planned P5 — today `table` of callers with file and line | Callers are the blast radius of a signature change. |
-| Module dependency layers | `text/graph` · planned P1 — today `figure.diagram` with one grid row per layer | Layers show which direction imports go. |
-| Circular imports | `text/graph` · planned P1 — today `figure.diagram` with the cycle edges marked `[problem]` | A cycle in the crit tone is the finding. |
+| Module dependency layers | `text/graph` with `direction = LR` | Layers show which direction imports go. |
+| Circular imports | `text/graph` with the cycle edges marked `[problem]` | A cycle in the crit tone is the finding. |
 | A class hierarchy | `ul.mindmap`, or a nested list | Inheritance is a tree. |
 | An interface and its implementations | `table` with implementation, file and notes | The list answers "who implements this". |
 | A refactor plan | `ol.stepper` with each safe step | Each step leaves the code working. |
@@ -241,7 +241,7 @@ Most scenarios reduce to one of these questions. The form follows from the quest
 | Breaking changes between API versions | `table.findings` with endpoint, change and migration | Each break gets a fix for callers. |
 | Rate limits per endpoint | `table` with endpoint, limit, window and burst | Limits are attributes, so a table is exact. |
 | Error responses | `table` with status, code, meaning and retry advice | Callers search by status. |
-| A protocol state machine, such as a TCP or payment state | `text/graph` · planned P1 — today `figure.diagram` with events on edges | States and events define the protocol. |
+| A protocol state machine, such as a TCP or payment state | `text/graph` with `event [guard] / action` on each arrow | States and events define the protocol. |
 | A choreography between services | `figure.diagram` with events as edge labels | Each service reacts to events, so edges carry the event names. |
 | Orchestration versus choreography | `div.variants` with one diagram each | The same services drawn twice show the difference. |
 | A message bus with publishers and subscribers | `figure.diagram` with the bus as a `[queue]` node in the middle | Fan-out from one pill shows who listens. |

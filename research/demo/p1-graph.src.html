@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout payments — design note</title>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Design note · checkout · 2026-12-14</p>
+  <h1>Payments retry from one state machine, and the billing ↔ ledger import cycle is the only change that blocks the rollout.</h1>
+  <p class="lede">The build lays out every figure below from text. Nobody placed a node, and each figure has a text version for screen readers and a legend for its line styles.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="map">
+  <p class="eyebrow">01 · Map</p>
+  <h2>Checkout calls the payment service, which owns retries and writes to the ledger.</h2>
+  <p>The edge tier stays as it is. The payment service gains the retry queue, and the ledger moves behind it, so no other service writes a ledger row. Hover or focus a box to see only what it touches.</p>
+  <figure class="diagram"><script type="text/graph">
+cluster edge = Edge tier { web gateway }
+cluster pay = Payments { payments retry psp }
+cluster data = Data { ledger orders }
+web      = Web checkout [external]
+gateway  = API gateway / auth + routing
+checkout = Checkout service
+payments = Payment service / owns retries [hot] # Runs the state machine in section 02 and is the only writer of ledger rows.
+retry    = Retry queue [queue]
+psp      = Card processor [external]
+ledger   = Ledger [store]
+orders   = Orders DB [store]
+fraud    = Fraud scoring / 120 ms p95
+web -> gateway : HTTPS
+gateway -> checkout : /checkout
+checkout -> payments : authorize
+checkout --> orders : order row
+payments -> fraud : score
+payments -> psp : charge
+payments --> retry : on timeout [hot]
+retry -> payments : redeliver
+payments -> ledger : append
+psp ..> payments : webhook
+</script><figcaption>Checkout hands every charge to the payment service, which retries through its own queue.</figcaption></figure>
+</section>
+
+<section id="states">
+  <p class="eyebrow">02 · States</p>
+  <h2>A payment moves through six states, and only a timeout loops back.</h2>
+  <p>Each arrow reads event, then guard in brackets, then the action after the slash. The table under the figure lists the same transitions for anyone who can't see the picture.</p>
+  <figure class="diagram"><script type="text/graph">
+pending    = Pending
+authorized = Authorized
+captured   = Captured
+failed     = Failed [problem]
+refunded   = Refunded
+retrying   = Retrying / backoff 2^n s
+[*] -> pending
+pending -> authorized : authorize [score < 80]
+pending -> failed : decline / notify
+pending -> retrying : timeout / enqueue
+retrying -> pending : redeliver
+retrying -> retrying : tick [n < 5]
+retrying -> failed : give up [n = 5]
+authorized -> captured : capture / append
+captured -> refunded : refund / reverse
+captured -> [*]
+refunded -> [*]
+failed -> [*]
+</script><figcaption>A charge that times out waits in Retrying, and five ticks there end it as Failed.</figcaption></figure>
+</section>
+
+<section id="imports">
+  <p class="eyebrow">03 · Imports</p>
+  <h2>Billing and ledger import each other, so the cycle must break before the ledger moves.</h2>
+  <p>The two red arrows close the cycle. Moving the shared money types into <code>core/money</code> removes the ledger → billing import, and nothing else in the graph changes.</p>
+  <figure class="diagram"><script type="text/graph">
+direction = LR
+api     = api/
+billing = billing/
+ledger  = ledger/
+money   = core/money [hot] # New module that holds Amount and Currency, so ledger no longer needs billing.
+db      = core/db
+util    = core/util
+api -> billing
+api -> ledger
+billing -> ledger : post entry [problem]
+ledger -> billing : Amount type [problem]
+billing -> money
+ledger -> money
+billing -> db
+ledger -> db
+db -> util
+money -> util
+</script><figcaption>The billing and ledger packages import each other, and core/money is the module that breaks the cycle.</figcaption></figure>
+</section>
+
+<section id="grid">
+  <p class="eyebrow">04 · Grid diagrams</p>
+  <h2>Grid diagrams keep their layout and gain the same text version and legend.</h2>
+  <p>A text/diagram still places nodes with grid rows. It now carries the same legend and outline as a graph, and the same neighbour highlight on hover and focus.</p>
+  <figure class="diagram"><script type="text/diagram">
+payments = Payment service [hot]
+retry    = Retry queue [queue]
+psp      = Card processor [external]
+ledger   = Ledger [store]
+| payments | psp    |
+| retry    | ledger |
+payments -> psp : charge
+payments --> retry : on timeout
+payments -> ledger : append
+psp ..> payments : webhook
+</script><figcaption>The payment service is the only writer of ledger rows.</figcaption></figure>
+</section>
+
+</main></div>
+</body>
+</html>

@@ -191,22 +191,32 @@ export function layered({ nodes, edges, clusters = [], direction = 'TB' }, o = {
     settled.push(c);
   }
 
-  // Edges between the same two nodes spread 16px apart along the layer, so each keeps its own line.
+  // Edges between the same two nodes spread apart along the layer, so each keeps its own line. The step
+  // fits their labels side by side, and is 16px at least. An end stays on its node's face, so the lines
+  // fan out between the node and the label.
+  const eA = t => (lr ? t.w : t.h), eB = t => (lr ? t.h : t.w);
   const pairs = new Map(), off = new Map();
   dag.forEach(({ i, u, v }) => { const k = `${u}\n${v}`; (pairs.get(k) || pairs.set(k, []).get(k)).push(i); });
-  pairs.forEach(is => is.forEach((i, j) => off.set(i, (j - (is.length - 1) / 2) * 16)));
+  pairs.forEach(is => {
+    const step = Math.max(16, ...is.map(i => (edges[i].label ? eB(edges[i].label) + 6 : 0)));
+    is.forEach((i, j) => off.set(i, (j - (is.length - 1) / 2) * step));
+  });
 
-  // An edge label sits halfway along the edge's middle segment, in the gap between two layers. Labels
-  // that would overlap along the layer take separate rows, and a gap grows to fit its rows.
-  const eA = t => (lr ? t.w : t.h), eB = t => (lr ? t.h : t.w);
-  const tags = [], rows = L.map(() => []);
+  // An edge label sits halfway along one segment of its edge, in the gap between two layers. A long edge
+  // picks the gap that holds the fewest labels so far. Labels that would overlap along the layer take
+  // separate rows, and a gap grows to fit its rows.
+  const tags = [], rows = L.map(() => []), crowd = L.map(() => 0);
   dag.forEach(({ i }) => {
-    const c = chains.get(i), k = (c.length - 2) >> 1, lab = edges[i].label;
-    if (lab) tags.push({ i, k, r: c[k].r, b: (c[k].b + c[k + 1].b) / 2 + off.get(i), w: lab.w, h: lab.h });
+    const c = chains.get(i), lab = edges[i].label;
+    if (!lab) return;
+    let k = (c.length - 2) >> 1;
+    for (let j = 0; j + 1 < c.length; j++) if (crowd[c[j].r] < crowd[c[k].r]) k = j;
+    crowd[c[k].r]++;
+    tags.push({ i, k, r: c[k].r, b: (c[k].b + c[k + 1].b) / 2 + off.get(i), w: lab.w, h: lab.h });
   });
   for (const t of tags.sort((p, q) => p.b - q.b)) {
     const rs = rows[t.r];
-    t.row = rs.findIndex(x => x.end + 6 <= t.b - eB(t) / 2);
+    t.row = rs.findIndex(x => x.end + 6 <= t.b - eB(t) / 2 + 0.01);
     if (t.row < 0) t.row = rs.push({ end: 0, size: 0 }) - 1;
     rs[t.row].end = t.b + eB(t) / 2;
     rs[t.row].size = Math.max(rs[t.row].size, eA(t));
@@ -214,8 +224,10 @@ export function layered({ nodes, edges, clusters = [], direction = 'TB' }, o = {
   const block = rs => rs.reduce((s, x) => s + x.size + 6, -6);
 
   // 6. Positions across the layers. Each layer is as thick as its thickest node.
-  // In TB the top of a node faces the gap above its layer, so `above` widens that gap.
-  const above = r => (lr || !L[r] ? 0 : Math.max(0, ...L[r].map(n => (n.dummy ? 0 : need(n.id)))));
+  // In TB the top of a node faces the gap above its layer, so `above` widens that gap. A cluster box
+  // that starts in the layer also takes its title and padding from that gap.
+  const tops = new Set(settled.map(c => span(c).r0));
+  const above = r => (lr || !L[r] ? 0 : Math.max(0, ...L[r].map(n => (n.dummy ? 0 : need(n.id)))) + (tops.has(r) ? head + pad : 0));
   let a = above(0);
   const band = L.map((l, r) => {
     const th = Math.max(0, ...l.map(n => n.la));
@@ -245,7 +257,8 @@ export function layered({ nodes, edges, clusters = [], direction = 'TB' }, o = {
       continue;
     }
     const d = off.get(i), t = where.get(i);
-    const points = [xy(chain[0].a + chain[0].la / 2, chain[0].b + d)];
+    const face = (n, k) => n.b + Math.max(8 - n.lb / 2, Math.min(n.lb / 2 - 8, k));
+    const points = [xy(chain[0].a + chain[0].la / 2, face(chain[0], d))];
     for (let k = 0; k + 1 < chain.length; k++) {
       const n = chain[k + 1], last = k + 2 === chain.length;
       if (t?.k === k) {
@@ -256,7 +269,7 @@ export function layered({ nodes, edges, clusters = [], direction = 'TB' }, o = {
         points.push(c);
         out.label = { x: c.x - t.w / 2, y: c.y - t.h / 2, w: t.w, h: t.h };
       }
-      points.push(xy(last ? n.a - n.la / 2 : band[n.r][0], n.b + d));
+      points.push(xy(last ? n.a - n.la / 2 : band[n.r][0], last ? face(n, d) : n.b + d));
       if (!last) points.push(xy(band[n.r][1], n.b + d));
     }
     out.points = back.has(i) ? points.reverse() : points;

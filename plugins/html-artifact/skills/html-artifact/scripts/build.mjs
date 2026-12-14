@@ -15,6 +15,7 @@ import { dirname, extname, join, resolve as absolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lint, SECRETS, SECRET_FILE, outside } from './lint.mjs';
 import { renderDiagram } from './diagram.mjs';
+import { renderGraph } from './graph.mjs';
 import { bindData } from './data.mjs';
 
 const DEFAULT_DIR = process.env.HTML_ARTIFACT_COMPONENTS
@@ -115,15 +116,16 @@ function fillCode(html, root, problems, embedded) {
   });
 }
 
-// <figure class="diagram"><script type="text/diagram">…</script></figure> becomes the SVG that
+// <figure class="diagram"><script type="text/diagram"> or "text/graph"> becomes the SVG that
 // figure.diagram already styles. The caption doubles as the picture's accessible name.
+const RENDER = { diagram: renderDiagram, graph: renderGraph };
 function drawDiagrams(html, problems) {
   return html.replace(/(<figure\b[^>]*class="[^"]*\bdiagram\b[^"]*"[^>]*>)([\s\S]*?)<\/figure>/g, (whole, open, body) => {
-    const text = body.match(/<script type="text\/diagram">([\s\S]*?)<\/script>/);
+    const text = body.match(/<script type="text\/(diagram|graph)">([\s\S]*?)<\/script>/);
     if (!text) return whole;
     const caption = body.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/)?.[1].replace(/<[^>]+>/g, '').trim();
-    const drawn = renderDiagram(text[1], caption || 'Diagram');
-    problems.push(...drawn.problems.map(p => `diagram: ${p}`));
+    const drawn = RENDER[text[1]](text[2], caption || 'Diagram');
+    problems.push(...drawn.problems.map(p => `${text[1]}: ${p}`));
     return drawn.svg ? `${open}${body.replace(text[0], () => drawn.svg)}</figure>` : whole;
   });
 }

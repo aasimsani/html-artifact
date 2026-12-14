@@ -10,15 +10,16 @@
 // `..>` is a fallback. `[hot]` or `[problem]` after an edge colours it.
 //
 // renderDiagram returns the markup figure.diagram already styles, plus one line per problem. The svg
-// is null when the text can't be laid out at all.
+// is null when the text can't be laid out at all. A legend and an outline of every node and edge follow
+// the picture, so a screen reader gets the same facts. graph.mjs draws text/graph with the helpers below.
 // ponytail: every edge is one straight line between two boxes. Add orthogonal routing if readers
 // need edges that go around a box, because today the fix is to move the nodes in the grid.
 
 const NODE_W = 168, ROW_GAP = 64, PAD = 24, CHARS = 18;
 const KINDS = new Set(['hot', 'problem', 'external', 'store', 'queue']);
 const ARROWS = { '->': '', '-->': ' async', '..>': ' fallback' };
-const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const r1 = n => Math.round(n * 10) / 10;
+export const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const r1 = n => Math.round(n * 10) / 10;
 
 // The number of lines a label takes at CHARS characters a line. The estimate runs a little high,
 // so the box is never too short for its text.
@@ -32,7 +33,7 @@ const lines = s => {
   return count;
 };
 
-function parse(src, problems) {
+export function parse(src, problems) {
   const nodes = new Map(), edges = [], grid = [];
   src.split('\n').forEach((raw, i) => {
     const line = raw.trim();
@@ -79,6 +80,64 @@ const through = (p, q, b) => {
   return t0 < t1;
 };
 
+// A box's height fits its label and sublabel at CHARS characters a line.
+export const nodeHeight = n => 16 + lines(n.label) * 17 + (n.sub ? 2 + lines(n.sub) * 16 : 0) + (n.kinds.includes('store') ? 12 : 0);
+
+export function sizeProblems(nodes, edges, edgeMax) {
+  const problems = [];
+  for (const n of nodes.values()) if (n.label.length > 32) problems.push(`the label of "${n.id}" is ${n.label.length} characters. Shorten it to 32, and move the rest to the sublabel or the detail`);
+  for (const e of edges) if (e.label.length > edgeMax) problems.push(`the label on ${e.name} is ${e.label.length} characters. An arrow carries a few words, so shorten it to ${edgeMax}`);
+  return problems;
+}
+
+// An edge, and the label on its line. Both carry the ids of their two ends, so highlighting can find them.
+const ends = e => `data-from="${esc(e.from)}" data-to="${esc(e.to)}"`;
+export const edgePathTag = (e, d) => `<path class="${e.cls}" d="${d}" ${ends(e)}/>`;
+export const labelWidth = text => Math.ceil(text.length * 7.2 + 12);
+export const labelTag = (e, x, y) => `<g ${ends(e)}><g class="label"><rect x="${r1(x - labelWidth(e.label) / 2)}" y="${r1(y - 9)}" width="${labelWidth(e.label)}" height="18" rx="3"/><text x="${r1(x)}" y="${r1(y)}">${esc(e.label)}</text></g></g>`;
+
+// A node's box: a cylinder for a store, a pill for a queue, and a rounded rectangle for the rest.
+export function nodeTag(n, rx = 6) {
+  const store = n.kinds.includes('store');
+  const shape = store
+    ? `<path d="M${n.x},${n.y + 7} a${n.w / 2},7 0 0 1 ${n.w},0 v${n.h - 14} a${n.w / 2},7 0 0 1 ${-n.w},0 z M${n.x},${n.y + 7} a${n.w / 2},7 0 0 0 ${n.w},0"/>`
+    : `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.kinds.includes('queue') ? n.h / 2 : rx}"/>`;
+  const cls = ['node', ...n.kinds.filter(k => k !== 'queue')].join(' ');
+  const [fy, fh] = store ? [n.y + 12, n.h - 12] : [n.y, n.h];
+  return `<g class="${cls}" data-id="${esc(n.id)}"${n.detail ? ` data-detail="${esc(n.detail)}"` : ''}>${shape}`
+    + `<foreignObject x="${n.x}" y="${fy}" width="${n.w}" height="${fh}"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">${esc(n.label)}${n.sub ? `<small>${esc(n.sub)}</small>` : ''}</div></foreignObject></g>`;
+}
+
+// The words an edge's class stands for, such as "async" for a dashed line.
+const styles = e => e.cls.split(' ').slice(1);
+
+// The text alternative: each node, with every edge that leaves it written out as a sentence-sized line.
+export function outline(nodes, edges) {
+  const items = [...nodes.values()].map(n => {
+    const out = edges.filter(e => e.from === n.id).map(e => {
+      const note = [e.label, ...styles(e)].filter(Boolean).join(', ');
+      return `<li>${esc(n.label)} → ${esc(nodes.get(e.to).label)}${note ? ` (${esc(note)})` : ''}</li>`;
+    });
+    return `<li>${esc(n.label)}${n.sub ? ` (${esc(n.sub)})` : ''}${n.detail ? `. ${esc(n.detail)}` : ''}${out.length ? `<ul>${out.join('')}</ul>` : ''}</li>`;
+  });
+  return `<details class="alt"><summary>As text</summary><ul>${items.join('')}</ul></details>`;
+}
+
+// A legend for every line style, colour and shape that carries meaning. A diagram of plain boxes and
+// solid arrows needs none, so it gets an empty string. `extra` adds [swatch class, words] pairs.
+const LINES = [['async', 'async'], ['fallback', 'fallback'], ['hot', 'hot path'], ['problem', 'problem path']];
+const KIND_WORDS = [['hot', 'changed'], ['problem', 'broken'], ['external', 'third party'], ['store', 'data store'], ['queue', 'queue']];
+export function legend(nodes, edges, extra = []) {
+  const used = new Set(edges.flatMap(styles)), kinds = new Set([...nodes.values()].flatMap(n => n.kinds));
+  const items = [
+    ...(used.has('async') || used.has('fallback') ? [['line', 'call']] : []),
+    ...LINES.filter(([c]) => used.has(c)).map(([c, w]) => [`line ${c}`, w]),
+    ...KIND_WORDS.filter(([k]) => kinds.has(k)).map(([k, w]) => [`box ${k}`, w]),
+    ...extra,
+  ];
+  return items.length ? `<p class="legend">${items.map(([c, w]) => `<span><i class="sw ${c}"></i>${w}</span>`).join('')}</p>` : '';
+}
+
 export function renderDiagram(src, title = 'Diagram') {
   const problems = [];
   const { nodes, edges, grid } = parse(src, problems);
@@ -101,14 +160,13 @@ export function renderDiagram(src, title = 'Diagram') {
   if (gridless && nodes.size > 4) problems.push(`${nodes.size} nodes need grid rows. Place them with | a | b | rows, four columns at most`);
   else if (cols > 4) problems.push(`the grid has ${cols} columns. Use four at most and add rows, because a phone scrolls a wide diagram sideways`);
   if (nodes.size > 12) problems.push(`${nodes.size} nodes is too many to read. Keep a diagram to 12, and split the rest into a second one`);
-  for (const n of nodes.values()) if (n.label.length > 32) problems.push(`the label of "${n.id}" is ${n.label.length} characters. Shorten it to 32, and move the rest to the sublabel or the detail`);
-  for (const e of edges) if (e.label.length > 28) problems.push(`the label on ${e.name} is ${e.label.length} characters. An arrow carries a few words, so shorten it to 28`);
+  problems.push(...sizeProblems(nodes, edges, 28));
 
   // Rows are as tall as their tallest label. Two neighbouring columns sit far enough apart for the
   // longest label between them, with 22px of arrow showing on each side of it.
   const rowH = grid.map(() => 48);
   for (const n of nodes.values()) {
-    const h = 16 + lines(n.label) * 17 + (n.sub ? 2 + lines(n.sub) * 16 : 0) + (n.kinds.includes('store') ? 12 : 0);
+    const h = nodeHeight(n);
     rowH[n.row] = Math.max(rowH[n.row], h + (h % 2));
   }
   const gaps = Array.from({ length: cols - 1 }, () => 72);
@@ -127,17 +185,13 @@ export function renderDiagram(src, title = 'Diagram') {
   const H = rowY.at(-1) + rowH.at(-1) + PAD;
 
   const paths = [], labels = [];
-  const label = (text, x, y) => {
-    if (!text) return;
-    const w = Math.ceil(text.length * 7.2 + 12);
-    labels.push(`<g class="label"><rect x="${r1(x - w / 2)}" y="${r1(y - 9)}" width="${w}" height="18" rx="3"/><text x="${r1(x)}" y="${r1(y)}">${esc(text)}</text></g>`);
-  };
+  const label = (e, x, y) => { if (e.label) labels.push(labelTag(e, x, y)); };
   for (const e of edges) {
     const a = nodes.get(e.from), b = nodes.get(e.to);
     if (a === b) {
       // A loop back to the same node arcs over the top of its box.
-      paths.push(`<path class="${e.cls}" d="M${a.cx - 14},${a.y} C${a.cx - 14},${a.y - 36} ${a.cx + 14},${a.y - 36} ${a.cx + 14},${a.y}"/>`);
-      label(e.label, a.cx, a.y - 30);
+      paths.push(edgePathTag(e, `M${a.cx - 14},${a.y} C${a.cx - 14},${a.y - 36} ${a.cx + 14},${a.y - 36} ${a.cx + 14},${a.y}`));
+      label(e, a.cx, a.y - 30);
       continue;
     }
     let p = leave(a, b.cx, b.cy), q = leave(b, a.cx, a.cy);
@@ -155,22 +209,13 @@ export function renderDiagram(src, title = 'Diagram') {
     }
     const blocker = [...nodes.values()].find(n => n !== a && n !== b && through(p, q, n));
     if (blocker) problems.push(`edge ${e.name} runs through "${blocker.id}". Move the nodes in the grid rows so the two ends have a clear line`);
-    paths.push(`<path class="${e.cls}" d="M${r1(p[0])},${r1(p[1])} L${r1(q[0])},${r1(q[1])}"/>`);
-    label(e.label, (p[0] + q[0]) / 2 + out[0], (p[1] + q[1]) / 2 + out[1]);
+    paths.push(edgePathTag(e, `M${r1(p[0])},${r1(p[1])} L${r1(q[0])},${r1(q[1])}`));
+    label(e, (p[0] + q[0]) / 2 + out[0], (p[1] + q[1]) / 2 + out[1]);
   }
 
-  const boxes = [...nodes.values()].map(n => {
-    const store = n.kinds.includes('store');
-    const shape = store
-      ? `<path d="M${n.x},${n.y + 7} a${n.w / 2},7 0 0 1 ${n.w},0 v${n.h - 14} a${n.w / 2},7 0 0 1 ${-n.w},0 z M${n.x},${n.y + 7} a${n.w / 2},7 0 0 0 ${n.w},0"/>`
-      : `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.kinds.includes('queue') ? n.h / 2 : 6}"/>`;
-    const cls = ['node', ...n.kinds.filter(k => k !== 'queue')].join(' ');
-    const [fy, fh] = store ? [n.y + 12, n.h - 12] : [n.y, n.h];
-    return `<g class="${cls}"${n.detail ? ` data-detail="${esc(n.detail)}"` : ''}>${shape}`
-      + `<foreignObject x="${n.x}" y="${fy}" width="${n.w}" height="${fh}"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">${esc(n.label)}${n.sub ? `<small>${esc(n.sub)}</small>` : ''}</div></foreignObject></g>`;
-  });
+  const boxes = [...nodes.values()].map(n => nodeTag(n));
 
   const svg = `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">\n`
-    + `${[...paths, ...boxes, ...labels].join('\n')}\n</svg></div>`;
+    + `${[...paths, ...boxes, ...labels].join('\n')}\n</svg></div>${legend(nodes, edges)}${outline(nodes, edges)}`;
   return { svg, problems };
 }

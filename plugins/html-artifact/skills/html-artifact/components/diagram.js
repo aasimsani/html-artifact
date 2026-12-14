@@ -1,6 +1,6 @@
 // requires: shell
-// SVG diagram kit: arrowheads on every edge, click-to-expand node details, and a Copy SVG button
-// that inlines computed colours so the figure renders the same when pasted elsewhere.
+// SVG diagram kit: arrowheads on every edge, click-to-expand node details, neighbour highlighting, and a
+// Copy SVG button that inlines computed colours so the figure renders the same when pasted elsewhere.
 (() => {
   const HA = window.HA;
   const SVG = 'http://www.w3.org/2000/svg';
@@ -59,6 +59,28 @@
       panel.replaceChildren(title, node.dataset.detail);
       panel.hidden = false;
     };
+    // Hovering or focusing a node dims every node, edge and label it doesn't touch. Escape clears it.
+    const clear = () => {
+      svg.classList.remove('focusing');
+      svg.querySelectorAll('.near').forEach(x => x.classList.remove('near'));
+    };
+    const near = id => {
+      const ids = new Set([id]);
+      svg.querySelectorAll('[data-from]').forEach(el => {
+        const hit = el.dataset.from === id || el.dataset.to === id;
+        el.classList.toggle('near', hit);
+        if (hit) ids.add(el.dataset.from).add(el.dataset.to);
+      });
+      svg.querySelectorAll('.node[data-id]').forEach(n => n.classList.toggle('near', ids.has(n.dataset.id)));
+      svg.classList.add('focusing');
+    };
+    svg.querySelectorAll('.node[data-id]').forEach(node => {
+      node.setAttribute('tabindex', '0');
+      for (const on of ['mouseenter', 'focus']) node.addEventListener(on, () => near(node.dataset.id));
+      for (const off of ['mouseleave', 'blur']) node.addEventListener(off, clear);
+      node.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
+    });
+
     svg.querySelectorAll('.node[data-detail]').forEach(node => {
       node.setAttribute('tabindex', '0');
       node.setAttribute('role', 'button');

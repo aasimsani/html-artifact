@@ -103,3 +103,29 @@ test('a self-loop arcs over the top of its node and its label clears the other n
     }
   }
 });
+
+test('two labelled edges between the same pair spread apart, so their labels sit side by side', () => {
+  const nodes = [{ id: 'a', w: 168, h: 40 }, { id: 'b', w: 168, h: 40 }];
+  const edges = [{ from: 'a', to: 'b', label: { w: 80, h: 18 } }, { from: 'b', to: 'a', label: { w: 90, h: 18 } }];
+  for (const direction of ['TB', 'LR']) {
+    const [p, q] = layered({ nodes, edges, direction }).edges.map(e => e.label);
+    const across = direction === 'TB' ? [p.y + p.h / 2, q.y + q.h / 2] : [p.x + p.w / 2, q.x + q.w / 2];
+    assert.equal(across[0], across[1], `${direction}: both labels sit in one row`);
+    assert.ok(!overlap(p, q), `${direction}: the labels overlap`);
+  }
+});
+
+test('a long edge puts its label in its least crowded gap', () => {
+  const nodes = ['a', 'b', 'c', 'd'].map(id => ({ id, w: 120, h: 40 }));
+  const lab = { w: 100, h: 18 };
+  const edges = [{ from: 'a', to: 'b', label: lab }, { from: 'a', to: 'c', label: lab }, { from: 'b', to: 'd' }, { from: 'a', to: 'd', label: lab }];
+  const res = layered({ nodes, edges }), n = byId(res);
+  assert.ok(res.edges[3].label.y > n.b.y + n.b.h, 'the a -> d label sits in the second gap, below b');
+});
+
+test('in TB a label above a cluster stays clear of the cluster box and its title', () => {
+  const nodes = [{ id: 'a', w: 120, h: 40 }, { id: 'b', w: 120, h: 40, cluster: 'c' }, { id: 'd', w: 120, h: 40, cluster: 'c' }];
+  const edges = [{ from: 'a', to: 'b', label: { w: 80, h: 18 } }, { from: 'a', to: 'd', label: { w: 80, h: 18 } }];
+  const res = layered({ nodes, edges, clusters: [{ id: 'c', label: 'C' }] });
+  for (const e of res.edges) assert.ok(!overlap(e.label, res.clusters[0]), JSON.stringify([e.label, res.clusters[0]]));
+});
