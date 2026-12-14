@@ -1,0 +1,21 @@
+plugins/html-artifact/tests/frameworks.test.mjs
+  s_eeae96ce1e9642::t_62f5a57f27ee77 268-315
+plugins/html-artifact/skills/html-artifact/components/frameworks.css
+  s_eeae96ce1e9642::t_13e9ad9e2ac378 2,37-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "ccd7196d3c062cddab61dfe2425b46ec43cffc5f",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "unknown"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}

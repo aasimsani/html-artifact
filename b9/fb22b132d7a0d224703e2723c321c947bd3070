@@ -1,0 +1,25 @@
+plugins/html-artifact/skills/html-artifact/components/frameworks.css
+  s_eeae96ce1e9642::t_8b11dabfeb8d89 2,37-49,60
+plugins/html-artifact/skills/html-artifact/scripts/build.mjs
+  s_eeae96ce1e9642::t_858872c7ef5a12 20
+plugins/html-artifact/skills/html-artifact/scripts/frameworks.mjs
+  s_eeae96ce1e9642::t_4ae5ef85d09fa4 315-347
+plugins/html-artifact/tests/frameworks.test.mjs
+  s_eeae96ce1e9642::t_fb557187199445 3,224-267
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "b9fb22b132d7a0d224703e2723c321c947bd3070",
+  "prompts": {},
+  "sessions": {
+    "s_eeae96ce1e9642": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37022e87-33af-48e7-b016-2a94e43d3c79",
+        "model": "unknown"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
