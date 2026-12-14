@@ -1,0 +1,7 @@
+/* requires: shell */
+/* enhances: .source-note */
+/* The provenance line under every block that the build fills from a data source: the source, its row
+   count and when it ran, with the query behind a disclosure. */
+.source-note { margin: 4px 0 20px; font: 12px var(--mono); color: var(--ink-3); }
+.source-note summary { cursor: pointer; }
+.source-note pre { margin: 6px 0 0; font-size: 12px; }

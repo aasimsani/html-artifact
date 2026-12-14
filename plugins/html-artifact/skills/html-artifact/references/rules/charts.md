@@ -1,6 +1,6 @@
 # Chart rules
 
-Draw charts as inline SVG. A bar is a `<rect>`, and a line is one `<path>`. Load no chart library unless there are hundreds of points.
+When the numbers come from a data source, use `figure.chart` with `data-mark` (see `types/data.md`). The build draws it by these rules. Otherwise, draw charts as inline SVG. A bar is a `<rect>`, and a line is one `<path>`. Load no chart library unless there are hundreds of points.
 
 ## Pick the form from the data
 

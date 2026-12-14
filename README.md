@@ -46,6 +46,7 @@ Ask for "an RFC for X", "review this PR as a page", "write up the outage" or "a 
 | table | `table[data-sortable]`, `table.matrix` |
 | code | syntax colours, `pre[data-src]` filled from the repo, `pre.diff`, `div.annotated`, `table.findings`, `ol.risk` |
 | ask | `div.ask` decision blocks, `[data-if]` consequences, an "N to answer" button |
+| chart, data | `script[type="text/source"]` runs a query with the DuckDB CLI at build time. `figure.chart`, `table`, `dl.stats` and `div.explorer` bind to it with `data-source`, and each gets a provenance line |
 | testplan, explorer, erd, mindmap, variants, playground, deck, editor | interactive artifact types, each with a reference in `references/types/` |
 
 ### Gallery

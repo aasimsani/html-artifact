@@ -11,10 +11,11 @@
 // Without the meta, the page gets shell and review plus every component whose declared selectors
 // appear in its markup. A component declares them on a header line: /* enhances: .rail, [data-ask] */
 import { readFileSync, writeFileSync, existsSync, readdirSync, realpathSync } from 'node:fs';
-import { dirname, extname, isAbsolute, join, relative, resolve as absolute } from 'node:path';
+import { dirname, extname, join, resolve as absolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lint, SECRETS } from './lint.mjs';
+import { lint, SECRETS, SECRET_FILE, outside } from './lint.mjs';
 import { renderDiagram } from './diagram.mjs';
+import { bindData } from './data.mjs';
 
 const DEFAULT_DIR = process.env.HTML_ARTIFACT_COMPONENTS
   || join(dirname(fileURLToPath(import.meta.url)), '..', 'components');
@@ -80,10 +81,8 @@ const sectionTexts = html => Object.fromEntries([...html.matchAll(/<section\b[^>
 // never retypes code and the page can't drift from the repo. A built page gets shared, which is why
 // the fill refuses anything outside the root, any file named like a secrets file, and any slice that
 // holds a secret-shaped string.
-const SECRET_FILE = /(^|\/)(\.env(\.[\w.-]+)?|\.npmrc|\.netrc|\.pgpass|id_(rsa|dsa|ecdsa|ed25519)|credentials(\.\w+)?|secrets?(\.\w+)?|[^/]*\.(pem|key|p12|pfx|keystore))$/i;
 const LANG = { py: 'python', js: 'js', mjs: 'js', cjs: 'js', jsx: 'js', ts: 'ts', tsx: 'ts', sql: 'sql', sh: 'bash', bash: 'bash', zsh: 'bash' };
 const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const outside = (root, file) => { const rel = relative(root, file); return rel.startsWith('..') || isAbsolute(rel); };
 
 function fillCode(html, root, problems, embedded) {
   return html.replace(/(<pre\b[^>]*\sdata-src="([^"]+)"[^>]*>)([\s\S]*?)<\/pre>/g, (whole, open, src, body) => {
@@ -124,10 +123,11 @@ function drawDiagrams(html, problems) {
 
 // `problems` collects one line per mistake in the source, and `embedded` lists the files whose code
 // the page now holds. The page is built either way.
-export function build(html, { componentsDir = DEFAULT_DIR, root = process.cwd(), problems = [], embedded = [] } = {}) {
+export function build(html, { componentsDir = DEFAULT_DIR, root = process.cwd(), problems = [], embedded = [], sources = [] } = {}) {
   html = html.replace(/<(style|script)\b[^>]*\bdata-component="[^"]*"[^>]*>[\s\S]*?<\/\1>\n/g, '');
   problems.push(...lint(html));
   html = drawDiagrams(fillCode(html, root, problems, embedded), problems);
+  html = bindData(html, root, problems, sources);
   const meta = html.match(/<meta name="components" content="([^"]*)"/);
   const names = meta ? meta[1].split(/[\s,]+/).filter(Boolean) : detect(html, componentsDir);
   const parts = resolve(names, componentsDir);
@@ -159,11 +159,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error('usage: build.mjs page.src.html [page.html] [--verify] [--shots DIR] [--root DIR]');
     process.exit(2);
   }
-  const problems = [], embedded = [];
-  writeFileSync(out, build(readFileSync(src, 'utf8'), { root, problems, embedded }));
+  const problems = [], embedded = [], sources = [];
+  writeFileSync(out, build(readFileSync(src, 'utf8'), { root, problems, embedded, sources }));
   console.log(out);
-  // The reader should know which files' code is inside the page before they share it.
+  // The reader should know which files' code and which query results are inside the page before they share it.
   if (embedded.length) console.log(`code from: ${embedded.join(', ')}`);
+  if (sources.length) console.log(`data from: ${sources.map(s => `${s.id} (${s.rows} row${s.rows === 1 ? '' : 's'}${s.from ? `, ${s.from}` : ''})`).join(', ')}`);
   // Tell the session receiver, so any open copy of this page reloads itself.
   if (process.env.HTML_ARTIFACT_SUBMIT_URL) {
     await fetch(process.env.HTML_ARTIFACT_SUBMIT_URL.replace('/?', '/built?'), {

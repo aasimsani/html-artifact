@@ -1,0 +1,23 @@
+/* requires: shell */
+/* enhances: .chart */
+/* Charts the build draws from a data source: <figure class="chart" data-source="…" data-mark="line|area|bar|dot"
+   data-x="…" data-y="…" [data-series="…"]><figcaption>…</figcaption></figure>. The SVG keeps its natural
+   size so its text stays 12px, and a wide chart scrolls inside its own box. */
+.chart { margin: 24px 0; }
+.chart .scroll { overflow-x: auto; }
+.chart svg { display: block; max-width: none; overflow: visible; }
+.chart text { font: 12px var(--mono); fill: var(--ink-2); }
+.chart .tick { fill: var(--ink-3); }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .axis { stroke: var(--rule-strong); stroke-width: 1; }
+/* Six series at most. Each step changes lightness as well as hue, so the chart survives greyscale. */
+.chart .s0 { --c: var(--accent); }
+.chart .s1 { --c: var(--sev-high); }
+.chart .s2 { --c: var(--sev-good); }
+.chart .s3 { --c: var(--sev-q); }
+.chart .s4 { --c: var(--ink-3); }
+.chart .s5 { --c: var(--sev-crit); }
+.chart .line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; }
+.chart .area { fill: var(--c); fill-opacity: .16; stroke: none; }
+.chart .bar, .chart .dot { fill: var(--c); }
+.chart .value { fill: var(--ink); }

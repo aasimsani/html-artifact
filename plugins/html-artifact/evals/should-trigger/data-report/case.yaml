@@ -1,0 +1,11 @@
+schema_version: "1.0"
+name: data-report
+description: A metrics write-up from a CSV on disk. The page should declare a data source and bind a chart to it, rather than copy the numbers by hand.
+tags: [trigger, data]
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill]
+  scaffold_script: scaffold.sh
+  prompt: |
+    Write up last week's checkout revenue for the growth team from data/orders.csv. Save it as report_checkout.html. Show the daily trend for each region and the weekly totals.
