@@ -68,6 +68,7 @@ Pick the simplest component that shows the information's shape.
 | a talk | `body.deck` with `section.slide` |
 | a verdict, warning or key insight | `aside.callout` with a `data-tone` |
 | how sure a claim is | `span.claim data-evidence="verified\|inferred\|guess"` |
+| anything the rows above don't cover | the scenario dictionary, `references/visualizations.md`: over 300 scenarios mapped to a component |
 | anything else | two or three short sentences |
 
 ## Refinement pass
@@ -165,4 +166,5 @@ Optional metas:
 | `references/types/editor.md` | Throwaway triage, reorder or labelling tool |
 | `references/rules/diagrams.md` | Drawing any diagram |
 | `references/rules/charts.md` | Drawing any chart |
+| `references/visualizations.md` | Unsure which visual fits: scenarios from analytics, data, infrastructure, code, APIs, ops, security, product and strategy, each mapped to a component |
 | `references/rules/writing.md` | Every page: conciseness, lists, sources, secrets |
