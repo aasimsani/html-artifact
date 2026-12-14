@@ -7,7 +7,8 @@
 //
 // A node is `id = Label / sublabel [kinds] # detail`. A `| a | b | . |` row places nodes on a grid, and
 // `.` leaves a cell empty. An edge is `a -> b : label`, where `->` is a call, `-->` is asynchronous and
-// `..>` is a fallback. `[hot]` or `[problem]` after an edge colours it.
+// `..>` is a fallback. `[hot]` or `[problem]` after an edge colours it. A zone is
+// `zone id = Label / sublabel [boundary|external] { ids }`, a frame around the nodes and zones it lists.
 //
 // renderDiagram returns the markup figure.diagram already styles, plus one line per problem. The svg
 // is null when the text can't be laid out at all. A legend and an outline of every node and edge follow
@@ -16,6 +17,9 @@
 // need edges that go around a box, because today the fix is to move the nodes in the grid.
 
 const NODE_W = 168, ROW_GAP = 64, PAD = 24, CHARS = 18;
+// A zone frame pads its children by ZP, and its top band of ZL holds the label.
+const ZP = 12, ZL = 22;
+const ZKINDS = new Set(['boundary', 'external']);
 const KINDS = new Set(['hot', 'problem', 'external', 'store', 'queue']);
 const ARROWS = { '->': '', '-->': ' async', '..>': ' fallback' };
 export const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -34,13 +38,19 @@ const lines = s => {
 };
 
 export function parse(src, problems) {
-  const nodes = new Map(), edges = [], grid = [];
+  const nodes = new Map(), edges = [], grid = [], zones = new Map();
   src.split('\n').forEach((raw, i) => {
     const line = raw.trim();
     const at = `line ${i + 1}`;
     let m;
     if (!line || line.startsWith('#')) return;
-    if (line.startsWith('|')) {
+    if ((m = line.match(/^zone\s+([\w-]+)\s*=\s*(.+?)\s*(?:\[([^\]]*)\])?\s*\{([^}]*)\}$/))) {
+      const [label, sub = ''] = m[2].split(/\s+\/\s+/).map(s => s.trim());
+      const kinds = (m[3] || '').split(/\s+/).filter(Boolean);
+      for (const k of kinds) if (!ZKINDS.has(k)) problems.push(`${at}: [${k}] is not a zone kind. Use ${[...ZKINDS].join(', ')}`);
+      if (zones.has(m[1])) problems.push(`${at}: zone "${m[1]}" is defined twice`);
+      zones.set(m[1], { id: m[1], label, sub, kinds, members: m[4].trim().split(/\s+/).filter(Boolean) });
+    } else if (line.startsWith('|')) {
       grid.push(line.replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
     } else if ((m = line.match(/^([\w-]+)\s+(-->|\.\.>|->)\s+([\w-]+)(?:\s*:\s*(.*?))?(?:\s*\[(hot|problem)\])?$/))) {
       edges.push({ from: m[1], to: m[3], cls: `edge${ARROWS[m[2]]}${m[5] ? ` ${m[5]}` : ''}`, label: (m[4] || '').trim(), name: `${m[1]} -> ${m[3]}` });
@@ -58,7 +68,7 @@ export function parse(src, problems) {
       problems.push(`${at}: "${line}" is not a node, an edge or a grid row`);
     }
   });
-  return { nodes, edges, grid };
+  return { nodes, edges, grid, zones };
 }
 
 // The point where the line from a box's centre toward (tx, ty) leaves the box.
@@ -68,17 +78,18 @@ const leave = (b, tx, ty) => {
   return [b.cx + dx * t, b.cy + dy * t];
 };
 
-// Whether the segment p→q passes through box b.
-const through = (p, q, b) => {
+// The part [t0, t1] of the segment p→q that lies inside box b, or null when the segment misses it.
+const clip = (p, q, b) => {
   let t0 = 0, t1 = 1;
   for (const [s, d, lo, hi] of [[p[0], q[0] - p[0], b.x, b.x + b.w], [p[1], q[1] - p[1], b.y, b.y + b.h]]) {
-    if (d === 0) { if (s <= lo || s >= hi) return false; continue; }
+    if (d === 0) { if (s <= lo || s >= hi) return null; continue; }
     const a = (lo - s) / d, c = (hi - s) / d;
     t0 = Math.max(t0, Math.min(a, c));
     t1 = Math.min(t1, Math.max(a, c));
   }
-  return t0 < t1;
+  return t0 < t1 ? [t0, t1] : null;
 };
+const through = (p, q, b) => !!clip(p, q, b);
 
 // A box's height fits its label and sublabel at CHARS characters a line.
 export const nodeHeight = n => 16 + lines(n.label) * 17 + (n.sub ? 2 + lines(n.sub) * 16 : 0) + (n.kinds.includes('store') ? 12 : 0);
@@ -140,7 +151,7 @@ export function legend(nodes, edges, extra = []) {
 
 export function renderDiagram(src, title = 'Diagram') {
   const problems = [];
-  const { nodes, edges, grid } = parse(src, problems);
+  const { nodes, edges, grid, zones } = parse(src, problems);
   if (!nodes.size) problems.push('the diagram has no nodes');
 
   const gridless = !grid.length;
@@ -155,12 +166,15 @@ export function renderDiagram(src, title = 'Diagram') {
   for (const n of nodes.values()) if (n.row === undefined) problems.push(`node "${n.id}" is missing from the grid rows`);
   for (const e of edges) for (const id of [e.from, e.to]) if (!nodes.has(id)) problems.push(`edge ${e.name} names "${id}", which is not a node`);
   if (problems.length) return { svg: null, problems };
+  const zs = placeZones(nodes, zones, problems);
+  if (problems.length) return { svg: null, problems };
 
   const cols = Math.max(...grid.map(row => row.length));
   if (gridless && nodes.size > 4) problems.push(`${nodes.size} nodes need grid rows. Place them with | a | b | rows, four columns at most`);
   else if (cols > 4) problems.push(`the grid has ${cols} columns. Use four at most and add rows, because a phone scrolls a wide diagram sideways`);
   if (nodes.size > 12) problems.push(`${nodes.size} nodes is too many to read. Keep a diagram to 12, and split the rest into a second one`);
   problems.push(...sizeProblems(nodes, edges, 28));
+  for (const z of zs) if (z.depth >= 3) problems.push(`zone "${z.id}" is nested ${z.depth + 1} levels deep. Nest three at most, and draw the inner zones as a second diagram`);
 
   // Rows are as tall as their tallest label. Two neighbouring columns sit far enough apart for the
   // longest label between them, with 22px of arrow showing on each side of it.
@@ -174,17 +188,30 @@ export function renderDiagram(src, title = 'Diagram') {
     const [i, j] = [nodes.get(e.from).col, nodes.get(e.to).col].sort((x, y) => x - y);
     if (j - i === 1) gaps[i] = Math.max(gaps[i], Math.ceil(e.label.length * 7.2 + 56));
   }
-  const colX = c => PAD + c * NODE_W + gaps.slice(0, c).reduce((a, b) => a + b, 0);
-  const top = PAD + (edges.some(e => e.from === e.to && nodes.get(e.from).row === 0) ? 32 : 0);
-  const rowY = rowH.map((_, r) => top + rowH.slice(0, r).reduce((a, b) => a + b, 0) + r * ROW_GAP);
+  // Every zone border that runs down a gap needs ZP of room, and every zone top needs ZP + ZL for its label.
+  const count = f => zs.filter(f).length;
+  gaps.forEach((g, c) => { gaps[c] = Math.max(g, 40 + ZP * (count(z => z.c1 === c) + count(z => z.c0 === c + 1))); });
+  const rowGaps = rowH.slice(1).map((_, r) => Math.max(ROW_GAP, 32 + ZP * count(z => z.r1 === r) + (ZP + ZL) * count(z => z.r0 === r + 1)));
+  const left = PAD + ZP * count(z => z.c0 === 0);
+  const colX = c => left + c * NODE_W + gaps.slice(0, c).reduce((a, b) => a + b, 0);
+  const top = PAD + (ZP + ZL) * count(z => z.r0 === 0) + (edges.some(e => e.from === e.to && nodes.get(e.from).row === 0) ? 32 : 0);
+  const rowY = rowH.map((_, r) => top + rowH.slice(0, r).reduce((a, b) => a + b, 0) + rowGaps.slice(0, r).reduce((a, b) => a + b, 0));
   for (const n of nodes.values()) {
     Object.assign(n, { x: colX(n.col), y: rowY[n.row], w: NODE_W, h: rowH[n.row] });
     Object.assign(n, { cx: n.x + n.w / 2, cy: n.y + n.h / 2 });
   }
-  const W = colX(cols - 1) + NODE_W + PAD;
-  const H = rowY.at(-1) + rowH.at(-1) + PAD;
+  const W = colX(cols - 1) + NODE_W + PAD + ZP * count(z => z.c1 === cols - 1);
+  const H = rowY.at(-1) + rowH.at(-1) + PAD + ZP * count(z => z.r1 === rowH.length - 1);
+  // A zone's frame is the bounding box of its children plus padding, so the deepest zones are sized first.
+  for (const z of [...zs].sort((a, b) => b.depth - a.depth)) {
+    const kids = z.members.map(id => nodes.get(id) || zones.get(id));
+    const x0 = Math.min(...kids.map(k => k.x)) - ZP, y0 = Math.min(...kids.map(k => k.y)) - ZP - ZL;
+    const x1 = Math.max(...kids.map(k => k.x + k.w)) + ZP, y1 = Math.max(...kids.map(k => k.y + k.h)) + ZP;
+    Object.assign(z, { x: x0, y: y0, w: x1 - x0, h: y1 - y0, text: z.sub ? `${z.label} · ${z.sub}` : z.label });
+    if (z.text.length * 7.2 + 2 * ZP > z.w) problems.push(`the label of zone "${z.id}" is wider than the zone. Shorten it`);
+  }
 
-  const paths = [], labels = [];
+  const paths = [], labels = [], segs = [];
   const label = (e, x, y) => { if (e.label) labels.push(labelTag(e, x, y)); };
   for (const e of edges) {
     const a = nodes.get(e.from), b = nodes.get(e.to);
@@ -209,13 +236,95 @@ export function renderDiagram(src, title = 'Diagram') {
     }
     const blocker = [...nodes.values()].find(n => n !== a && n !== b && through(p, q, n));
     if (blocker) problems.push(`edge ${e.name} runs through "${blocker.id}". Move the nodes in the grid rows so the two ends have a clear line`);
+    const crossed = zs.find(z => !z.nodes.includes(a) && !z.nodes.includes(b) && through(p, q, z));
+    if (crossed) problems.push(`edge ${e.name} crosses zone "${crossed.id}", which holds neither end. Move the nodes so the line goes around it`);
     paths.push(edgePathTag(e, `M${r1(p[0])},${r1(p[1])} L${r1(q[0])},${r1(q[1])}`));
-    label(e, (p[0] + q[0]) / 2 + out[0], (p[1] + q[1]) / 2 + out[1]);
+    segs.push([p, q]);
+    // The label sits in the middle of the longest stretch of the edge that no zone label band covers.
+    const cuts = zs.map(z => clip(p, q, { x: z.x, y: z.y, w: z.w, h: ZP + ZL })).filter(Boolean).sort((u, v) => u[0] - v[0]);
+    let best = [0, 0], at = 0;
+    for (const [c0, c1] of [...cuts, [1, 1]]) { if (c0 - at > best[1] - best[0]) best = [at, c0]; at = Math.max(at, c1); }
+    const t = (best[0] + best[1]) / 2;
+    label(e, p[0] + (q[0] - p[0]) * t + out[0], p[1] + (q[1] - p[1]) * t + out[1]);
   }
 
   const boxes = [...nodes.values()].map(n => nodeTag(n));
 
+  // A zone label sits top-left, or top-right when an edge crosses the top-left spot. Zones paint over
+  // the edges, so an edge that still crosses a label passes under its text.
+  const frames = [...zs].sort((a, b) => a.depth - b.depth).map(z => {
+    const w = z.text.length * 7.2, hit = x => segs.some(([p, q]) => clip(p, q, { x, y: z.y + 8, w, h: 16 }));
+    const right = hit(z.x + ZP) && !hit(z.x + z.w - ZP - w);
+    return `<g class="${['zone', ...z.kinds].join(' ')}" data-zone="${z.id}"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="${z.kinds.includes('boundary') ? 10 : 4}"/>`
+      + `<text x="${right ? z.x + z.w - ZP : z.x + ZP}" y="${z.y + 16}"${right ? ' text-anchor="end"' : ''}>${esc(z.text)}</text></g>`;
+  });
   const svg = `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">\n`
-    + `${[...paths, ...boxes, ...labels].join('\n')}\n</svg></div>${legend(nodes, edges)}${outline(nodes, edges)}`;
-  return { svg, problems };
+    + `${[...paths, ...frames, ...boxes, ...labels].join('\n')}\n</svg></div>${legend(nodes, edges)}${zs.length ? zoneText(nodes, zs, edges) : outline(nodes, edges)}`;
+  return { svg, problems, layout: { nodes: [...nodes.values()], zones: zs } };
+}
+
+// Resolve the zone tree and give each zone the block of grid cells its nodes span, at any depth.
+// Each node and zone sits in at most one zone, so the zones form a tree.
+function placeZones(nodes, zones, problems) {
+  const parent = new Map();
+  for (const z of zones.values()) for (const id of z.members) {
+    if (!nodes.has(id) && !zones.has(id)) problems.push(`zone "${z.id}" lists "${id}", which is not a node or a zone`);
+    else if (parent.has(id)) problems.push(`"${id}" is in both zone "${parent.get(id)}" and zone "${z.id}". Put it in one, and nest the zones instead`);
+    else parent.set(id, z.id);
+  }
+  const ancestors = id => {
+    const out = [];
+    for (let p = parent.get(id); p; p = parent.get(p)) {
+      if (out.includes(p)) { problems.push(`zone "${p}" contains itself`); break; }
+      out.push(p);
+    }
+    return out;
+  };
+  const zs = [...zones.values()];
+  for (const z of zs) if (!problems.length) ancestors(z.id);
+  if (problems.length) return zs;
+  for (const z of zs) {
+    z.nodes = [...nodes.values()].filter(n => ancestors(n.id).includes(z.id));
+    if (!z.nodes.length) { problems.push(`zone "${z.id}" holds no node`); continue; }
+    z.r0 = Math.min(...z.nodes.map(n => n.row)); z.r1 = Math.max(...z.nodes.map(n => n.row));
+    z.c0 = Math.min(...z.nodes.map(n => n.col)); z.c1 = Math.max(...z.nodes.map(n => n.col));
+    z.depth = ancestors(z.id).length;
+  }
+  if (problems.length) return zs;
+  // A zone is the rectangle of grid cells its nodes span, so any other node in that rectangle would be drawn inside it.
+  for (const z of zs) for (const n of nodes.values()) {
+    if (n.row >= z.r0 && n.row <= z.r1 && n.col >= z.c0 && n.col <= z.c1 && !z.nodes.includes(n))
+      problems.push(`zone "${z.id}" spans rows ${z.r0 + 1}-${z.r1 + 1} and columns ${z.c0 + 1}-${z.c1 + 1}, which takes in "${n.id}". Move "${n.id}" out of that block or add it to the zone`);
+  }
+  for (const a of zs) for (const b of zs) {
+    if (a.id < b.id && !ancestors(a.id).includes(b.id) && !ancestors(b.id).includes(a.id)
+      && a.r0 <= b.r1 && b.r0 <= a.r1 && a.c0 <= b.c1 && b.c0 <= a.c1) problems.push(`zones "${a.id}" and "${b.id}" overlap in the grid. Give them separate rows or columns`);
+  }
+  return zs;
+}
+
+const ZONE_NAMES = { boundary: 'Trust boundary', external: 'External', '': 'Zone' };
+
+// A zoned diagram ends with a legend for its frame styles, when any style beyond a plain zone carries
+// meaning, and with a text alternative that outlines the nodes by zone and then lists the flows.
+function zoneText(nodes, zs, edges) {
+  if (!zs.length) return '';
+  const styles = Object.keys(ZONE_NAMES).filter(k => zs.some(z => (z.kinds.find(x => ZONE_NAMES[x]) || '') === k));
+  const legend = styles.some(Boolean) ? `<div class="legend">${styles.map(k => `<span><svg width="28" height="14" aria-hidden="true">`
+    + `<g class="${k ? `zone ${k}` : 'zone'}"><rect x="1" y="1" width="26" height="12" rx="3"/></g></svg>${ZONE_NAMES[k]}</span>`).join('')}</div>` : '';
+  const ns = [...nodes.values()];
+  const name = n => esc(ns.some(o => o !== n && o.label === n.label) ? `${n.label} (${n.id})` : n.label);
+  const zones = new Map(zs.map(z => [z.id, z]));
+  const inZone = new Map(zs.flatMap(z => z.members.map(m => [m, z.id])));
+  const item = id => {
+    const z = zones.get(id), n = nodes.get(id);
+    if (n) return `<li>${name(n)}${n.sub ? ` · ${esc(n.sub)}` : ''}</li>`;
+    const kind = z.kinds.includes('boundary') ? ' (trust boundary)' : z.kinds.includes('external') ? ' (external)' : '';
+    return `<li>${esc(z.text)}${kind}<ul>${z.members.map(item).join('')}</ul></li>`;
+  };
+  // Each node at the top level brings in its outermost zone the first time one of its members appears.
+  const root = id => { while (inZone.has(id)) id = inZone.get(id); return id; };
+  const tops = [...new Set(ns.map(n => root(n.id)))];
+  const flows = edges.map(e => `<li>${name(nodes.get(e.from))} → ${name(nodes.get(e.to))}${e.label ? `: ${esc(e.label)}` : ''}</li>`).join('');
+  return `${legend}<details class="alt"><summary>As text</summary><ul>${tops.map(item).join('')}</ul>${flows ? `<p>Flows</p><ul>${flows}</ul>` : ''}</details>`;
 }

@@ -4,7 +4,7 @@
 (() => {
   const HA = window.HA;
   const SVG = 'http://www.w3.org/2000/svg';
-  const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'dominant-baseline', 'opacity'];
+  const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'dominant-baseline', 'opacity', 'paint-order'];
 
   // Clone an SVG with its computed paint inlined as attributes, and with no classes left to depend on.
   const serialize = svg => {
