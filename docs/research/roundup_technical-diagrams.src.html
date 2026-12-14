@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="roundup-technical-diagrams">
+<title>Technical diagrams for html-artifact — research roundup</title>
+<style>
+  .glyphs text { font: 12px var(--mono); fill: var(--ink-2); }
+  .glyphs .ln { stroke: var(--ink-3); stroke-width: 1.5; fill: none; }
+  .glyphs .ring { stroke: var(--ink-3); stroke-width: 1.5; fill: var(--bg); }
+  .glyphs .box { stroke: var(--rule-strong); fill: var(--bg-elev); }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Research roundup · html-artifact · 2026-12-14</p>
+  <h1>Build one automatic layered layout first. That one file unlocks lineage, call graphs, state machines and the atlas slice, and the ERD, sequence, network and chart families build on it.</h1>
+  <p class="lede">Twelve research agents ran three rounds and prototyped the risky parts. The third round mostly repeated the first two, so the research stopped there. A hand-written layout of about 190 lines drew fewer edge crossings than dagre on all three test graphs. Mermaid draws worse ERDs and sequence diagrams than our own renderers would. The four choices at the top of section 01 set the build order, and nothing gets built until you pick.</p>
+  <details><summary>Why</summary>
+    <blockquote>what I want is more components in general like more ways to represent information e.g. ishikawa diagrams, or cynefine workflows and so on. Look at untools.co for inspiration. I want to super power the artifact.</blockquote>
+    <blockquote>e.g. ERDs and EER diagrams for data then network diagrams and then call diagrams and stuff like embedding /atlas into our artifacts etc.</blockquote>
+  </details>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<section id="answer">
+  <p class="eyebrow">01 · Answer</p>
+  <h2>Four shared foundations carry fourteen new components, so the build order follows the foundations.</h2>
+
+  <table>
+    <thead><tr><th>Foundation</th><th>What it is</th><th>Components it unlocks</th><th class="num">Size</th></tr></thead>
+    <tbody>
+      <tr><td><b>Layered layout</b></td><td>One plain <code>.mjs</code> file that places nodes in layers automatically, with no grid rows to write</td><td>State machines, dbt lineage, call graphs, atlas slice, ERD placement, Kafka topology</td><td class="num">~250 lines</td></tr>
+      <tr><td><b>Field-row card</b></td><td>The ERD's entity table, extended with nested rows and type badges</td><td>ERD with crow's foot and EER, document collections, event schemas, data contracts</td><td class="num">extends erd.js</td></tr>
+      <tr><td><b>Chart overlays</b></td><td>Reference lines, numbered event markers and shaded bands on <code>figure.chart</code></td><td>Incident and deploy markers, percentile fans, SLO burn-down, capacity headroom, ECDF</td><td class="num">extends chart.mjs</td></tr>
+      <tr><td><b>Text alternative</b></td><td>A list or table the build generates from the same parsed data, shown on phones and to screen readers</td><td>Every diagram above, plus Ishikawa and Cynefin, whose geometry can't reflow at 375px</td><td class="num">per renderer</td></tr>
+    </tbody>
+  </table>
+
+  <p>The four choices below set what the stack builds and which engine draws it. Each default is the recommendation.</p>
+
+  <div class="ask" data-id="scope" data-default="stack">
+    <p><b>What should the first stack build?</b></p>
+    <label><input type="radio" name="scope" value="stack"> The foundations, then every family as a stack of eight PRs, in the order in section 02</label>
+    <label><input type="radio" name="scope" value="named"> Only the families you named: ERD/EER, network, calls and atlas</label>
+    <label><input type="radio" name="scope" value="frameworks"> The thinking frameworks first: Ishikawa, Cynefin, the 2x2 and the typed tree</label>
+  </div>
+  <p data-if="scope=named">Then the chart overlays and the frameworks wait for a later stack, and PRs 6 to 8 drop out of section 02.</p>
+  <p data-if="scope=frameworks">Then the frameworks ship first. They need no layered layout, so PR 1 still comes before the diagram families but after the frameworks.</p>
+
+  <div class="ask" data-id="layout" data-default="own">
+    <p><b>Which layout engine should the layered layout use?</b></p>
+    <label><input type="radio" name="layout" value="own"> Our own file, with dagre kept as a fallback if nested clusters become important</label>
+    <label><input type="radio" name="layout" value="dagre"> Vendor dagre 3.1.5 (MIT, 17.6 KB gzipped)</label>
+    <label><input type="radio" name="layout" value="elk"> elkjs from a CDN in the build browser (EPL-2.0, about 509 KB gzipped)</label>
+  </div>
+  <p data-if="layout=dagre">Then the plugin gains its first vendored library. dagre drew 95 crossings on the 40-node lineage graph, where our file drew 46.</p>
+  <p data-if="layout=elk">Then every build that draws a graph needs network access, and the plugin takes on a second licence.</p>
+
+  <div class="ask" data-id="atlas" data-default="slice">
+    <p><b>How should a page embed an atlas map?</b></p>
+    <label><input type="radio" name="atlas" value="slice"> A static slice of 10 to 25 groups drawn by our renderer, with a link to the full atlas</label>
+    <label><input type="radio" name="atlas" value="both"> The static slice by default, plus an optional trimmed live viewer in a sandboxed iframe</label>
+    <label><input type="radio" name="atlas" value="embed"> The trimmed live viewer only</label>
+  </div>
+  <p data-if="atlas!=slice">Then the page carries about 175 KB for the viewer and its data, and it still loads elkjs from a CDN. The viewer's MIT notice has to travel with the page.</p>
+
+  <div class="ask" data-id="mermaid" data-default="later">
+    <p><b>Should pages accept Mermaid source?</b></p>
+    <label><input type="radio" name="mermaid" value="later"> Not in this stack. Revisit once our renderers exist</label>
+    <label><input type="radio" name="mermaid" value="fallback"> Yes, as an optional block for types we don't draw (gantt, gitGraph, C4), rendered and sanitised at build time</label>
+  </div>
+  <p data-if="mermaid=fallback">Then the build browser downloads 5.7 MB of Mermaid for any page that uses it, and each diagram renders twice so dark mode works.</p>
+</section>
+
+<section id="order">
+  <p class="eyebrow">02 · Build order</p>
+  <h2>Eight PRs, each on top of the last, with the foundations in the first two.</h2>
+  <ol class="ranked">
+    <li><label><input type="checkbox"> <b>Layered layout and graph diagrams.</b> <code>layout.mjs</code>, a <code>text/graph</code> block with no grid rows, the cluster-overlap fix, state machines, and the accessibility baseline for every diagram.</label><small>The accessibility baseline gives each diagram an image role with a title and description, a generated text alternative, and print CSS.</small></li>
+    <li><label><input type="checkbox"> <b>ERD upgrade.</b> Crow's-foot ends, EER subtypes, a schema source that introspects a database into an ERD, and layered placement.</label><small>It also adds document collections and the schema version diff, which reuse the same card.</small></li>
+    <li><label><input type="checkbox"> <b>Sequence diagrams.</b> A <code>text/sequence</code> block with activations, frames, notes and numbered messages.</label><small>The agents wrote and checked the layout algorithm, but no renderer exists yet.</small></li>
+    <li><label><input type="checkbox"> <b>Network zones.</b> <code>zone</code> lines in <code>text/diagram</code>, trust boundaries and CIDR sublabels.</label><small>A prototype already renders the AWS and Kubernetes examples.</small></li>
+    <li><label><input type="checkbox"> <b>Code maps.</b> A call graph from CodeGraph, dbt lineage, and <code>figure.atlas</code> with <code>data-changed</code>.</label><small>All three feed the layered layout from PR 1.</small></li>
+    <li><label><input type="checkbox"> <b>Chart overlays and heatmaps.</b> Reference lines, event markers and bands, plus a <code>heat</code> mark.</label><small>One extension covers six ops charts.</small></li>
+    <li><label><input type="checkbox"> <b>Thinking frameworks.</b> Ishikawa, Cynefin, a generic 2x2 and typed levels on <code>ul.mindmap</code>.</label><small>These are the two frameworks you named, plus the two generic shapes that cover most of untools.</small></li>
+    <li><label><input type="checkbox"> <b>Performance views.</b> Flame graphs and icicles from folded stacks, and trace waterfalls from OTLP or Jaeger JSON with the critical path marked.</label><small>A prototype reproduces the critical-path algorithm from Jaeger UI.</small></li>
+  </ol>
+</section>
+
+<section id="layout">
+  <p class="eyebrow">03 · Layered layout</p>
+  <h2>A 187-line prototype beat dagre on crossings and speed, and its one gap is cluster boxes that can overlap.</h2>
+  <table>
+    <thead><tr><th>Graph</th><th class="num">Nodes / edges</th><th class="num">Crossings, ours</th><th class="num">Crossings, dagre</th><th class="num">ms, ours</th><th class="num">ms, dagre</th></tr></thead>
+    <tbody>
+      <tr><td>DAG, top to bottom</td><td class="num">12 / 20</td><td class="num">1</td><td class="num">2</td><td class="num">2.1</td><td class="num">5.6</td></tr>
+      <tr><td>dbt-like lineage, left to right</td><td class="num">40 / 53</td><td class="num">46</td><td class="num">95</td><td class="num">1.6</td><td class="num">6.5</td></tr>
+      <tr><td>3 clusters and a cycle</td><td class="num">25 / 32</td><td class="num">3</td><td class="num">4</td><td class="num">1.0</td><td class="num">8.6</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>The prototype breaks cycles by reversing DFS back edges and draws those edges red and dashed. It then assigns layers by longest path, inserts dummy nodes for long edges, and runs 12 barycenter sweeps that keep each cluster contiguous. Finally it averages x positions toward neighbours and routes edges as splines or orthogonal steps.</li>
+    <li>The ERD agent built the same FK-depth layering on its own. On 15 tables, 4 sweeps cut adjacent-layer crossings from 8 to 1.</li>
+    <li>The prototype lacks four things. Nested clusters, edge labels, self-loops and separate lanes for orthogonal edges that share a gap all still need code. Two of three cluster boxes overlapped on the third graph, and the fix is about 40 to 80 lines.</li>
+    <li>The 40-node graph is random and dense. Nobody has run the layout on a real dbt manifest, so <span class="claim" data-evidence="inferred">real lineage should cross less</span>.</li>
+  </ul>
+</section>
+
+<section id="data">
+  <p class="eyebrow">04 · Data diagrams</p>
+  <h2>The ERD gains crow's-foot ends derived from the schema, and DuckDB can read foreign keys from SQLite and DuckDB files today.</h2>
+  <figure class="diagram">
+    <svg class="glyphs" viewBox="0 0 520 200" role="img" aria-label="The four crow's-foot ends">
+      <rect class="box" x="400" y="12" width="100" height="176" rx="4"/>
+      <text x="450" y="104" text-anchor="middle">entity</text>
+      <text x="16" y="34">exactly one  ||</text>
+      <path class="ln" d="M150,30 H400 M393,23 V37 M388,23 V37"/>
+      <text x="16" y="79">zero or one  o|</text>
+      <path class="ln" d="M150,75 H378 M393,68 V82 M388,75 H400"/>
+      <circle class="ring" cx="383" cy="75" r="5"/>
+      <text x="16" y="124">one or many  |{</text>
+      <path class="ln" d="M150,120 H400 M400,113 L386,120 L400,127 M381,113 V127"/>
+      <text x="16" y="169">zero or many o{</text>
+      <path class="ln" d="M150,165 H371 M381,165 H400 M400,158 L386,165 L400,172"/>
+      <circle class="ring" cx="376" cy="165" r="5"/>
+    </svg>
+    <figcaption>Each end sits within 29px of the entity outline, so four relationships on one side stay legible.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Ends from the schema.</b> A NOT NULL foreign key gets <code>||</code> at the parent, and a nullable one gets <code>o|</code>. At the child end, a unique key gets <code>o|</code> and any other key gets <code>o{</code>. Only the author can say "at least one child", through <code>data-card</code>.</li>
+    <li><b>EER subtypes.</b> The supertype carries <code>data-subtypes</code>, <code>data-split="disjoint total"</code> and an optional <code>data-by</code> discriminator. The build draws the textbook circle with d or o, and a double line when the split is total.</li>
+    <li><b>Introspection.</b> SQLite foreign keys come through <code>sqlite_query</code> and <code>pragma_foreign_key_list</code>, composite keys included. DuckDB files expose them in <code>duckdb_constraints()</code>. The Postgres and MySQL scanners drop foreign keys, so those need a pass-through query that <span class="claim" data-evidence="guess">nobody has run against a live server yet</span>.</li>
+    <li><b>Beyond tables.</b> Document collections reuse the card with indented subdocument rows, solid edges for embedding and dashed edges for references. Event schemas get a field-by-version table with added, removed and changed badges. A dbt manifest gives lineage edges directly through <code>parent_map</code>.</li>
+  </ul>
+</section>
+
+<section id="network">
+  <p class="eyebrow">05 · Network diagrams</p>
+  <h2>Zones are one line each over the existing grid, and the toolkit ships no vendor icons.</h2>
+  <pre><code>zone vpc    = VPC us-east-1 / 10.0.0.0/16 { alb az-a az-b }
+zone az-a   = AZ us-east-1a { priv-a data-a }
+zone priv-a = App / 10.0.11.0/24 { web-a app-a }
+zone dmz    = Internet edge [boundary] { lb }</code></pre>
+  <ul>
+    <li>The prototype sizes each grid gap by counting the zone borders that fall in it, then draws zones from the deepest outward. Its assertions found no member outside its zone and no overlapping siblings.</li>
+    <li>The validator rejects zones that interleave in one row. This makes AZs columns and tiers rows, which matches the AWS deck's own pictures.</li>
+    <li><code>[boundary]</code> draws a dashed trust boundary in the crit tone, following OWASP Threat Dragon. <code>[external]</code> draws a dashed neutral zone. Every flow that crosses a boundary should carry a protocol and port label, as the Azure guide asks.</li>
+    <li>AWS licenses its icons under CC BY-ND 2.0 through awslabs, which forbids recolouring them for dark mode. Azure and Google grant narrower use. Text labels and the existing shapes avoid the question, and <span class="claim" data-evidence="inferred">none of this is legal advice</span>.</li>
+  </ul>
+</section>
+
+<section id="calls">
+  <p class="eyebrow">06 · Call diagrams</p>
+  <h2>Sequence diagrams need a new renderer, while call graphs, flame graphs and trace waterfalls need only a parser and the shared layout.</h2>
+  <pre><code>user = Browser [actor]
+app  = Web app
+idp  = Auth server [external]
+user -> app : GET /callback?code&amp;state
+app -> idp : POST /token code + verifier
+alt verifier ok
+  idp ..> app : access + refresh token
+else bad code
+  idp ..> app : 400 invalid_grant
+end</code></pre>
+  <ul>
+    <li><b>Sequence.</b> <code>-></code> is a call that opens an activation, <code>--></code> is async, and <code>..></code> is a reply that closes one. Frames are <code>alt</code>, <code>opt</code>, <code>loop</code> and <code>par</code>. Messages are always numbered. The reply arrow reuses the dotted "fallback" style from <code>text/diagram</code>, so its meaning differs between the two blocks.</li>
+    <li><b>Call graph.</b> <code>codegraph callees -j</code> returns ids, kinds, call-site lines and confidence. It has no depth flag and accepts names only, so the build walks breadth-first with <code>name -f filePath</code>. Each call returns at most 20 callees unless the build passes <code>-l</code>.</li>
+    <li><b>Flame graph.</b> Folded stacks and speedscope JSON parse into a prefix tree. Every rect carries a <code>&lt;title&gt;</code>, so hover works without JS. pprof needs a protobuf decoder and waits until someone asks.</li>
+    <li><b>Trace waterfall.</b> OTLP times are nanosecond strings that need <code>BigInt</code>. A darker 4px strip marks the critical path on each bar.</li>
+  </ul>
+</section>
+
+<section id="atlas">
+  <p class="eyebrow">07 · Atlas embedding</p>
+  <h2>A static slice of an atlas map renders through the existing diagram renderer, and it can mark where a change lands.</h2>
+  <ul>
+    <li>A large private monorepo's full <code>atlas.html</code> is 16.8 MB with 13,051 nodes. Trimmed to its groups it is 175 nodes and 109 KB.</li>
+    <li>The slice keeps the first closed ancestor of each node and aggregates edges between them. It then applies the viewer's own rules for hiding quiet hubs and weak edges, which cut 914 edges to 177.</li>
+    <li><code>data-changed</code> maps changed files to groups through <code>index.json</code>. A 66-file commit in that monorepo landed in 16 groups, and 2 files fell outside the map.</li>
+    <li>The live viewer works in an iframe with <code>sandbox="allow-scripts allow-forms allow-popups"</code>. It traps the scroll wheel, so it needs a click-to-activate overlay.</li>
+    <li>Atlas data carries <code>history.repoPath</code>, which leaks the author's absolute path. The build must strip it.</li>
+    <li>CodeSee shut down after GitKraken bought it, and no current tool shows where a change lands on a code map. A map is useful when it is generated from code, stamped with a commit SHA, small, and tied to a task.</li>
+  </ul>
+</section>
+
+<section id="ops">
+  <p class="eyebrow">08 · Ops charts</p>
+  <h2>Three optional attributes on figure.chart cover six postmortem and SLO charts, and a heat mark covers the rest.</h2>
+  <table>
+    <thead><tr><th>Chart</th><th>Input columns</th><th>Built from</th></tr></thead>
+    <tbody>
+      <tr><td>Incident and deploy markers</td><td><code>ts, value</code> plus <code>ts, label, kind</code></td><td>Overlay: numbered badges, with a legend list below</td></tr>
+      <tr><td>Percentile fan</td><td><code>ts, p50, p95, p99</code></td><td>Overlay: bands between lines</td></tr>
+      <tr><td>SLO burn-down and burn rate</td><td><code>ts, budget_remaining_pct, ideal</code></td><td>Overlay: reference lines at 14.4, 6 and 1</td></tr>
+      <tr><td>Capacity headroom</td><td><code>ts, util, limit</code></td><td>Overlay: limit line and shaded band</td></tr>
+      <tr><td>Before and after (ECDF)</td><td><code>run, value</code></td><td>Step line, y from 0 to 1</td></tr>
+      <tr><td>Latency heatmap, on-call calendar</td><td><code>x_bucket, y_bucket, count</code></td><td>New <code>heat</code> mark; DuckDB does the binning</td></tr>
+    </tbody>
+  </table>
+  <p>Dual axes, treemaps and violins don't fit 640px, so the kit skips them. Two stacked panels that share an x axis replace a dual axis.</p>
+</section>
+
+<section id="frameworks">
+  <p class="eyebrow">09 · Thinking frameworks</p>
+  <h2>Most untools frameworks are a tree, a 2x2 or a banded grid, and Ishikawa and Cynefin need their own geometry.</h2>
+  <table>
+    <thead><tr><th>Shape</th><th>Frameworks</th><th>On a phone</th></tr></thead>
+    <tbody>
+      <tr><td>Typed tree, extending <code>ul.mindmap</code> with level names</td><td>Opportunity solution tree, impact map, issue tree, five whys, Minto pyramid, second-order thinking</td><td>Nested list</td></tr>
+      <tr><td>2x2</td><td>Eisenhower, impact/effort, risk matrix</td><td>Stays a 2x2 when items are short</td></tr>
+      <tr><td>Banded grid</td><td>User story map, Zwicky box</td><td>One list per column</td></tr>
+      <tr><td>Ishikawa</td><td>Fishbone with 6M, 4P or 4S presets</td><td>One <code>details</code> per category</td></tr>
+      <tr><td>Cynefin</td><td>Five domains, the cliff, labelled moves; syntax mirrors Mermaid's <code>cynefin-beta</code></td><td>Stacked domains with "moves to X because Y" lines</td></tr>
+    </tbody>
+  </table>
+  <p>Wardley maps place items freely on two axes and have no phone layout, so they wait. Six Thinking Hats, pre-mortem, inversion and first principles are prose or tables already.</p>
+</section>
+
+<section id="mermaid">
+  <p class="eyebrow">10 · Mermaid</p>
+  <h2>Mermaid 12.4.1 renders in the build browser, but its ERD and sequence output is worse than ours would be.</h2>
+  <ul>
+    <li>Mermaid's IIFE build is 5.7 MB (1.66 MB gzipped). The plugin has no npm dependencies, so it would load from jsDelivr in the build's headless Chrome.</li>
+    <li>Mermaid rejects CSS variables as theme colours. Rendering twice and swapping on <code>prefers-color-scheme</code> works. Rewriting sentinel colours leaves derived colours behind.</li>
+    <li>The ERD clipped header text and ran edges through labels. The sequence diagram's frame tabs overlapped activation bars. At 375px a wide flowchart scaled its text to about 4.7px.</li>
+    <li>A safe build would pin <code>securityLevel: 'strict'</code> and <code>htmlLabels: false</code>, strip links and images, refuse <code>%%{init}%%</code>, and fail on parse errors. CodeWiki reports a 2.6% Mermaid failure rate in generated docs.</li>
+  </ul>
+</section>
+
+<section id="method">
+  <p class="eyebrow">11 · Method</p>
+  <h2>Three rounds ran until the findings repeated, and the risky parts have prototypes.</h2>
+  <dl class="stats">
+    <div><dt>Rounds</dt><dd>3</dd></div>
+    <div><dt>Research agents</dt><dd>12</dd></div>
+    <div><dt>Prototypes run</dt><dd>6</dd></div>
+    <div data-tone="good"><dt>New in round 3</dt><dd>3 topics</dd></div>
+  </dl>
+  <table>
+    <thead><tr><th>Finding</th><th class="num">Rounds that reached it</th></tr></thead>
+    <tbody>
+      <tr><td>Generate a list or table from the same data for phones and screen readers</td><td class="num">5 agents</td></tr>
+      <tr><td>One layered layout serves lineage, call graphs, state machines, ERD and the atlas slice</td><td class="num">4 agents</td></tr>
+      <tr><td>Add a legend whenever line style or colour carries meaning</td><td class="num">4 agents</td></tr>
+      <tr><td>Keep views small (10 to 25 nodes) and link to the full map</td><td class="num">4 agents</td></tr>
+      <tr><td>Derive diagrams from a source of truth: schema, CodeGraph, manifest or trace</td><td class="num">3 agents</td></tr>
+      <tr><td>Ship no vendor icons or heavy libraries</td><td class="num">3 agents</td></tr>
+    </tbody>
+  </table>
+  <details><summary>Prototypes and scratch files</summary>
+    <ul>
+      <li>Layered layout: <code>scratchpad/research/r3-layout/layout.mjs</code>, with screenshots for both engines.</li>
+      <li>Network zones: <code>scratchpad/research/network/proto/zdiagram.mjs</code> and <code>check.mjs</code>.</li>
+      <li>ERD layering and introspection: <code>scratchpad/research/erd/layer.mjs</code>, <code>q.sql</code> to <code>q4.sql</code>.</li>
+      <li>Critical path and folded stacks: <code>scratchpad/research/calls/proto.mjs</code>.</li>
+      <li>Mermaid rendering, theming and sanitising: <code>scratchpad/research/r2-mermaid/</code>.</li>
+      <li>Atlas slice: run against a large private monorepo's atlas with its <code>index.json</code>.</li>
+    </ul>
+    <p>The scratchpad sits under the session's temp folder, so these files disappear on reboot.</p>
+  </details>
+</section>
+
+<section id="sources">
+  <p class="eyebrow">12 · Sources</p>
+  <h2>Each claim traces to a spec, a source file or a prototype run.</h2>
+  <ul>
+    <li>Crow's-foot geometry: mermaid-js <code>erMarkers.js</code> (v11.4.0) and <code>packages/diagram-er/src/layout/ends.ts</code>.</li>
+    <li>ERD tools: drawDB <code>calcPath.js</code>, ChartDB <code>marker-definitions.tsx</code>, Azimutt <code>AutoLayout.elm</code>, dbdiagram detail-level docs, Rails ERD customise docs.</li>
+    <li>DuckDB scanners: duckdb-postgres <code>postgres_table_set.cpp</code>, duckdb-mysql <code>mysql_table_set.cpp</code>, duckdb-sqlite <code>sqlite_db.cpp</code>.</li>
+    <li>Network: AWS architecture icons deck (Jul 2026), Azure Well-Architected design-diagrams guide, OWASP Threat Dragon <code>trust-boundary-box.js</code>, awslabs/aws-icons-for-plantuml licence.</li>
+    <li>Calls: speedscope <code>file-format-spec.ts</code>, pprof <code>profile.proto</code>, OTLP spec, Jaeger <code>model/json/model.go</code>, jaeger-ui CriticalPath, RFC 3665.</li>
+    <li>Lineage: dbt manifest v12 schema; Kafka Streams <code>Topology</code> javadoc.</li>
+    <li>Ops: Google SRE workbook "Alerting on SLOs"; Brendan Gregg's latency heat map and USE method pages.</li>
+    <li>Frameworks: untools.co index and its Cynefin and Iceberg pages; Mermaid <code>cynefin</code> syntax docs.</li>
+    <li>Layout: <code>@dagrejs/dagre</code> 3.1.5 from jsDelivr.</li>
+  </ul>
+</section>
+
+</main></div>
+</body>
+</html>

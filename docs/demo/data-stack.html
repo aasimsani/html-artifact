@@ -1,0 +1,1639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="demo-data-stack">
+<title>Orders report — live data demo</title>
+<style data-component="shell">:root{color-scheme:light;--bg:#fafaf7;--bg-elev:#ffffff;--bg-sunken:#f3f2ed;--rule:#e2e0d6;--rule-strong:#cdcabd;--ink:#1e1d1a;--ink-2:#4a473f;--ink-3:#6f6b60;--ink-4:#a8a496;--accent:#4338ca;--accent-soft:#eef0fb;--sev-crit:#b91c1c;--sev-crit-bg:#fbecec;--sev-high:#b45309;--sev-high-bg:#fdf3e3;--sev-med:#8a6a08;--sev-med-bg:#fbf6dc;--sev-low:#1d4ed8;--sev-low-bg:#e9eefe;--sev-good:#166534;--sev-good-bg:#e3f1e6;--sev-q:#6d28d9;--sev-q-bg:#efe9fb;--diff-add:#dff3df;--diff-add-2:#b8e1b8;--diff-del:#f8d4d4;--diff-del-2:#ecb4b4;--diff-hunk:#e9e8e0;--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--serif:"Newsreader","Source Serif Pro",Charter,Georgia,serif;--shadow:0 8px 28px rgba(30,29,26,.14);}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}}:root[data-theme="dark"]{color-scheme:dark;--bg:#141412;--bg-elev:#1d1c19;--bg-sunken:#0e0e0c;--rule:#2e2c27;--rule-strong:#45423a;--ink:#ecebe6;--ink-2:#c4c0b4;--ink-3:#9a968a;--ink-4:#6b675e;--accent:#a5b4fc;--accent-soft:#23253a;--sev-crit:#f19999;--sev-crit-bg:#3a1a1a;--sev-high:#f2b46b;--sev-high-bg:#3a2812;--sev-med:#e3c65a;--sev-med-bg:#352d10;--sev-low:#93b4f8;--sev-low-bg:#172440;--sev-good:#7bd88f;--sev-good-bg:#16301d;--sev-q:#c4a8f5;--sev-q-bg:#2a1f40;--diff-add:#17301c;--diff-add-2:#1f4a28;--diff-del:#3a1a1a;--diff-del-2:#5a2626;--diff-hunk:#24231f;--shadow:0 8px 28px rgba(0,0,0,.5);}[data-tone="crit"]{--tone:var(--sev-crit);--tone-bg:var(--sev-crit-bg);}[data-tone="high"]{--tone:var(--sev-high);--tone-bg:var(--sev-high-bg);}[data-tone="med"]{--tone:var(--sev-med);--tone-bg:var(--sev-med-bg);}[data-tone="low"]{--tone:var(--sev-low);--tone-bg:var(--sev-low-bg);}[data-tone="good"]{--tone:var(--sev-good);--tone-bg:var(--sev-good-bg);}[data-tone="q"]{--tone:var(--sev-q);--tone-bg:var(--sev-q-bg);}[data-tone="nit"]{--tone:var(--ink-3);--tone-bg:var(--bg-sunken);}*,*::before,*::after{box-sizing:border-box;}html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:24px;}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);font-feature-settings:"ss01","cv11";}.masthead{max-width:1240px;margin:0 auto;padding:56px 24px 8px;}.page{max-width:1240px;margin:0 auto;padding:0 24px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;}main{min-width:0;}main > section{padding:40px 0;border-top:1px solid var(--rule);}main > section:first-child{border-top:0;padding-top:16px;}nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding-top:16px;font-size:13px;}nav.toc a{display:block;padding:5px 10px;color:var(--ink-3);text-decoration:none;border-left:2px solid var(--rule);line-height:1.35;}nav.toc a:hover{color:var(--ink);}nav.toc a[aria-current="true"]{color:var(--ink);border-left-color:var(--accent);}h1{font:500 clamp(34px,5vw,54px)/1.06 var(--serif);letter-spacing:-.02em;margin:10px 0 18px;text-wrap:balance;}h2{font:500 clamp(26px,3.4vw,36px)/1.12 var(--serif);letter-spacing:-.015em;margin:6px 0 14px;text-wrap:balance;}h3{font:600 17px/1.35 var(--sans);margin:30px 0 8px;}h4{font:600 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:24px 0 8px;}.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0;}.lede{font:400 19px/1.5 var(--serif);color:var(--ink-2);max-width:68ch;margin:0 0 20px;}main p,main li{max-width:72ch;overflow-wrap:break-word;}main ul,main ol{padding-left:1.3em;}main li + li{margin-top:4px;}a{color:var(--accent);text-underline-offset:2px;}strong{font-weight:600;}hr{border:0;border-top:1px solid var(--rule);margin:32px 0;}blockquote{margin:12px 0;padding:2px 16px;max-width:72ch;border-left:3px solid var(--rule-strong);color:var(--ink-2);}code{font:.88em var(--mono);background:var(--bg-sunken);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere;}pre{font:13px/1.55 var(--mono);background:var(--bg-sunken);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:16px 0;overflow-x:auto;max-width:100%;}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal;}table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:16px 0;}th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--rule);}th{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);border-bottom:2px solid var(--rule-strong);}th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;}tbody tr:hover{background:var(--bg-sunken);}svg,img,video{max-width:100%;height:auto;}figure{margin:24px 0;}figcaption{font-size:13px;color:var(--ink-3);margin-top:8px;}[data-theme-toggle]{position:fixed;top:12px;right:12px;z-index:20;font:12px var(--mono);color:var(--ink-2);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:999px;padding:5px 12px;cursor:pointer;}[data-theme-toggle]:hover{color:var(--ink);}:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}@media (max-width:900px){.page{grid-template-columns:minmax(0,1fr);gap:0;}nav.toc{display:none;}.masthead{padding-top:48px;}}@media print{nav.toc,[data-theme-toggle]{display:none;}.page{display:block;}:root{--bg:#fff;--bg-sunken:#f5f5f5;--ink:#000;}main > section{break-inside:avoid-page;}}</style>
+<style data-component="review">main > section{position:relative;}.rv-check{position:absolute;top:40px;right:0;display:flex;gap:6px;align-items:center;font:12px var(--mono);color:var(--ink-3);cursor:pointer;user-select:none;}main > section:first-child > .rv-check{top:16px;}.rv-check input{accent-color:var(--accent);margin:0;}main > section.rv-done > :not(.rv-ui){opacity:.55;}main > section.rv-done > .eyebrow{text-decoration:line-through;}nav.toc a.rv-done::after{content:" ✓";color:var(--sev-good);}.rv-add{margin-top:20px;font:12px var(--mono);color:var(--ink-3);background:none;border:1px dashed var(--rule-strong);border-radius:6px;padding:6px 12px;cursor:pointer;}.rv-add:hover{color:var(--ink);border-color:var(--ink-3);}.rv-form{margin-top:16px;}.rv-editor{display:grid;gap:10px;}.rv-sevs{display:flex;flex-wrap:wrap;gap:6px;}.rv-pill{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-pill[aria-pressed="true"]{background:var(--tone-bg);color:var(--tone);border-color:var(--tone);}.rv-editor textarea,.rv-drawer textarea{width:100%;font:14px/1.5 var(--sans);color:var(--ink);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:6px;padding:8px 10px;resize:vertical;}.rv-actions,.rv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-btn{font:13px var(--sans);padding:5px 12px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);cursor:pointer;}.rv-primary{background:var(--accent);border-color:var(--accent);color:var(--bg);}.rv-danger{color:var(--sev-crit);}.rv-cards:not(:empty){display:grid;gap:10px;margin-top:20px;}.rv-card{border:1px solid var(--rule);border-left:3px solid var(--tone);background:var(--bg-elev);border-radius:6px;padding:10px 12px;font-size:14px;max-width:72ch;}.rv-card.rv-addressed{opacity:.55;}.rv-card.rv-outdated{border-style:dashed;border-left-style:solid;}.rv-card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}.rv-spacer{flex:1;}.rv-badge{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--tone);background:var(--tone-bg);padding:1px 7px;border-radius:4px;}.rv-flag{color:var(--ink-3);background:var(--bg-sunken);}.rv-link{font:12px var(--mono);color:var(--ink-3);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;gap:4px;align-items:center;}.rv-link:hover{color:var(--ink);}.rv-quote{margin:8px 0 0;padding:2px 0 2px 10px;border-left:2px solid var(--rule-strong);color:var(--ink-2);font:italic 14px/1.5 var(--serif);}.rv-body{margin-top:6px;white-space:pre-wrap;overflow-wrap:break-word;}mark.rv-mark{background:var(--tone-bg);color:inherit;border-bottom:2px solid var(--tone);padding:0 1px;cursor:pointer;}mark.rv-mark:hover,mark.rv-mark.rv-flash{filter:brightness(.92);}:root[data-theme="dark"] mark.rv-mark:hover,:root[data-theme="dark"] mark.rv-mark.rv-flash{filter:brightness(1.25);}.rv-helper{position:fixed;z-index:40;font:600 12px var(--sans);padding:5px 10px;border-radius:6px;border:0;background:var(--ink);color:var(--bg);box-shadow:var(--shadow);cursor:pointer;}.rv-popover{position:fixed;z-index:41;width:min(380px,calc(100vw - 16px));background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:8px;padding:12px;box-shadow:var(--shadow);}.rv-popover .rv-quote{margin:0 0 10px;max-height:6em;overflow:auto;}.rv-helper[hidden],.rv-popover[hidden]{display:none;}.rv-tray{position:fixed;right:16px;bottom:16px;z-index:30;font:13px var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);box-shadow:var(--shadow);cursor:pointer;}.rv-tray b{margin-left:4px;padding:0 7px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;}.rv-drawer{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(480px,100vw);display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg-elev);border-left:1px solid var(--rule-strong);box-shadow:var(--shadow);transform:translateX(105%);visibility:hidden;transition:transform .2s cubic-bezier(.22,.61,.36,1),visibility 0s .2s;}.rv-drawer.rv-open{transform:none;visibility:visible;transition:transform .2s cubic-bezier(.22,.61,.36,1);}.rv-drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;}.rv-drawer select{font:13px var(--sans);padding:5px 8px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink);}.rv-drawer textarea{flex:1;font:12.5px/1.5 var(--mono);resize:none;}.rv-close{border:0;font-size:20px;line-height:1;padding:2px 8px;}@media (max-width:900px){.rv-check{position:static;margin-bottom:8px;}}@media print{.rv-ui:not(.rv-cards){display:none !important;}}.rv-inline{font:12px var(--mono);color:var(--ink-2);display:inline-flex;gap:6px;align-items:center;}.rv-inline input{accent-color:var(--sev-crit);margin:0;}.rv-editor textarea.rv-suggestion{font:13px/1.5 var(--mono);background:var(--bg-sunken);}.rv-suggested{margin:8px 0 0;font-size:12.5px;}.rv-send-status{margin:0;font-size:13px;color:var(--ink-3);flex:1;min-width:160px;}.rv-kinds,.rv-qlabels{display:flex;flex-wrap:wrap;gap:6px;}.rv-kind{font:12px var(--sans);padding:3px 10px;border-radius:6px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.rv-kind[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);}.rv-qlabel{font:12px var(--mono);padding:2px 9px;border-radius:999px;border:1px dashed var(--rule-strong);background:none;color:var(--ink-3);cursor:pointer;}.rv-qlabel[aria-pressed="true"]{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}.rv-editor textarea[hidden]{display:none;}mark.rv-mark[data-kind="delete"]{text-decoration:line-through;text-decoration-color:var(--sev-crit);}mark.rv-mark[data-kind="replace"]{border-bottom-style:dashed;}.rv-tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);}.rv-tabs button{font:600 13px var(--sans);padding:6px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-3);cursor:pointer;}.rv-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);}.rv-list{display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;}.rv-list[hidden],.rv-export[hidden]{display:none;}.rv-export{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;}.rv-list-item{display:grid;gap:3px;text-align:left;font:14px/1.4 var(--sans);color:var(--ink);padding:8px 10px;border:1px solid var(--rule);border-left:3px solid var(--tone);border-radius:6px;background:var(--bg);cursor:pointer;}.rv-list-item small{font:12px var(--mono);color:var(--ink-3);}.rv-list-item q{font:italic 14px var(--serif);color:var(--ink-2);}.rv-list-item .rv-badge{justify-self:start;}.rv-list-body{white-space:pre-wrap;}.rv-empty{color:var(--ink-3);font-size:14px;}.rv-general{align-self:flex-start;}.rv-notice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:var(--shadow);}.rv-changed-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 10px;padding:6px 10px;border-radius:6px;font-size:13px;color:var(--sev-high);background:var(--sev-high-bg);}.rv-diff{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;font-size:14px;line-height:1.6;background:var(--bg-elev);}.rv-diff[hidden]{display:none;}.rv-diff ins{text-decoration:none;background:var(--diff-add-2);}.rv-diff del{background:var(--diff-del-2);}.rv-tray{transition:opacity .15s,transform .15s;}.rv-tray.rv-tucked{opacity:0;transform:translateY(12px);pointer-events:none;}</style>
+<style data-component="ask">.ask{margin:20px 0;padding:14px 16px;max-width:80ch;border:1px solid var(--rule-strong);border-left:3px solid var(--accent);border-radius:6px;background:var(--bg-elev);}.ask > p:first-child{margin:0 0 8px;}.ask label{display:flex;gap:8px;align-items:baseline;margin:6px 0;padding:7px 10px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;}.ask label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);}.ask input[type=radio]{accent-color:var(--accent);margin:0;}.ask .rec{margin-left:auto;font:600 12px var(--mono);padding:0 6px;border-radius:4px;color:var(--sev-good);background:var(--sev-good-bg);white-space:nowrap;}.ask textarea{display:block;width:100%;margin-top:8px;font:14px var(--sans);padding:6px 8px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical;}.ask .ask-status{margin:8px 0 0;font:12px var(--mono);color:var(--ink-3);}.ask[data-status="chosen"] .ask-status,.ask[data-status="default kept"] .ask-status{color:var(--sev-good);}.ask:focus-within{outline:2px solid var(--accent);outline-offset:2px;}[data-if][hidden]{display:none !important;}.ask-next{position:fixed;left:16px;bottom:16px;z-index:30;font:600 13px var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);box-shadow:var(--shadow);cursor:pointer;transition:opacity .15s,transform .15s;}.ask-next[hidden]{display:none;}.ask-next.ask-tucked{opacity:0;transform:translateY(12px);pointer-events:none;}</style>
+<style data-component="chart">.chart{margin:24px 0;}.chart .scroll{overflow-x:auto;}.chart svg{display:block;max-width:none;overflow:visible;}.chart text{font:12px var(--mono);fill:var(--ink-2);}.chart .tick{fill:var(--ink-3);}.chart .grid{stroke:var(--rule);stroke-width:1;}.chart .axis{stroke:var(--rule-strong);stroke-width:1;}.chart .s0{--c:var(--accent);}.chart .s1{--c:var(--sev-high);}.chart .s2{--c:var(--sev-good);}.chart .s3{--c:var(--sev-q);}.chart .s4{--c:var(--ink-3);}.chart .s5{--c:var(--sev-crit);}.chart .line{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;}.chart .area{fill:var(--c);fill-opacity:.16;stroke:none;}.chart .bar,.chart .dot{fill:var(--c);}.chart .value{fill:var(--ink);}.chart .line.dashed{stroke-dasharray:6 4;}.chart .ref{stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:5 4;}.chart .ref-label{fill:var(--ink-2);paint-order:stroke;stroke:var(--bg);stroke-width:3px;}.chart .t-crit{--tone:var(--sev-crit);}.chart .t-high{--tone:var(--sev-high);}.chart .t-med{--tone:var(--sev-med);}.chart .t-low{--tone:var(--sev-low);}.chart .t-good{--tone:var(--sev-good);}.chart .t-q{--tone:var(--sev-q);}.chart .ref[class*="t-"]{stroke:var(--tone);}.chart .ref-label[class*="t-"]{fill:var(--tone);}.chart .b0{--t:14%;}.chart .b1{--t:26%;}.chart .b2{--t:40%;}.chart .band{fill:color-mix(in srgb,var(--accent) var(--t),var(--bg));stroke:none;}.chart .event-rule{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3;}.chart .deploy{stroke:var(--ink-2);stroke-width:2;}.chart .badge{fill:var(--bg-elev);stroke:var(--ink-2);stroke-width:1.5;}.chart .badge-n{fill:var(--ink);}.chart .cell{fill:color-mix(in srgb,var(--accent) var(--t),var(--bg));}.chart .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;padding:0;list-style:none;font:12px var(--mono);color:var(--ink-2);}.chart .key .swatch{display:inline-block;width:14px;height:10px;margin-right:6px;background:color-mix(in srgb,var(--accent) var(--t),var(--bg));}.chart .key .deploy::before{content:"";display:inline-block;width:2px;height:10px;margin-right:6px;background:var(--ink-2);}.chart .key.heat{align-items:center;gap:8px;}.chart .key .ramp{width:120px;height:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,var(--bg)),var(--accent));}.chart .alt{margin-top:8px;font-size:14px;}.chart rect[role="button"]{cursor:pointer;}.chart rect[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}.chart rect[aria-pressed="true"]{stroke:var(--ink);stroke-width:2px;}.chart:has(rect[aria-pressed="true"]) rect[aria-pressed="false"]{opacity:.4;}</style>
+<style data-component="code">:root{--hl-k:#6d28d9;--hl-s:#047857;--hl-c:#6f6b60;--hl-b:#0e7490;--hl-n:#b45309;--hl-d:#be185d;--hl-t:#1e40af;}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hl-k:#c4a8f5;--hl-s:#7bd88f;--hl-c:#9a968a;--hl-b:#67c6d8;--hl-n:#f2b46b;--hl-d:#f08fc0;--hl-t:#93b4f8;}}:root[data-theme="dark"]{--hl-k:#c4a8f5;--hl-s:#7bd88f;--hl-c:#9a968a;--hl-b:#67c6d8;--hl-n:#f2b46b;--hl-d:#f08fc0;--hl-t:#93b4f8;}pre[data-src]::before{content:attr(data-src);display:block;margin-bottom:8px;font:600 12px var(--mono);color:var(--ink-3);}pre[data-src][data-lines]::before{content:attr(data-src) ":" attr(data-lines);}pre.diff{padding:0;}pre.diff[data-file]::before{content:attr(data-file);display:block;position:sticky;left:0;padding:8px 16px;font:600 12px var(--mono);color:var(--ink-2);background:var(--bg-elev);border-bottom:1px solid var(--rule);}pre.diff code{display:block;padding:8px 0;}pre.diff .ln{display:block;min-width:max-content;padding:0 16px;}pre.diff .ln.add{background:var(--diff-add);}pre.diff .ln.del{background:var(--diff-del);}pre.diff .ln.hunk{background:var(--diff-hunk);color:var(--ink-3);}.hl-k{color:var(--hl-k);font-weight:500;}.hl-s{color:var(--hl-s);}.hl-c{color:var(--hl-c);font-style:italic;}.hl-b{color:var(--hl-b);}.hl-n{color:var(--hl-n);}.hl-d{color:var(--hl-d);font-weight:500;}.hl-t{color:var(--hl-t);}.annotated{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,2fr);gap:4px 14px;align-items:start;margin:20px 0;scroll-margin-top:24px;}.annotated > .anno-tools{grid-column:1;display:flex;justify-content:flex-end;}.annotated > pre,.annotated > .split{grid-column:1;margin:0;}.annotated > .notes{grid-column:2;grid-row:1 / span 3;}.annotated.viewed > pre,.annotated.viewed > .split{opacity:.6;}.anno-tools button{font:12px var(--mono);padding:2px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.ln a.mark,.notes .mark{display:inline-block;min-width:26px;margin-left:8px;padding:0 5px;border-radius:9px;text-align:center;font:600 12px/18px var(--mono);text-decoration:none;color:var(--bg);background:var(--ink-2);}.notes .mark{margin:0 6px 0 0;}.ln[data-note]{box-shadow:inset 3px 0 var(--ink-2);}.notes{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;}main .notes > li{margin:0;max-width:none;padding:8px 10px;border-left:3px solid var(--tone,var(--rule-strong));background:var(--tone-bg,var(--bg-elev));border-radius:0 6px 6px 0;scroll-margin-top:24px;}.notes > li > b{font:600 12px var(--mono);text-transform:uppercase;color:var(--tone,var(--ink-2));}.notes > li.active{outline:2px solid var(--tone,var(--accent));}.split{display:grid;grid-template-columns:1fr 1fr;overflow-x:auto;font:13px/1.55 var(--mono);background:var(--bg-sunken);border:1px solid var(--rule);border-radius:6px;}.split .side{padding:8px 0;min-width:0;overflow-x:auto;}.split .side.old{border-right:1px solid var(--rule);}.split .ln{display:block;min-width:max-content;padding:0 12px;white-space:pre;}.split .ln.add{background:var(--diff-add);}.split .ln.del{background:var(--diff-del);}.split .ln.hunk{background:var(--diff-hunk);color:var(--ink-3);}@media (max-width:900px){.annotated{grid-template-columns:minmax(0,1fr);}.annotated > .notes{grid-column:1;grid-row:auto;}}nav.files{margin:16px 0;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg-elev);font-size:14px;}.files-head{margin:0 0 6px;}.files-head .count{font:12px var(--mono);color:var(--ink-3);}nav.files ul{list-style:none;margin:0;padding:0;columns:2 260px;}nav.files li{margin:2px 0;}nav.files input{accent-color:var(--accent);margin-right:6px;}nav.files a{font:13px var(--mono);}table.findings td:first-child{font:600 13px var(--mono);white-space:nowrap;}table.findings tr[data-tone] td:nth-child(2){font:600 12px var(--mono);text-transform:uppercase;color:var(--tone);white-space:nowrap;}table.findings tr[data-tone] td:first-child{border-left:3px solid var(--tone);}.risk{list-style:none;margin:16px 0;padding:0;display:grid;gap:6px;}main .risk > li{max-width:none;margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:8px 10px;border:1px solid var(--rule);border-left:4px solid var(--tone,var(--ink-3));border-radius:6px;font-size:14px;color:var(--ink-2);background:linear-gradient(to right,var(--tone-bg,var(--bg-sunken)) calc(var(--w,0) * 1%),var(--bg-elev) 0);}.risk code{background:none;padding:0;font-weight:600;color:var(--ink);}</style>
+<style data-component="content">.callout{margin:20px 0;padding:14px 16px;max-width:80ch;border:1px solid var(--rule);border-left:3px solid var(--tone,var(--accent));border-radius:6px;background:var(--tone-bg,var(--accent-soft));}.callout > b:first-child{display:block;margin-bottom:4px;font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--tone,var(--accent));}.callout > :last-child{margin-bottom:0;}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin:20px 0;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden;}.stats > div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;padding:14px 16px;background:var(--bg-elev);}.stats dt{font-size:13px;line-height:1.35;color:var(--ink-3);}.stats dd{margin:0;font:600 26px/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--tone,var(--ink));}.bar{display:flex;gap:2px;margin:16px 0;border-radius:6px;overflow:hidden;font:600 12px/1 var(--mono);}.bar > span{flex:var(--v,1) 1 0;min-width:0;padding:9px 6px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--tone,var(--ink-2));background:var(--tone-bg,var(--bg-sunken));border-top:3px solid var(--tone,var(--ink-3));}.claim{border-bottom:1px dotted var(--ink-3);}.claim[data-evidence="verified"]{--tone:var(--sev-good);--tone-bg:var(--sev-good-bg);}.claim[data-evidence="inferred"]{--tone:var(--sev-q);--tone-bg:var(--sev-q-bg);}.claim[data-evidence="guess"]{--tone:var(--sev-high);--tone-bg:var(--sev-high-bg);}.claim::after{content:attr(data-evidence);margin-left:4px;padding:0 4px;border-radius:3px;font:600 12px var(--mono);vertical-align:1px;color:var(--tone);background:var(--tone-bg);}.chain{list-style:none;counter-reset:chain;margin:16px 0;padding:0;}main .chain > li{counter-increment:chain;position:relative;max-width:72ch;margin:0;padding:10px 0 10px 44px;border-bottom:1px solid var(--rule);}.chain > li::before{content:counter(chain);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--mono);border:1.5px solid var(--tone,var(--ink-3));color:var(--tone,var(--ink-2));background:var(--tone-bg,transparent);}.progress{margin:16px 0 6px;font:600 12px var(--mono);color:var(--ink-3);}.ranked{list-style:none;counter-reset:ranked;margin:0 0 16px;padding:0;display:grid;gap:8px;}main .ranked > li{counter-increment:ranked;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:6px;max-width:80ch;margin:0;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg-elev);}.ranked > li::before{content:counter(ranked);grid-row:1 / span 2;font:600 20px/1.2 var(--serif);color:var(--ink-2);}.ranked small{grid-column:2;color:var(--ink-3);font-size:13px;}.checklist{list-style:none;margin:0 0 16px;padding:0;}main .checklist > li{margin:0;padding:7px 0;border-bottom:1px solid var(--rule);}.checklist .owner{font:12px var(--mono);color:var(--ink-3);white-space:nowrap;}.ranked label,.checklist label{cursor:pointer;}.ranked input,.checklist input{accent-color:var(--accent);margin:0 6px 0 0;}.ranked > li:has(input:checked),.checklist > li:has(input:checked){opacity:.55;}.checklist > li:has(input:checked) label{text-decoration:line-through;}</style>
+<style data-component="data">.source-note{margin:4px 0 20px;font:12px var(--mono);color:var(--ink-3);}.source-note summary{cursor:pointer;}.source-note pre{margin:6px 0 0;font-size:12px;}.source-note summary[data-state="stale"]{color:var(--sev-high);}</style>
+<style data-component="explorer">.explorer{margin:20px 0;}.explorer script{display:none;}.exp-header .exp-count{margin:0 0 12px;font:13px var(--mono);color:var(--ink-3);}.exp-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;}.exp-facets{border-right:1px solid var(--rule);padding-right:16px;}.exp-facet-group{margin-bottom:18px;}.exp-facet-group h4{margin:0 0 6px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);}.exp-facet-group ul{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto;}.exp-facet-group li{margin:2px 0;}.exp-facet-group label{display:flex;align-items:baseline;gap:4px;font:13px var(--sans);color:var(--ink-2);cursor:pointer;}.exp-count-badge{margin-left:auto;font:12px var(--mono);color:var(--ink-3);}.exp-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px;}.exp-tools input[type=search]{font:14px var(--sans);padding:5px 9px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--bg-elev);color:var(--ink);min-width:0;flex:0 1 220px;}.exp-tools button{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.exp-histo{margin-bottom:12px;}.exp-histo svg{display:block;width:100%;height:48px;}.exp-histo-bar{fill:var(--accent);}.exp-table{width:100%;}.exp-table thead th{cursor:pointer;user-select:none;position:sticky;top:0;background:var(--bg);}.exp-table th[aria-sort="ascending"]::after{content:" ↑";}.exp-table th[aria-sort="descending"]::after{content:" ↓";}.exp-table tbody tr:not(.exp-detail-row){cursor:pointer;}.exp-detail-row td{background:var(--bg-sunken);padding:10px 12px;}.exp-detail{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;}.exp-detail dt{font:600 12px var(--mono);color:var(--ink-3);}.exp-detail dd{margin:0;}.exp-pager{display:flex;align-items:center;gap:10px;margin-top:10px;font:13px var(--sans);color:var(--ink-2);}.exp-pager button{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.exp-pager button:disabled{opacity:.4;cursor:default;}@media (max-width:700px){.exp-layout{grid-template-columns:minmax(0,1fr);}.exp-facets{border-right:0;border-bottom:1px solid var(--rule);padding-right:0;padding-bottom:12px;display:flex;flex-wrap:wrap;gap:0 24px;}.exp-facet-group{flex:1 1 160px;}}</style>
+<style data-component="table">.table-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:16px 0 -8px;}.table-tools input[type=search]{font:14px var(--sans);padding:5px 9px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--bg-elev);color:var(--ink);min-width:0;flex:0 1 220px;}.table-tools .count{font:12px var(--mono);color:var(--ink-3);}.table-tools button{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}table[data-sortable] th{cursor:pointer;user-select:none;}table[data-sortable] th[aria-sort="ascending"]::after{content:" ↑";}table[data-sortable] th[aria-sort="descending"]::after{content:" ↓";}table[data-sortable] thead th{position:sticky;top:0;background:var(--bg);}.matrix th input[type=range]{display:block;width:100%;max-width:110px;margin:4px 0 0 auto;accent-color:var(--accent);}.matrix th .weight{display:block;font-weight:400;text-transform:none;letter-spacing:0;}.matrix td.total{font-weight:700;}.matrix tr.win td{background:var(--sev-good-bg);}.matrix tr.win td:first-child{font-weight:600;}p.verdict{margin:8px 0 16px;padding:8px 12px;border-left:3px solid var(--sev-good);background:var(--sev-good-bg);border-radius:0 6px 6px 0;max-width:80ch;}</style>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Demo · live data components · 2026-12-14</p>
+  <h1>EU revenue fell 38% for four days in late November and recovered by the 30th.</h1>
+  <p class="lede">Every number on this page comes from a query over <code>data/orders.csv</code>. The build ran each query and embedded the rows, so the page opens offline, and each block says where its rows came from.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<script type="application/json" data-snapshot="orders">{"id":"orders","from":"file data/orders.csv","query":"select day, region, plan, total from src","refresh":"build","asof":"2026-12-14T19:26:58.584Z","columns":[{"name":"day","type":"DATE"},{"name":"region","type":"VARCHAR"},{"name":"plan","type":"VARCHAR"},{"name":"total","type":"DOUBLE"}],"rows":[["2026-11-01","EU","Pro",3978.03],["2026-11-01","EU","Team",2068.04],["2026-11-01","US","Pro",6376.21],["2026-11-01","US","Team",2924.66],["2026-11-01","APAC","Pro",2324.76],["2026-11-01","APAC","Team",1214.03],["2026-11-02","EU","Pro",3643.08],["2026-11-02","EU","Team",2315.15],["2026-11-02","US","Pro",5253.62],["2026-11-02","US","Team",3288.21],["2026-11-02","APAC","Pro",2003.2],["2026-11-02","APAC","Team",1109.68],["2026-11-03","EU","Pro",4104.89],["2026-11-03","EU","Team",2536.51],["2026-11-03","US","Pro",5411.56],["2026-11-03","US","Team",3076.44],["2026-11-03","APAC","Pro",2387.93],["2026-11-03","APAC","Team",1434.91],["2026-11-04","EU","Pro",4297.15],["2026-11-04","EU","Team",2238.4],["2026-11-04","US","Pro",6971.55],["2026-11-04","US","Team",2898.64],["2026-11-04","APAC","Pro",2547.34],["2026-11-04","APAC","Team",1185.16],["2026-11-05","EU","Pro",3751.76],["2026-11-05","EU","Team",2045.13],["2026-11-05","US","Pro",5749.52],["2026-11-05","US","Team",3673.18],["2026-11-05","APAC","Pro",2079.7],["2026-11-05","APAC","Team",1295.97],["2026-11-06","EU","Pro",4375.03],["2026-11-06","EU","Team",2221.57],["2026-11-06","US","Pro",6187.37],["2026-11-06","US","Team",2914.95],["2026-11-06","APAC","Pro",1996.12],["2026-11-06","APAC","Team",1153.41],["2026-11-07","EU","Pro",4427.3],["2026-11-07","EU","Team",2259.82],["2026-11-07","US","Pro",5759.89],["2026-11-07","US","Team",3441.12],["2026-11-07","APAC","Pro",2267.7],["2026-11-07","APAC","Team",1189.01],["2026-11-08","EU","Pro",4570.92],["2026-11-08","EU","Team",2447.9],["2026-11-08","US","Pro",5631.7],["2026-11-08","US","Team",3429.91],["2026-11-08","APAC","Pro",2317.39],["2026-11-08","APAC","Team",1407.36],["2026-11-09","EU","Pro",4489.1],["2026-11-09","EU","Team",2163.04],["2026-11-09","US","Pro",6978.72],["2026-11-09","US","Team",2970.58],["2026-11-09","APAC","Pro",2243.5],["2026-11-09","APAC","Team",1362.58],["2026-11-10","EU","Pro",3761.5],["2026-11-10","EU","Team",2302.35],["2026-11-10","US","Pro",5256.75],["2026-11-10","US","Team",3524.31],["2026-11-10","APAC","Pro",2482.55],["2026-11-10","APAC","Team",1292.71],["2026-11-11","EU","Pro",4673.1],["2026-11-11","EU","Team",2180.93],["2026-11-11","US","Pro",6457.39],["2026-11-11","US","Team",3449.98],["2026-11-11","APAC","Pro",2355.13],["2026-11-11","APAC","Team",1248.38],["2026-11-12","EU","Pro",4628.36],["2026-11-12","EU","Team",2618.16],["2026-11-12","US","Pro",6052.6],["2026-11-12","US","Team",3520.22],["2026-11-12","APAC","Pro",1996.86],["2026-11-12","APAC","Team",1341.47],["2026-11-13","EU","Pro",4385.38],["2026-11-13","EU","Team",2651.72],["2026-11-13","US","Pro",6689.12],["2026-11-13","US","Team",3138.2],["2026-11-13","APAC","Pro",2221.2],["2026-11-13","APAC","Team",1329],["2026-11-14","EU","Pro",3598.43],["2026-11-14","EU","Team",2283.45],["2026-11-14","US","Pro",5492.53],["2026-11-14","US","Team",2969.61],["2026-11-14","APAC","Pro",1995.68],["2026-11-14","APAC","Team",1366.79],["2026-11-15","EU","Pro",3732.97],["2026-11-15","EU","Team",2135.1],["2026-11-15","US","Pro",5900.44],["2026-11-15","US","Team",3728.84],["2026-11-15","APAC","Pro",2010.6],["2026-11-15","APAC","Team",1245.72],["2026-11-16","EU","Pro",4262.29],["2026-11-16","EU","Team",2575.68],["2026-11-16","US","Pro",6684.28],["2026-11-16","US","Team",3721.35],["2026-11-16","APAC","Pro",2147.11],["2026-11-16","APAC","Team",1232.86],["2026-11-17","EU","Pro",4022.05],["2026-11-17","EU","Team",2576.25],["2026-11-17","US","Pro",6937.65],["2026-11-17","US","Team",3003.65],["2026-11-17","APAC","Pro",2076.59],["2026-11-17","APAC","Team",1163.28],["2026-11-18","EU","Pro",3864],["2026-11-18","EU","Team",2299.58],["2026-11-18","US","Pro",6263.1],["2026-11-18","US","Team",3116.2],["2026-11-18","APAC","Pro",1957.82],["2026-11-18","APAC","Team",1234.24],["2026-11-19","EU","Pro",4035.26],["2026-11-19","EU","Team",2355.97],["2026-11-19","US","Pro",6929.17],["2026-11-19","US","Team",3546.73],["2026-11-19","APAC","Pro",2310.69],["2026-11-19","APAC","Team",1309.63],["2026-11-20","EU","Pro",4422.01],["2026-11-20","EU","Team",2000.92],["2026-11-20","US","Pro",6831.15],["2026-11-20","US","Team",3636.79],["2026-11-20","APAC","Pro",2558.41],["2026-11-20","APAC","Team",1378.04],["2026-11-21","EU","Pro",4064.4],["2026-11-21","EU","Team",2239.99],["2026-11-21","US","Pro",5374.47],["2026-11-21","US","Team",3490.16],["2026-11-21","APAC","Pro",1997.95],["2026-11-21","APAC","Team",1100.81],["2026-11-22","EU","Pro",3833.04],["2026-11-22","EU","Team",2075.98],["2026-11-22","US","Pro",5807.3],["2026-11-22","US","Team",2904.67],["2026-11-22","APAC","Pro",1955.16],["2026-11-22","APAC","Team",1132.66],["2026-11-23","EU","Pro",3697.85],["2026-11-23","EU","Team",2215.48],["2026-11-23","US","Pro",5231.67],["2026-11-23","US","Team",3731.77],["2026-11-23","APAC","Pro",2378.71],["2026-11-23","APAC","Team",1131.62],["2026-11-24","EU","Pro",3887.84],["2026-11-24","EU","Team",2204.24],["2026-11-24","US","Pro",5851.42],["2026-11-24","US","Team",2975.39],["2026-11-24","APAC","Pro",2540.77],["2026-11-24","APAC","Team",1452.13],["2026-11-25","EU","Pro",4157.15],["2026-11-25","EU","Team",2298.8],["2026-11-25","US","Pro",5342.17],["2026-11-25","US","Team",2954.6],["2026-11-25","APAC","Pro",2191.42],["2026-11-25","APAC","Team",1175.73],["2026-11-26","EU","Pro",2860.9],["2026-11-26","EU","Team",1286.73],["2026-11-26","US","Pro",5227.27],["2026-11-26","US","Team",3808.92],["2026-11-26","APAC","Pro",2319.5],["2026-11-26","APAC","Team",1130.89],["2026-11-27","EU","Pro",2637.73],["2026-11-27","EU","Team",1228.99],["2026-11-27","US","Pro",6151.44],["2026-11-27","US","Team",3836.61],["2026-11-27","APAC","Pro",2550.69],["2026-11-27","APAC","Team",1339.46],["2026-11-28","EU","Pro",2417.38],["2026-11-28","EU","Team",1374.93],["2026-11-28","US","Pro",5490.69],["2026-11-28","US","Team",3628.71],["2026-11-28","APAC","Pro",2322.49],["2026-11-28","APAC","Team",1370.9],["2026-11-29","EU","Pro",2470.93],["2026-11-29","EU","Team",1313.2],["2026-11-29","US","Pro",6670.07],["2026-11-29","US","Team",3843.08],["2026-11-29","APAC","Pro",2543.31],["2026-11-29","APAC","Team",1381.16],["2026-11-30","EU","Pro",4601.1],["2026-11-30","EU","Team",2476.23],["2026-11-30","US","Pro",5599.93],["2026-11-30","US","Team",3372.75],["2026-11-30","APAC","Pro",2200.34],["2026-11-30","APAC","Team",1086.25],["2026-12-01","EU","Pro",3605.2],["2026-12-01","EU","Team",2157.14],["2026-12-01","US","Pro",5659.29],["2026-12-01","US","Team",3548.77],["2026-12-01","APAC","Pro",2615],["2026-12-01","APAC","Team",1244.97],["2026-12-02","EU","Pro",4750.65],["2026-12-02","EU","Team",2648.21],["2026-12-02","US","Pro",6932.65],["2026-12-02","US","Team",3218.76],["2026-12-02","APAC","Pro",2107.12],["2026-12-02","APAC","Team",1161.34],["2026-12-03","EU","Pro",3817.85],["2026-12-03","EU","Team",2105.13],["2026-12-03","US","Pro",6327.04],["2026-12-03","US","Team",3757.91],["2026-12-03","APAC","Pro",2534.9],["2026-12-03","APAC","Team",1257.21],["2026-12-04","EU","Pro",4392.75],["2026-12-04","EU","Team",2517.65],["2026-12-04","US","Pro",5340.14],["2026-12-04","US","Team",3516.63],["2026-12-04","APAC","Pro",2582.75],["2026-12-04","APAC","Team",1372.13],["2026-12-05","EU","Pro",4515.18],["2026-12-05","EU","Team",2294.78],["2026-12-05","US","Pro",5511.69],["2026-12-05","US","Team",3646.01],["2026-12-05","APAC","Pro",2184.44],["2026-12-05","APAC","Team",1379.16],["2026-12-06","EU","Pro",4794.29],["2026-12-06","EU","Team",2237.82],["2026-12-06","US","Pro",5919.54],["2026-12-06","US","Team",3804.7],["2026-12-06","APAC","Pro",2455.11],["2026-12-06","APAC","Team",1139.77],["2026-12-07","EU","Pro",3730.07],["2026-12-07","EU","Team",2068.25],["2026-12-07","US","Pro",6840.88],["2026-12-07","US","Team",3663.49],["2026-12-07","APAC","Pro",2055.86],["2026-12-07","APAC","Team",1388.91],["2026-12-08","EU","Pro",4805.19],["2026-12-08","EU","Team",2418.99],["2026-12-08","US","Pro",5826.25],["2026-12-08","US","Team",3403.98],["2026-12-08","APAC","Pro",2045.38],["2026-12-08","APAC","Team",1080.66],["2026-12-09","EU","Pro",4793.32],["2026-12-09","EU","Team",2413.72],["2026-12-09","US","Pro",6148.64],["2026-12-09","US","Team",3791.44],["2026-12-09","APAC","Pro",2254.33],["2026-12-09","APAC","Team",1406.08],["2026-12-10","EU","Pro",4610.96],["2026-12-10","EU","Team",2109.75],["2026-12-10","US","Pro",5645.86],["2026-12-10","US","Team",3146.62],["2026-12-10","APAC","Pro",2120.97],["2026-12-10","APAC","Team",1297.8],["2026-12-11","EU","Pro",3896.8],["2026-12-11","EU","Team",2253.88],["2026-12-11","US","Pro",5424.86],["2026-12-11","US","Team",3767.68],["2026-12-11","APAC","Pro",2199.11],["2026-12-11","APAC","Team",1249.12],["2026-12-12","EU","Pro",4305.02],["2026-12-12","EU","Team",2590.18],["2026-12-12","US","Pro",5954.75],["2026-12-12","US","Team",3775.44],["2026-12-12","APAC","Pro",2301.14],["2026-12-12","APAC","Team",1277.08]]}</script>
+
+<script type="application/json" data-snapshot="kpis" data-live>{"id":"kpis","query":"select sum(total) as \"Revenue\", count(*) as \"Order days\", round(avg(total), 0) as \"Average order\" from orders where region = $region","refresh":"build","asof":"2026-12-14T19:26:58.712Z","columns":[{"name":"Revenue","type":"DOUBLE"},{"name":"Order days","type":"BIGINT"},{"name":"Average order","type":"DOUBLE"}],"rows":[[262473.95,84,3125]],"params":["region"],"default":"region=EU","variants":{"region=EU":[[262473.95,84,3125]],"region=US":[[395654.00000000006,84,4710]],"region=APAC":[[147786.79999999996,84,1759]]}}</script>
+
+<script type="application/json" data-snapshot="daily">{"id":"daily","query":"select day, region, round(sum(total), 0) as revenue from orders group by 1, 2 order by 1","refresh":"build","asof":"2026-12-14T19:26:58.752Z","columns":[{"name":"day","type":"DATE"},{"name":"region","type":"VARCHAR"},{"name":"revenue","type":"DOUBLE"}],"rows":[["2026-11-01","EU",6046],["2026-11-01","US",9301],["2026-11-01","APAC",3539],["2026-11-02","US",8542],["2026-11-02","APAC",3113],["2026-11-02","EU",5958],["2026-11-03","APAC",3823],["2026-11-03","US",8488],["2026-11-03","EU",6641],["2026-11-04","US",9870],["2026-11-04","EU",6536],["2026-11-04","APAC",3733],["2026-11-05","APAC",3376],["2026-11-05","US",9423],["2026-11-05","EU",5797],["2026-11-06","EU",6597],["2026-11-06","APAC",3150],["2026-11-06","US",9102],["2026-11-07","US",9201],["2026-11-07","APAC",3457],["2026-11-07","EU",6687],["2026-11-08","EU",7019],["2026-11-08","APAC",3725],["2026-11-08","US",9062],["2026-11-09","US",9949],["2026-11-09","APAC",3606],["2026-11-09","EU",6652],["2026-11-10","APAC",3775],["2026-11-10","US",8781],["2026-11-10","EU",6064],["2026-11-11","APAC",3604],["2026-11-11","US",9907],["2026-11-11","EU",6854],["2026-11-12","EU",7247],["2026-11-12","APAC",3338],["2026-11-12","US",9573],["2026-11-13","US",9827],["2026-11-13","APAC",3550],["2026-11-13","EU",7037],["2026-11-14","EU",5882],["2026-11-14","APAC",3362],["2026-11-14","US",8462],["2026-11-15","EU",5868],["2026-11-15","US",9629],["2026-11-15","APAC",3256],["2026-11-16","EU",6838],["2026-11-16","US",10406],["2026-11-16","APAC",3380],["2026-11-17","APAC",3240],["2026-11-17","EU",6598],["2026-11-17","US",9941],["2026-11-18","US",9379],["2026-11-18","EU",6164],["2026-11-18","APAC",3192],["2026-11-19","APAC",3620],["2026-11-19","EU",6391],["2026-11-19","US",10476],["2026-11-20","EU",6423],["2026-11-20","APAC",3936],["2026-11-20","US",10468],["2026-11-21","APAC",3099],["2026-11-21","EU",6304],["2026-11-21","US",8865],["2026-11-22","US",8712],["2026-11-22","EU",5909],["2026-11-22","APAC",3088],["2026-11-23","EU",5913],["2026-11-23","APAC",3510],["2026-11-23","US",8963],["2026-11-24","APAC",3993],["2026-11-24","EU",6092],["2026-11-24","US",8827],["2026-11-25","EU",6456],["2026-11-25","US",8297],["2026-11-25","APAC",3367],["2026-11-26","APAC",3450],["2026-11-26","US",9036],["2026-11-26","EU",4148],["2026-11-27","EU",3867],["2026-11-27","US",9988],["2026-11-27","APAC",3890],["2026-11-28","US",9119],["2026-11-28","APAC",3693],["2026-11-28","EU",3792],["2026-11-29","EU",3784],["2026-11-29","US",10513],["2026-11-29","APAC",3924],["2026-11-30","US",8973],["2026-11-30","EU",7077],["2026-11-30","APAC",3287],["2026-12-01","US",9208],["2026-12-01","APAC",3860],["2026-12-01","EU",5762],["2026-12-02","EU",7399],["2026-12-02","APAC",3268],["2026-12-02","US",10151],["2026-12-03","US",10085],["2026-12-03","EU",5923],["2026-12-03","APAC",3792],["2026-12-04","US",8857],["2026-12-04","APAC",3955],["2026-12-04","EU",6910],["2026-12-05","US",9158],["2026-12-05","EU",6810],["2026-12-05","APAC",3564],["2026-12-06","US",9724],["2026-12-06","EU",7032],["2026-12-06","APAC",3595],["2026-12-07","APAC",3445],["2026-12-07","US",10504],["2026-12-07","EU",5798],["2026-12-08","US",9230],["2026-12-08","EU",7224],["2026-12-08","APAC",3126],["2026-12-09","EU",7207],["2026-12-09","APAC",3660],["2026-12-09","US",9940],["2026-12-10","EU",6721],["2026-12-10","APAC",3419],["2026-12-10","US",8792],["2026-12-11","EU",6151],["2026-12-11","US",9193],["2026-12-11","APAC",3448],["2026-12-12","EU",6895],["2026-12-12","US",9730],["2026-12-12","APAC",3578]]}</script>
+
+<section id="snapshot">
+  <p class="eyebrow">01 · Snapshot</p>
+  <h2>One source feeds a chart, a table, the stats and an explorer.</h2>
+  <p>Each block below names the source it reads, and a note under it gives the row count, the query and when it ran.</p>
+  <figure class="chart" data-source="daily" data-mark="line" data-x="day" data-y="revenue" data-series="region" data-format="revenue:$,.0f"><div class="scroll"><svg viewBox="0 0 640 260" width="640" height="260" role="img" aria-label="Daily revenue by region. EU dips from the 26th to the 29th."><line class="grid" x1="71.1" x2="539.7" y1="230" y2="230"/><text class="tick y" x="63.1" y="234" text-anchor="end">$2,000</text><line class="grid" x1="71.1" x2="539.7" y1="186.8" y2="186.8"/><text class="tick y" x="63.1" y="190.8" text-anchor="end">$4,000</text><line class="grid" x1="71.1" x2="539.7" y1="143.6" y2="143.6"/><text class="tick y" x="63.1" y="147.6" text-anchor="end">$6,000</text><line class="grid" x1="71.1" x2="539.7" y1="100.4" y2="100.4"/><text class="tick y" x="63.1" y="104.4" text-anchor="end">$8,000</text><line class="grid" x1="71.1" x2="539.7" y1="57.2" y2="57.2"/><text class="tick y" x="63.1" y="61.2" text-anchor="end">$10,000</text><line class="grid" x1="71.1" x2="539.7" y1="14" y2="14"/><text class="tick y" x="63.1" y="18" text-anchor="end">$12,000</text><line class="axis" x1="71.1" x2="539.7" y1="230" y2="230"/><text class="tick x" x="71.1" y="250" text-anchor="middle">Nov 1</text><text class="tick x" x="151.1" y="250" text-anchor="middle">Nov 8</text><text class="tick x" x="231.1" y="250" text-anchor="middle">Nov 15</text><text class="tick x" x="311.1" y="250" text-anchor="middle">Nov 22</text><text class="tick x" x="391.1" y="250" text-anchor="middle">Nov 29</text><text class="tick x" x="471.1" y="250" text-anchor="middle">Dec 6</text><path class="line s0" d="M71.1,142.6L82.5,144.5L94,129.8L105.4,132L116.8,148L128.2,130.7L139.7,128.8L151.1,121.6L162.5,129.5L174,142.2L185.4,125.2L196.8,116.7L208.3,121.2L219.7,146.1L231.1,146.5L242.5,125.5L254,130.7L265.4,140.1L276.8,135.2L288.3,134.5L299.7,137L311.1,145.6L322.5,145.5L334,141.6L345.4,133.8L356.8,183.6L368.3,189.7L379.7,191.3L391.1,191.5L402.5,120.3L414,148.7L425.4,113.4L436.8,145.3L448.3,123.9L459.7,126.1L471.1,121.3L482.6,148L494,117.2L505.4,117.5L516.8,128L528.3,140.3L539.7,124.3"/><path class="line s1" d="M71.1,72.3L82.5,88.7L94,89.9L105.4,60L116.8,69.7L128.2,76.6L139.7,74.5L151.1,77.5L162.5,58.3L174,83.5L185.4,59.2L196.8,66.4L208.3,60.9L219.7,90.4L231.1,65.2L242.5,48.4L254,58.5L265.4,70.6L276.8,46.9L288.3,47.1L299.7,81.7L311.1,85L322.5,79.6L334,82.5L345.4,94L356.8,78L368.3,57.5L379.7,76.2L391.1,46.1L402.5,79.4L414,74.3L425.4,53.9L436.8,55.4L448.3,81.9L459.7,75.4L471.1,63.2L482.6,46.3L494,73.8L505.4,58.5L516.8,83.3L528.3,74.6L539.7,63"/><path class="line s2" d="M71.1,196.8L82.5,206L94,190.6L105.4,192.6L116.8,200.3L128.2,205.2L139.7,198.5L151.1,192.7L162.5,195.3L174,191.7L185.4,195.4L196.8,201.1L208.3,196.5L219.7,200.6L231.1,202.9L242.5,200.2L254,203.2L265.4,204.3L276.8,195L288.3,188.2L299.7,206.3L311.1,206.5L322.5,197.4L334,187L345.4,200.5L356.8,198.7L368.3,189.2L379.7,193.4L391.1,188.4L402.5,202.2L414,189.8L425.4,202.6L436.8,191.3L448.3,187.8L459.7,196.2L471.1,195.5L482.6,198.8L494,205.7L505.4,194.1L516.8,199.3L528.3,198.7L539.7,195.9"/><text class="value s1" x="545.7" y="67" text-anchor="start">US $9,730</text><text class="value s0" x="545.7" y="128.3" text-anchor="start">EU $6,895</text><text class="value s2" x="545.7" y="199.9" text-anchor="start">APAC $3,578</text></svg></div>
+    <figcaption>Daily revenue by region. EU dips from the 26th to the 29th.</figcaption>
+  </figure>
+<details class="source-note" data-note="daily"><summary>daily · 126 rows · as of 2026-12-14 19:26 UTC</summary><pre><code class="language-sql">select day, region, round(sum(total), 0) as revenue from orders group by 1, 2 order by 1</code></pre></details>
+  <details><summary>Every order day</summary>
+    <table data-source="orders" data-sortable data-format="total:$,.2f"><thead><tr><th>day</th><th>region</th><th>plan</th><th class="num">total</th></tr></thead><tbody><tr><td>2026-11-01</td><td>EU</td><td>Pro</td><td class="num">$3,978.03</td></tr><tr><td>2026-11-01</td><td>EU</td><td>Team</td><td class="num">$2,068.04</td></tr><tr><td>2026-11-01</td><td>US</td><td>Pro</td><td class="num">$6,376.21</td></tr><tr><td>2026-11-01</td><td>US</td><td>Team</td><td class="num">$2,924.66</td></tr><tr><td>2026-11-01</td><td>APAC</td><td>Pro</td><td class="num">$2,324.76</td></tr><tr><td>2026-11-01</td><td>APAC</td><td>Team</td><td class="num">$1,214.03</td></tr><tr><td>2026-11-02</td><td>EU</td><td>Pro</td><td class="num">$3,643.08</td></tr><tr><td>2026-11-02</td><td>EU</td><td>Team</td><td class="num">$2,315.15</td></tr><tr><td>2026-11-02</td><td>US</td><td>Pro</td><td class="num">$5,253.62</td></tr><tr><td>2026-11-02</td><td>US</td><td>Team</td><td class="num">$3,288.21</td></tr><tr><td>2026-11-02</td><td>APAC</td><td>Pro</td><td class="num">$2,003.20</td></tr><tr><td>2026-11-02</td><td>APAC</td><td>Team</td><td class="num">$1,109.68</td></tr><tr><td>2026-11-03</td><td>EU</td><td>Pro</td><td class="num">$4,104.89</td></tr><tr><td>2026-11-03</td><td>EU</td><td>Team</td><td class="num">$2,536.51</td></tr><tr><td>2026-11-03</td><td>US</td><td>Pro</td><td class="num">$5,411.56</td></tr><tr><td>2026-11-03</td><td>US</td><td>Team</td><td class="num">$3,076.44</td></tr><tr><td>2026-11-03</td><td>APAC</td><td>Pro</td><td class="num">$2,387.93</td></tr><tr><td>2026-11-03</td><td>APAC</td><td>Team</td><td class="num">$1,434.91</td></tr><tr><td>2026-11-04</td><td>EU</td><td>Pro</td><td class="num">$4,297.15</td></tr><tr><td>2026-11-04</td><td>EU</td><td>Team</td><td class="num">$2,238.40</td></tr><tr><td>2026-11-04</td><td>US</td><td>Pro</td><td class="num">$6,971.55</td></tr><tr><td>2026-11-04</td><td>US</td><td>Team</td><td class="num">$2,898.64</td></tr><tr><td>2026-11-04</td><td>APAC</td><td>Pro</td><td class="num">$2,547.34</td></tr><tr><td>2026-11-04</td><td>APAC</td><td>Team</td><td class="num">$1,185.16</td></tr><tr><td>2026-11-05</td><td>EU</td><td>Pro</td><td class="num">$3,751.76</td></tr><tr><td>2026-11-05</td><td>EU</td><td>Team</td><td class="num">$2,045.13</td></tr><tr><td>2026-11-05</td><td>US</td><td>Pro</td><td class="num">$5,749.52</td></tr><tr><td>2026-11-05</td><td>US</td><td>Team</td><td class="num">$3,673.18</td></tr><tr><td>2026-11-05</td><td>APAC</td><td>Pro</td><td class="num">$2,079.70</td></tr><tr><td>2026-11-05</td><td>APAC</td><td>Team</td><td class="num">$1,295.97</td></tr><tr><td>2026-11-06</td><td>EU</td><td>Pro</td><td class="num">$4,375.03</td></tr><tr><td>2026-11-06</td><td>EU</td><td>Team</td><td class="num">$2,221.57</td></tr><tr><td>2026-11-06</td><td>US</td><td>Pro</td><td class="num">$6,187.37</td></tr><tr><td>2026-11-06</td><td>US</td><td>Team</td><td class="num">$2,914.95</td></tr><tr><td>2026-11-06</td><td>APAC</td><td>Pro</td><td class="num">$1,996.12</td></tr><tr><td>2026-11-06</td><td>APAC</td><td>Team</td><td class="num">$1,153.41</td></tr><tr><td>2026-11-07</td><td>EU</td><td>Pro</td><td class="num">$4,427.30</td></tr><tr><td>2026-11-07</td><td>EU</td><td>Team</td><td class="num">$2,259.82</td></tr><tr><td>2026-11-07</td><td>US</td><td>Pro</td><td class="num">$5,759.89</td></tr><tr><td>2026-11-07</td><td>US</td><td>Team</td><td class="num">$3,441.12</td></tr><tr><td>2026-11-07</td><td>APAC</td><td>Pro</td><td class="num">$2,267.70</td></tr><tr><td>2026-11-07</td><td>APAC</td><td>Team</td><td class="num">$1,189.01</td></tr><tr><td>2026-11-08</td><td>EU</td><td>Pro</td><td class="num">$4,570.92</td></tr><tr><td>2026-11-08</td><td>EU</td><td>Team</td><td class="num">$2,447.90</td></tr><tr><td>2026-11-08</td><td>US</td><td>Pro</td><td class="num">$5,631.70</td></tr><tr><td>2026-11-08</td><td>US</td><td>Team</td><td class="num">$3,429.91</td></tr><tr><td>2026-11-08</td><td>APAC</td><td>Pro</td><td class="num">$2,317.39</td></tr><tr><td>2026-11-08</td><td>APAC</td><td>Team</td><td class="num">$1,407.36</td></tr><tr><td>2026-11-09</td><td>EU</td><td>Pro</td><td class="num">$4,489.10</td></tr><tr><td>2026-11-09</td><td>EU</td><td>Team</td><td class="num">$2,163.04</td></tr><tr><td>2026-11-09</td><td>US</td><td>Pro</td><td class="num">$6,978.72</td></tr><tr><td>2026-11-09</td><td>US</td><td>Team</td><td class="num">$2,970.58</td></tr><tr><td>2026-11-09</td><td>APAC</td><td>Pro</td><td class="num">$2,243.50</td></tr><tr><td>2026-11-09</td><td>APAC</td><td>Team</td><td class="num">$1,362.58</td></tr><tr><td>2026-11-10</td><td>EU</td><td>Pro</td><td class="num">$3,761.50</td></tr><tr><td>2026-11-10</td><td>EU</td><td>Team</td><td class="num">$2,302.35</td></tr><tr><td>2026-11-10</td><td>US</td><td>Pro</td><td class="num">$5,256.75</td></tr><tr><td>2026-11-10</td><td>US</td><td>Team</td><td class="num">$3,524.31</td></tr><tr><td>2026-11-10</td><td>APAC</td><td>Pro</td><td class="num">$2,482.55</td></tr><tr><td>2026-11-10</td><td>APAC</td><td>Team</td><td class="num">$1,292.71</td></tr><tr><td>2026-11-11</td><td>EU</td><td>Pro</td><td class="num">$4,673.10</td></tr><tr><td>2026-11-11</td><td>EU</td><td>Team</td><td class="num">$2,180.93</td></tr><tr><td>2026-11-11</td><td>US</td><td>Pro</td><td class="num">$6,457.39</td></tr><tr><td>2026-11-11</td><td>US</td><td>Team</td><td class="num">$3,449.98</td></tr><tr><td>2026-11-11</td><td>APAC</td><td>Pro</td><td class="num">$2,355.13</td></tr><tr><td>2026-11-11</td><td>APAC</td><td>Team</td><td class="num">$1,248.38</td></tr><tr><td>2026-11-12</td><td>EU</td><td>Pro</td><td class="num">$4,628.36</td></tr><tr><td>2026-11-12</td><td>EU</td><td>Team</td><td class="num">$2,618.16</td></tr><tr><td>2026-11-12</td><td>US</td><td>Pro</td><td class="num">$6,052.60</td></tr><tr><td>2026-11-12</td><td>US</td><td>Team</td><td class="num">$3,520.22</td></tr><tr><td>2026-11-12</td><td>APAC</td><td>Pro</td><td class="num">$1,996.86</td></tr><tr><td>2026-11-12</td><td>APAC</td><td>Team</td><td class="num">$1,341.47</td></tr><tr><td>2026-11-13</td><td>EU</td><td>Pro</td><td class="num">$4,385.38</td></tr><tr><td>2026-11-13</td><td>EU</td><td>Team</td><td class="num">$2,651.72</td></tr><tr><td>2026-11-13</td><td>US</td><td>Pro</td><td class="num">$6,689.12</td></tr><tr><td>2026-11-13</td><td>US</td><td>Team</td><td class="num">$3,138.20</td></tr><tr><td>2026-11-13</td><td>APAC</td><td>Pro</td><td class="num">$2,221.20</td></tr><tr><td>2026-11-13</td><td>APAC</td><td>Team</td><td class="num">$1,329.00</td></tr><tr><td>2026-11-14</td><td>EU</td><td>Pro</td><td class="num">$3,598.43</td></tr><tr><td>2026-11-14</td><td>EU</td><td>Team</td><td class="num">$2,283.45</td></tr><tr><td>2026-11-14</td><td>US</td><td>Pro</td><td class="num">$5,492.53</td></tr><tr><td>2026-11-14</td><td>US</td><td>Team</td><td class="num">$2,969.61</td></tr><tr><td>2026-11-14</td><td>APAC</td><td>Pro</td><td class="num">$1,995.68</td></tr><tr><td>2026-11-14</td><td>APAC</td><td>Team</td><td class="num">$1,366.79</td></tr><tr><td>2026-11-15</td><td>EU</td><td>Pro</td><td class="num">$3,732.97</td></tr><tr><td>2026-11-15</td><td>EU</td><td>Team</td><td class="num">$2,135.10</td></tr><tr><td>2026-11-15</td><td>US</td><td>Pro</td><td class="num">$5,900.44</td></tr><tr><td>2026-11-15</td><td>US</td><td>Team</td><td class="num">$3,728.84</td></tr><tr><td>2026-11-15</td><td>APAC</td><td>Pro</td><td class="num">$2,010.60</td></tr><tr><td>2026-11-15</td><td>APAC</td><td>Team</td><td class="num">$1,245.72</td></tr><tr><td>2026-11-16</td><td>EU</td><td>Pro</td><td class="num">$4,262.29</td></tr><tr><td>2026-11-16</td><td>EU</td><td>Team</td><td class="num">$2,575.68</td></tr><tr><td>2026-11-16</td><td>US</td><td>Pro</td><td class="num">$6,684.28</td></tr><tr><td>2026-11-16</td><td>US</td><td>Team</td><td class="num">$3,721.35</td></tr><tr><td>2026-11-16</td><td>APAC</td><td>Pro</td><td class="num">$2,147.11</td></tr><tr><td>2026-11-16</td><td>APAC</td><td>Team</td><td class="num">$1,232.86</td></tr><tr><td>2026-11-17</td><td>EU</td><td>Pro</td><td class="num">$4,022.05</td></tr><tr><td>2026-11-17</td><td>EU</td><td>Team</td><td class="num">$2,576.25</td></tr><tr><td>2026-11-17</td><td>US</td><td>Pro</td><td class="num">$6,937.65</td></tr><tr><td>2026-11-17</td><td>US</td><td>Team</td><td class="num">$3,003.65</td></tr><tr><td>2026-11-17</td><td>APAC</td><td>Pro</td><td class="num">$2,076.59</td></tr><tr><td>2026-11-17</td><td>APAC</td><td>Team</td><td class="num">$1,163.28</td></tr><tr><td>2026-11-18</td><td>EU</td><td>Pro</td><td class="num">$3,864.00</td></tr><tr><td>2026-11-18</td><td>EU</td><td>Team</td><td class="num">$2,299.58</td></tr><tr><td>2026-11-18</td><td>US</td><td>Pro</td><td class="num">$6,263.10</td></tr><tr><td>2026-11-18</td><td>US</td><td>Team</td><td class="num">$3,116.20</td></tr><tr><td>2026-11-18</td><td>APAC</td><td>Pro</td><td class="num">$1,957.82</td></tr><tr><td>2026-11-18</td><td>APAC</td><td>Team</td><td class="num">$1,234.24</td></tr><tr><td>2026-11-19</td><td>EU</td><td>Pro</td><td class="num">$4,035.26</td></tr><tr><td>2026-11-19</td><td>EU</td><td>Team</td><td class="num">$2,355.97</td></tr><tr><td>2026-11-19</td><td>US</td><td>Pro</td><td class="num">$6,929.17</td></tr><tr><td>2026-11-19</td><td>US</td><td>Team</td><td class="num">$3,546.73</td></tr><tr><td>2026-11-19</td><td>APAC</td><td>Pro</td><td class="num">$2,310.69</td></tr><tr><td>2026-11-19</td><td>APAC</td><td>Team</td><td class="num">$1,309.63</td></tr><tr><td>2026-11-20</td><td>EU</td><td>Pro</td><td class="num">$4,422.01</td></tr><tr><td>2026-11-20</td><td>EU</td><td>Team</td><td class="num">$2,000.92</td></tr><tr><td>2026-11-20</td><td>US</td><td>Pro</td><td class="num">$6,831.15</td></tr><tr><td>2026-11-20</td><td>US</td><td>Team</td><td class="num">$3,636.79</td></tr><tr><td>2026-11-20</td><td>APAC</td><td>Pro</td><td class="num">$2,558.41</td></tr><tr><td>2026-11-20</td><td>APAC</td><td>Team</td><td class="num">$1,378.04</td></tr><tr><td>2026-11-21</td><td>EU</td><td>Pro</td><td class="num">$4,064.40</td></tr><tr><td>2026-11-21</td><td>EU</td><td>Team</td><td class="num">$2,239.99</td></tr><tr><td>2026-11-21</td><td>US</td><td>Pro</td><td class="num">$5,374.47</td></tr><tr><td>2026-11-21</td><td>US</td><td>Team</td><td class="num">$3,490.16</td></tr><tr><td>2026-11-21</td><td>APAC</td><td>Pro</td><td class="num">$1,997.95</td></tr><tr><td>2026-11-21</td><td>APAC</td><td>Team</td><td class="num">$1,100.81</td></tr><tr><td>2026-11-22</td><td>EU</td><td>Pro</td><td class="num">$3,833.04</td></tr><tr><td>2026-11-22</td><td>EU</td><td>Team</td><td class="num">$2,075.98</td></tr><tr><td>2026-11-22</td><td>US</td><td>Pro</td><td class="num">$5,807.30</td></tr><tr><td>2026-11-22</td><td>US</td><td>Team</td><td class="num">$2,904.67</td></tr><tr><td>2026-11-22</td><td>APAC</td><td>Pro</td><td class="num">$1,955.16</td></tr><tr><td>2026-11-22</td><td>APAC</td><td>Team</td><td class="num">$1,132.66</td></tr><tr><td>2026-11-23</td><td>EU</td><td>Pro</td><td class="num">$3,697.85</td></tr><tr><td>2026-11-23</td><td>EU</td><td>Team</td><td class="num">$2,215.48</td></tr><tr><td>2026-11-23</td><td>US</td><td>Pro</td><td class="num">$5,231.67</td></tr><tr><td>2026-11-23</td><td>US</td><td>Team</td><td class="num">$3,731.77</td></tr><tr><td>2026-11-23</td><td>APAC</td><td>Pro</td><td class="num">$2,378.71</td></tr><tr><td>2026-11-23</td><td>APAC</td><td>Team</td><td class="num">$1,131.62</td></tr><tr><td>2026-11-24</td><td>EU</td><td>Pro</td><td class="num">$3,887.84</td></tr><tr><td>2026-11-24</td><td>EU</td><td>Team</td><td class="num">$2,204.24</td></tr><tr><td>2026-11-24</td><td>US</td><td>Pro</td><td class="num">$5,851.42</td></tr><tr><td>2026-11-24</td><td>US</td><td>Team</td><td class="num">$2,975.39</td></tr><tr><td>2026-11-24</td><td>APAC</td><td>Pro</td><td class="num">$2,540.77</td></tr><tr><td>2026-11-24</td><td>APAC</td><td>Team</td><td class="num">$1,452.13</td></tr><tr><td>2026-11-25</td><td>EU</td><td>Pro</td><td class="num">$4,157.15</td></tr><tr><td>2026-11-25</td><td>EU</td><td>Team</td><td class="num">$2,298.80</td></tr><tr><td>2026-11-25</td><td>US</td><td>Pro</td><td class="num">$5,342.17</td></tr><tr><td>2026-11-25</td><td>US</td><td>Team</td><td class="num">$2,954.60</td></tr><tr><td>2026-11-25</td><td>APAC</td><td>Pro</td><td class="num">$2,191.42</td></tr><tr><td>2026-11-25</td><td>APAC</td><td>Team</td><td class="num">$1,175.73</td></tr><tr><td>2026-11-26</td><td>EU</td><td>Pro</td><td class="num">$2,860.90</td></tr><tr><td>2026-11-26</td><td>EU</td><td>Team</td><td class="num">$1,286.73</td></tr><tr><td>2026-11-26</td><td>US</td><td>Pro</td><td class="num">$5,227.27</td></tr><tr><td>2026-11-26</td><td>US</td><td>Team</td><td class="num">$3,808.92</td></tr><tr><td>2026-11-26</td><td>APAC</td><td>Pro</td><td class="num">$2,319.50</td></tr><tr><td>2026-11-26</td><td>APAC</td><td>Team</td><td class="num">$1,130.89</td></tr><tr><td>2026-11-27</td><td>EU</td><td>Pro</td><td class="num">$2,637.73</td></tr><tr><td>2026-11-27</td><td>EU</td><td>Team</td><td class="num">$1,228.99</td></tr><tr><td>2026-11-27</td><td>US</td><td>Pro</td><td class="num">$6,151.44</td></tr><tr><td>2026-11-27</td><td>US</td><td>Team</td><td class="num">$3,836.61</td></tr><tr><td>2026-11-27</td><td>APAC</td><td>Pro</td><td class="num">$2,550.69</td></tr><tr><td>2026-11-27</td><td>APAC</td><td>Team</td><td class="num">$1,339.46</td></tr><tr><td>2026-11-28</td><td>EU</td><td>Pro</td><td class="num">$2,417.38</td></tr><tr><td>2026-11-28</td><td>EU</td><td>Team</td><td class="num">$1,374.93</td></tr><tr><td>2026-11-28</td><td>US</td><td>Pro</td><td class="num">$5,490.69</td></tr><tr><td>2026-11-28</td><td>US</td><td>Team</td><td class="num">$3,628.71</td></tr><tr><td>2026-11-28</td><td>APAC</td><td>Pro</td><td class="num">$2,322.49</td></tr><tr><td>2026-11-28</td><td>APAC</td><td>Team</td><td class="num">$1,370.90</td></tr><tr><td>2026-11-29</td><td>EU</td><td>Pro</td><td class="num">$2,470.93</td></tr><tr><td>2026-11-29</td><td>EU</td><td>Team</td><td class="num">$1,313.20</td></tr><tr><td>2026-11-29</td><td>US</td><td>Pro</td><td class="num">$6,670.07</td></tr><tr><td>2026-11-29</td><td>US</td><td>Team</td><td class="num">$3,843.08</td></tr><tr><td>2026-11-29</td><td>APAC</td><td>Pro</td><td class="num">$2,543.31</td></tr><tr><td>2026-11-29</td><td>APAC</td><td>Team</td><td class="num">$1,381.16</td></tr><tr><td>2026-11-30</td><td>EU</td><td>Pro</td><td class="num">$4,601.10</td></tr><tr><td>2026-11-30</td><td>EU</td><td>Team</td><td class="num">$2,476.23</td></tr><tr><td>2026-11-30</td><td>US</td><td>Pro</td><td class="num">$5,599.93</td></tr><tr><td>2026-11-30</td><td>US</td><td>Team</td><td class="num">$3,372.75</td></tr><tr><td>2026-11-30</td><td>APAC</td><td>Pro</td><td class="num">$2,200.34</td></tr><tr><td>2026-11-30</td><td>APAC</td><td>Team</td><td class="num">$1,086.25</td></tr><tr><td>2026-12-01</td><td>EU</td><td>Pro</td><td class="num">$3,605.20</td></tr><tr><td>2026-12-01</td><td>EU</td><td>Team</td><td class="num">$2,157.14</td></tr><tr><td>2026-12-01</td><td>US</td><td>Pro</td><td class="num">$5,659.29</td></tr><tr><td>2026-12-01</td><td>US</td><td>Team</td><td class="num">$3,548.77</td></tr><tr><td>2026-12-01</td><td>APAC</td><td>Pro</td><td class="num">$2,615.00</td></tr><tr><td>2026-12-01</td><td>APAC</td><td>Team</td><td class="num">$1,244.97</td></tr><tr><td>2026-12-02</td><td>EU</td><td>Pro</td><td class="num">$4,750.65</td></tr><tr><td>2026-12-02</td><td>EU</td><td>Team</td><td class="num">$2,648.21</td></tr><tr><td>2026-12-02</td><td>US</td><td>Pro</td><td class="num">$6,932.65</td></tr><tr><td>2026-12-02</td><td>US</td><td>Team</td><td class="num">$3,218.76</td></tr><tr><td>2026-12-02</td><td>APAC</td><td>Pro</td><td class="num">$2,107.12</td></tr><tr><td>2026-12-02</td><td>APAC</td><td>Team</td><td class="num">$1,161.34</td></tr><tr><td>2026-12-03</td><td>EU</td><td>Pro</td><td class="num">$3,817.85</td></tr><tr><td>2026-12-03</td><td>EU</td><td>Team</td><td class="num">$2,105.13</td></tr><tr><td>2026-12-03</td><td>US</td><td>Pro</td><td class="num">$6,327.04</td></tr><tr><td>2026-12-03</td><td>US</td><td>Team</td><td class="num">$3,757.91</td></tr><tr><td>2026-12-03</td><td>APAC</td><td>Pro</td><td class="num">$2,534.90</td></tr><tr><td>2026-12-03</td><td>APAC</td><td>Team</td><td class="num">$1,257.21</td></tr><tr><td>2026-12-04</td><td>EU</td><td>Pro</td><td class="num">$4,392.75</td></tr><tr><td>2026-12-04</td><td>EU</td><td>Team</td><td class="num">$2,517.65</td></tr><tr><td>2026-12-04</td><td>US</td><td>Pro</td><td class="num">$5,340.14</td></tr><tr><td>2026-12-04</td><td>US</td><td>Team</td><td class="num">$3,516.63</td></tr><tr><td>2026-12-04</td><td>APAC</td><td>Pro</td><td class="num">$2,582.75</td></tr><tr><td>2026-12-04</td><td>APAC</td><td>Team</td><td class="num">$1,372.13</td></tr><tr><td>2026-12-05</td><td>EU</td><td>Pro</td><td class="num">$4,515.18</td></tr><tr><td>2026-12-05</td><td>EU</td><td>Team</td><td class="num">$2,294.78</td></tr><tr><td>2026-12-05</td><td>US</td><td>Pro</td><td class="num">$5,511.69</td></tr><tr><td>2026-12-05</td><td>US</td><td>Team</td><td class="num">$3,646.01</td></tr><tr><td>2026-12-05</td><td>APAC</td><td>Pro</td><td class="num">$2,184.44</td></tr><tr><td>2026-12-05</td><td>APAC</td><td>Team</td><td class="num">$1,379.16</td></tr><tr><td>2026-12-06</td><td>EU</td><td>Pro</td><td class="num">$4,794.29</td></tr><tr><td>2026-12-06</td><td>EU</td><td>Team</td><td class="num">$2,237.82</td></tr><tr><td>2026-12-06</td><td>US</td><td>Pro</td><td class="num">$5,919.54</td></tr><tr><td>2026-12-06</td><td>US</td><td>Team</td><td class="num">$3,804.70</td></tr><tr><td>2026-12-06</td><td>APAC</td><td>Pro</td><td class="num">$2,455.11</td></tr><tr><td>2026-12-06</td><td>APAC</td><td>Team</td><td class="num">$1,139.77</td></tr><tr><td>2026-12-07</td><td>EU</td><td>Pro</td><td class="num">$3,730.07</td></tr><tr><td>2026-12-07</td><td>EU</td><td>Team</td><td class="num">$2,068.25</td></tr><tr><td>2026-12-07</td><td>US</td><td>Pro</td><td class="num">$6,840.88</td></tr><tr><td>2026-12-07</td><td>US</td><td>Team</td><td class="num">$3,663.49</td></tr><tr><td>2026-12-07</td><td>APAC</td><td>Pro</td><td class="num">$2,055.86</td></tr><tr><td>2026-12-07</td><td>APAC</td><td>Team</td><td class="num">$1,388.91</td></tr><tr><td>2026-12-08</td><td>EU</td><td>Pro</td><td class="num">$4,805.19</td></tr><tr><td>2026-12-08</td><td>EU</td><td>Team</td><td class="num">$2,418.99</td></tr><tr><td>2026-12-08</td><td>US</td><td>Pro</td><td class="num">$5,826.25</td></tr><tr><td>2026-12-08</td><td>US</td><td>Team</td><td class="num">$3,403.98</td></tr><tr><td>2026-12-08</td><td>APAC</td><td>Pro</td><td class="num">$2,045.38</td></tr><tr><td>2026-12-08</td><td>APAC</td><td>Team</td><td class="num">$1,080.66</td></tr><tr><td>2026-12-09</td><td>EU</td><td>Pro</td><td class="num">$4,793.32</td></tr><tr><td>2026-12-09</td><td>EU</td><td>Team</td><td class="num">$2,413.72</td></tr><tr><td>2026-12-09</td><td>US</td><td>Pro</td><td class="num">$6,148.64</td></tr><tr><td>2026-12-09</td><td>US</td><td>Team</td><td class="num">$3,791.44</td></tr><tr><td>2026-12-09</td><td>APAC</td><td>Pro</td><td class="num">$2,254.33</td></tr><tr><td>2026-12-09</td><td>APAC</td><td>Team</td><td class="num">$1,406.08</td></tr><tr><td>2026-12-10</td><td>EU</td><td>Pro</td><td class="num">$4,610.96</td></tr><tr><td>2026-12-10</td><td>EU</td><td>Team</td><td class="num">$2,109.75</td></tr><tr><td>2026-12-10</td><td>US</td><td>Pro</td><td class="num">$5,645.86</td></tr><tr><td>2026-12-10</td><td>US</td><td>Team</td><td class="num">$3,146.62</td></tr><tr><td>2026-12-10</td><td>APAC</td><td>Pro</td><td class="num">$2,120.97</td></tr><tr><td>2026-12-10</td><td>APAC</td><td>Team</td><td class="num">$1,297.80</td></tr><tr><td>2026-12-11</td><td>EU</td><td>Pro</td><td class="num">$3,896.80</td></tr><tr><td>2026-12-11</td><td>EU</td><td>Team</td><td class="num">$2,253.88</td></tr><tr><td>2026-12-11</td><td>US</td><td>Pro</td><td class="num">$5,424.86</td></tr><tr><td>2026-12-11</td><td>US</td><td>Team</td><td class="num">$3,767.68</td></tr><tr><td>2026-12-11</td><td>APAC</td><td>Pro</td><td class="num">$2,199.11</td></tr><tr><td>2026-12-11</td><td>APAC</td><td>Team</td><td class="num">$1,249.12</td></tr><tr><td>2026-12-12</td><td>EU</td><td>Pro</td><td class="num">$4,305.02</td></tr><tr><td>2026-12-12</td><td>EU</td><td>Team</td><td class="num">$2,590.18</td></tr><tr><td>2026-12-12</td><td>US</td><td>Pro</td><td class="num">$5,954.75</td></tr><tr><td>2026-12-12</td><td>US</td><td>Team</td><td class="num">$3,775.44</td></tr><tr><td>2026-12-12</td><td>APAC</td><td>Pro</td><td class="num">$2,301.14</td></tr><tr><td>2026-12-12</td><td>APAC</td><td>Team</td><td class="num">$1,277.08</td></tr></tbody></table>
+<details class="source-note" data-note="orders"><summary>orders · 252 rows · as of 2026-12-14 19:26 UTC</summary><pre><code class="language-sql">select day, region, plan, total from src</code></pre></details>
+  </details>
+  <div class="explorer" data-source="orders" data-facets="region, plan"><script type="application/json">[{"day":"2026-11-01","region":"EU","plan":"Pro","total":3978.03},{"day":"2026-11-01","region":"EU","plan":"Team","total":2068.04},{"day":"2026-11-01","region":"US","plan":"Pro","total":6376.21},{"day":"2026-11-01","region":"US","plan":"Team","total":2924.66},{"day":"2026-11-01","region":"APAC","plan":"Pro","total":2324.76},{"day":"2026-11-01","region":"APAC","plan":"Team","total":1214.03},{"day":"2026-11-02","region":"EU","plan":"Pro","total":3643.08},{"day":"2026-11-02","region":"EU","plan":"Team","total":2315.15},{"day":"2026-11-02","region":"US","plan":"Pro","total":5253.62},{"day":"2026-11-02","region":"US","plan":"Team","total":3288.21},{"day":"2026-11-02","region":"APAC","plan":"Pro","total":2003.2},{"day":"2026-11-02","region":"APAC","plan":"Team","total":1109.68},{"day":"2026-11-03","region":"EU","plan":"Pro","total":4104.89},{"day":"2026-11-03","region":"EU","plan":"Team","total":2536.51},{"day":"2026-11-03","region":"US","plan":"Pro","total":5411.56},{"day":"2026-11-03","region":"US","plan":"Team","total":3076.44},{"day":"2026-11-03","region":"APAC","plan":"Pro","total":2387.93},{"day":"2026-11-03","region":"APAC","plan":"Team","total":1434.91},{"day":"2026-11-04","region":"EU","plan":"Pro","total":4297.15},{"day":"2026-11-04","region":"EU","plan":"Team","total":2238.4},{"day":"2026-11-04","region":"US","plan":"Pro","total":6971.55},{"day":"2026-11-04","region":"US","plan":"Team","total":2898.64},{"day":"2026-11-04","region":"APAC","plan":"Pro","total":2547.34},{"day":"2026-11-04","region":"APAC","plan":"Team","total":1185.16},{"day":"2026-11-05","region":"EU","plan":"Pro","total":3751.76},{"day":"2026-11-05","region":"EU","plan":"Team","total":2045.13},{"day":"2026-11-05","region":"US","plan":"Pro","total":5749.52},{"day":"2026-11-05","region":"US","plan":"Team","total":3673.18},{"day":"2026-11-05","region":"APAC","plan":"Pro","total":2079.7},{"day":"2026-11-05","region":"APAC","plan":"Team","total":1295.97},{"day":"2026-11-06","region":"EU","plan":"Pro","total":4375.03},{"day":"2026-11-06","region":"EU","plan":"Team","total":2221.57},{"day":"2026-11-06","region":"US","plan":"Pro","total":6187.37},{"day":"2026-11-06","region":"US","plan":"Team","total":2914.95},{"day":"2026-11-06","region":"APAC","plan":"Pro","total":1996.12},{"day":"2026-11-06","region":"APAC","plan":"Team","total":1153.41},{"day":"2026-11-07","region":"EU","plan":"Pro","total":4427.3},{"day":"2026-11-07","region":"EU","plan":"Team","total":2259.82},{"day":"2026-11-07","region":"US","plan":"Pro","total":5759.89},{"day":"2026-11-07","region":"US","plan":"Team","total":3441.12},{"day":"2026-11-07","region":"APAC","plan":"Pro","total":2267.7},{"day":"2026-11-07","region":"APAC","plan":"Team","total":1189.01},{"day":"2026-11-08","region":"EU","plan":"Pro","total":4570.92},{"day":"2026-11-08","region":"EU","plan":"Team","total":2447.9},{"day":"2026-11-08","region":"US","plan":"Pro","total":5631.7},{"day":"2026-11-08","region":"US","plan":"Team","total":3429.91},{"day":"2026-11-08","region":"APAC","plan":"Pro","total":2317.39},{"day":"2026-11-08","region":"APAC","plan":"Team","total":1407.36},{"day":"2026-11-09","region":"EU","plan":"Pro","total":4489.1},{"day":"2026-11-09","region":"EU","plan":"Team","total":2163.04},{"day":"2026-11-09","region":"US","plan":"Pro","total":6978.72},{"day":"2026-11-09","region":"US","plan":"Team","total":2970.58},{"day":"2026-11-09","region":"APAC","plan":"Pro","total":2243.5},{"day":"2026-11-09","region":"APAC","plan":"Team","total":1362.58},{"day":"2026-11-10","region":"EU","plan":"Pro","total":3761.5},{"day":"2026-11-10","region":"EU","plan":"Team","total":2302.35},{"day":"2026-11-10","region":"US","plan":"Pro","total":5256.75},{"day":"2026-11-10","region":"US","plan":"Team","total":3524.31},{"day":"2026-11-10","region":"APAC","plan":"Pro","total":2482.55},{"day":"2026-11-10","region":"APAC","plan":"Team","total":1292.71},{"day":"2026-11-11","region":"EU","plan":"Pro","total":4673.1},{"day":"2026-11-11","region":"EU","plan":"Team","total":2180.93},{"day":"2026-11-11","region":"US","plan":"Pro","total":6457.39},{"day":"2026-11-11","region":"US","plan":"Team","total":3449.98},{"day":"2026-11-11","region":"APAC","plan":"Pro","total":2355.13},{"day":"2026-11-11","region":"APAC","plan":"Team","total":1248.38},{"day":"2026-11-12","region":"EU","plan":"Pro","total":4628.36},{"day":"2026-11-12","region":"EU","plan":"Team","total":2618.16},{"day":"2026-11-12","region":"US","plan":"Pro","total":6052.6},{"day":"2026-11-12","region":"US","plan":"Team","total":3520.22},{"day":"2026-11-12","region":"APAC","plan":"Pro","total":1996.86},{"day":"2026-11-12","region":"APAC","plan":"Team","total":1341.47},{"day":"2026-11-13","region":"EU","plan":"Pro","total":4385.38},{"day":"2026-11-13","region":"EU","plan":"Team","total":2651.72},{"day":"2026-11-13","region":"US","plan":"Pro","total":6689.12},{"day":"2026-11-13","region":"US","plan":"Team","total":3138.2},{"day":"2026-11-13","region":"APAC","plan":"Pro","total":2221.2},{"day":"2026-11-13","region":"APAC","plan":"Team","total":1329},{"day":"2026-11-14","region":"EU","plan":"Pro","total":3598.43},{"day":"2026-11-14","region":"EU","plan":"Team","total":2283.45},{"day":"2026-11-14","region":"US","plan":"Pro","total":5492.53},{"day":"2026-11-14","region":"US","plan":"Team","total":2969.61},{"day":"2026-11-14","region":"APAC","plan":"Pro","total":1995.68},{"day":"2026-11-14","region":"APAC","plan":"Team","total":1366.79},{"day":"2026-11-15","region":"EU","plan":"Pro","total":3732.97},{"day":"2026-11-15","region":"EU","plan":"Team","total":2135.1},{"day":"2026-11-15","region":"US","plan":"Pro","total":5900.44},{"day":"2026-11-15","region":"US","plan":"Team","total":3728.84},{"day":"2026-11-15","region":"APAC","plan":"Pro","total":2010.6},{"day":"2026-11-15","region":"APAC","plan":"Team","total":1245.72},{"day":"2026-11-16","region":"EU","plan":"Pro","total":4262.29},{"day":"2026-11-16","region":"EU","plan":"Team","total":2575.68},{"day":"2026-11-16","region":"US","plan":"Pro","total":6684.28},{"day":"2026-11-16","region":"US","plan":"Team","total":3721.35},{"day":"2026-11-16","region":"APAC","plan":"Pro","total":2147.11},{"day":"2026-11-16","region":"APAC","plan":"Team","total":1232.86},{"day":"2026-11-17","region":"EU","plan":"Pro","total":4022.05},{"day":"2026-11-17","region":"EU","plan":"Team","total":2576.25},{"day":"2026-11-17","region":"US","plan":"Pro","total":6937.65},{"day":"2026-11-17","region":"US","plan":"Team","total":3003.65},{"day":"2026-11-17","region":"APAC","plan":"Pro","total":2076.59},{"day":"2026-11-17","region":"APAC","plan":"Team","total":1163.28},{"day":"2026-11-18","region":"EU","plan":"Pro","total":3864},{"day":"2026-11-18","region":"EU","plan":"Team","total":2299.58},{"day":"2026-11-18","region":"US","plan":"Pro","total":6263.1},{"day":"2026-11-18","region":"US","plan":"Team","total":3116.2},{"day":"2026-11-18","region":"APAC","plan":"Pro","total":1957.82},{"day":"2026-11-18","region":"APAC","plan":"Team","total":1234.24},{"day":"2026-11-19","region":"EU","plan":"Pro","total":4035.26},{"day":"2026-11-19","region":"EU","plan":"Team","total":2355.97},{"day":"2026-11-19","region":"US","plan":"Pro","total":6929.17},{"day":"2026-11-19","region":"US","plan":"Team","total":3546.73},{"day":"2026-11-19","region":"APAC","plan":"Pro","total":2310.69},{"day":"2026-11-19","region":"APAC","plan":"Team","total":1309.63},{"day":"2026-11-20","region":"EU","plan":"Pro","total":4422.01},{"day":"2026-11-20","region":"EU","plan":"Team","total":2000.92},{"day":"2026-11-20","region":"US","plan":"Pro","total":6831.15},{"day":"2026-11-20","region":"US","plan":"Team","total":3636.79},{"day":"2026-11-20","region":"APAC","plan":"Pro","total":2558.41},{"day":"2026-11-20","region":"APAC","plan":"Team","total":1378.04},{"day":"2026-11-21","region":"EU","plan":"Pro","total":4064.4},{"day":"2026-11-21","region":"EU","plan":"Team","total":2239.99},{"day":"2026-11-21","region":"US","plan":"Pro","total":5374.47},{"day":"2026-11-21","region":"US","plan":"Team","total":3490.16},{"day":"2026-11-21","region":"APAC","plan":"Pro","total":1997.95},{"day":"2026-11-21","region":"APAC","plan":"Team","total":1100.81},{"day":"2026-11-22","region":"EU","plan":"Pro","total":3833.04},{"day":"2026-11-22","region":"EU","plan":"Team","total":2075.98},{"day":"2026-11-22","region":"US","plan":"Pro","total":5807.3},{"day":"2026-11-22","region":"US","plan":"Team","total":2904.67},{"day":"2026-11-22","region":"APAC","plan":"Pro","total":1955.16},{"day":"2026-11-22","region":"APAC","plan":"Team","total":1132.66},{"day":"2026-11-23","region":"EU","plan":"Pro","total":3697.85},{"day":"2026-11-23","region":"EU","plan":"Team","total":2215.48},{"day":"2026-11-23","region":"US","plan":"Pro","total":5231.67},{"day":"2026-11-23","region":"US","plan":"Team","total":3731.77},{"day":"2026-11-23","region":"APAC","plan":"Pro","total":2378.71},{"day":"2026-11-23","region":"APAC","plan":"Team","total":1131.62},{"day":"2026-11-24","region":"EU","plan":"Pro","total":3887.84},{"day":"2026-11-24","region":"EU","plan":"Team","total":2204.24},{"day":"2026-11-24","region":"US","plan":"Pro","total":5851.42},{"day":"2026-11-24","region":"US","plan":"Team","total":2975.39},{"day":"2026-11-24","region":"APAC","plan":"Pro","total":2540.77},{"day":"2026-11-24","region":"APAC","plan":"Team","total":1452.13},{"day":"2026-11-25","region":"EU","plan":"Pro","total":4157.15},{"day":"2026-11-25","region":"EU","plan":"Team","total":2298.8},{"day":"2026-11-25","region":"US","plan":"Pro","total":5342.17},{"day":"2026-11-25","region":"US","plan":"Team","total":2954.6},{"day":"2026-11-25","region":"APAC","plan":"Pro","total":2191.42},{"day":"2026-11-25","region":"APAC","plan":"Team","total":1175.73},{"day":"2026-11-26","region":"EU","plan":"Pro","total":2860.9},{"day":"2026-11-26","region":"EU","plan":"Team","total":1286.73},{"day":"2026-11-26","region":"US","plan":"Pro","total":5227.27},{"day":"2026-11-26","region":"US","plan":"Team","total":3808.92},{"day":"2026-11-26","region":"APAC","plan":"Pro","total":2319.5},{"day":"2026-11-26","region":"APAC","plan":"Team","total":1130.89},{"day":"2026-11-27","region":"EU","plan":"Pro","total":2637.73},{"day":"2026-11-27","region":"EU","plan":"Team","total":1228.99},{"day":"2026-11-27","region":"US","plan":"Pro","total":6151.44},{"day":"2026-11-27","region":"US","plan":"Team","total":3836.61},{"day":"2026-11-27","region":"APAC","plan":"Pro","total":2550.69},{"day":"2026-11-27","region":"APAC","plan":"Team","total":1339.46},{"day":"2026-11-28","region":"EU","plan":"Pro","total":2417.38},{"day":"2026-11-28","region":"EU","plan":"Team","total":1374.93},{"day":"2026-11-28","region":"US","plan":"Pro","total":5490.69},{"day":"2026-11-28","region":"US","plan":"Team","total":3628.71},{"day":"2026-11-28","region":"APAC","plan":"Pro","total":2322.49},{"day":"2026-11-28","region":"APAC","plan":"Team","total":1370.9},{"day":"2026-11-29","region":"EU","plan":"Pro","total":2470.93},{"day":"2026-11-29","region":"EU","plan":"Team","total":1313.2},{"day":"2026-11-29","region":"US","plan":"Pro","total":6670.07},{"day":"2026-11-29","region":"US","plan":"Team","total":3843.08},{"day":"2026-11-29","region":"APAC","plan":"Pro","total":2543.31},{"day":"2026-11-29","region":"APAC","plan":"Team","total":1381.16},{"day":"2026-11-30","region":"EU","plan":"Pro","total":4601.1},{"day":"2026-11-30","region":"EU","plan":"Team","total":2476.23},{"day":"2026-11-30","region":"US","plan":"Pro","total":5599.93},{"day":"2026-11-30","region":"US","plan":"Team","total":3372.75},{"day":"2026-11-30","region":"APAC","plan":"Pro","total":2200.34},{"day":"2026-11-30","region":"APAC","plan":"Team","total":1086.25},{"day":"2026-12-01","region":"EU","plan":"Pro","total":3605.2},{"day":"2026-12-01","region":"EU","plan":"Team","total":2157.14},{"day":"2026-12-01","region":"US","plan":"Pro","total":5659.29},{"day":"2026-12-01","region":"US","plan":"Team","total":3548.77},{"day":"2026-12-01","region":"APAC","plan":"Pro","total":2615},{"day":"2026-12-01","region":"APAC","plan":"Team","total":1244.97},{"day":"2026-12-02","region":"EU","plan":"Pro","total":4750.65},{"day":"2026-12-02","region":"EU","plan":"Team","total":2648.21},{"day":"2026-12-02","region":"US","plan":"Pro","total":6932.65},{"day":"2026-12-02","region":"US","plan":"Team","total":3218.76},{"day":"2026-12-02","region":"APAC","plan":"Pro","total":2107.12},{"day":"2026-12-02","region":"APAC","plan":"Team","total":1161.34},{"day":"2026-12-03","region":"EU","plan":"Pro","total":3817.85},{"day":"2026-12-03","region":"EU","plan":"Team","total":2105.13},{"day":"2026-12-03","region":"US","plan":"Pro","total":6327.04},{"day":"2026-12-03","region":"US","plan":"Team","total":3757.91},{"day":"2026-12-03","region":"APAC","plan":"Pro","total":2534.9},{"day":"2026-12-03","region":"APAC","plan":"Team","total":1257.21},{"day":"2026-12-04","region":"EU","plan":"Pro","total":4392.75},{"day":"2026-12-04","region":"EU","plan":"Team","total":2517.65},{"day":"2026-12-04","region":"US","plan":"Pro","total":5340.14},{"day":"2026-12-04","region":"US","plan":"Team","total":3516.63},{"day":"2026-12-04","region":"APAC","plan":"Pro","total":2582.75},{"day":"2026-12-04","region":"APAC","plan":"Team","total":1372.13},{"day":"2026-12-05","region":"EU","plan":"Pro","total":4515.18},{"day":"2026-12-05","region":"EU","plan":"Team","total":2294.78},{"day":"2026-12-05","region":"US","plan":"Pro","total":5511.69},{"day":"2026-12-05","region":"US","plan":"Team","total":3646.01},{"day":"2026-12-05","region":"APAC","plan":"Pro","total":2184.44},{"day":"2026-12-05","region":"APAC","plan":"Team","total":1379.16},{"day":"2026-12-06","region":"EU","plan":"Pro","total":4794.29},{"day":"2026-12-06","region":"EU","plan":"Team","total":2237.82},{"day":"2026-12-06","region":"US","plan":"Pro","total":5919.54},{"day":"2026-12-06","region":"US","plan":"Team","total":3804.7},{"day":"2026-12-06","region":"APAC","plan":"Pro","total":2455.11},{"day":"2026-12-06","region":"APAC","plan":"Team","total":1139.77},{"day":"2026-12-07","region":"EU","plan":"Pro","total":3730.07},{"day":"2026-12-07","region":"EU","plan":"Team","total":2068.25},{"day":"2026-12-07","region":"US","plan":"Pro","total":6840.88},{"day":"2026-12-07","region":"US","plan":"Team","total":3663.49},{"day":"2026-12-07","region":"APAC","plan":"Pro","total":2055.86},{"day":"2026-12-07","region":"APAC","plan":"Team","total":1388.91},{"day":"2026-12-08","region":"EU","plan":"Pro","total":4805.19},{"day":"2026-12-08","region":"EU","plan":"Team","total":2418.99},{"day":"2026-12-08","region":"US","plan":"Pro","total":5826.25},{"day":"2026-12-08","region":"US","plan":"Team","total":3403.98},{"day":"2026-12-08","region":"APAC","plan":"Pro","total":2045.38},{"day":"2026-12-08","region":"APAC","plan":"Team","total":1080.66},{"day":"2026-12-09","region":"EU","plan":"Pro","total":4793.32},{"day":"2026-12-09","region":"EU","plan":"Team","total":2413.72},{"day":"2026-12-09","region":"US","plan":"Pro","total":6148.64},{"day":"2026-12-09","region":"US","plan":"Team","total":3791.44},{"day":"2026-12-09","region":"APAC","plan":"Pro","total":2254.33},{"day":"2026-12-09","region":"APAC","plan":"Team","total":1406.08},{"day":"2026-12-10","region":"EU","plan":"Pro","total":4610.96},{"day":"2026-12-10","region":"EU","plan":"Team","total":2109.75},{"day":"2026-12-10","region":"US","plan":"Pro","total":5645.86},{"day":"2026-12-10","region":"US","plan":"Team","total":3146.62},{"day":"2026-12-10","region":"APAC","plan":"Pro","total":2120.97},{"day":"2026-12-10","region":"APAC","plan":"Team","total":1297.8},{"day":"2026-12-11","region":"EU","plan":"Pro","total":3896.8},{"day":"2026-12-11","region":"EU","plan":"Team","total":2253.88},{"day":"2026-12-11","region":"US","plan":"Pro","total":5424.86},{"day":"2026-12-11","region":"US","plan":"Team","total":3767.68},{"day":"2026-12-11","region":"APAC","plan":"Pro","total":2199.11},{"day":"2026-12-11","region":"APAC","plan":"Team","total":1249.12},{"day":"2026-12-12","region":"EU","plan":"Pro","total":4305.02},{"day":"2026-12-12","region":"EU","plan":"Team","total":2590.18},{"day":"2026-12-12","region":"US","plan":"Pro","total":5954.75},{"day":"2026-12-12","region":"US","plan":"Team","total":3775.44},{"day":"2026-12-12","region":"APAC","plan":"Pro","total":2301.14},{"day":"2026-12-12","region":"APAC","plan":"Team","total":1277.08}]</script></div>
+<details class="source-note" data-note="orders"><summary>orders · 252 rows · as of 2026-12-14 19:26 UTC</summary><pre><code class="language-sql">select day, region, plan, total from src</code></pre></details>
+</section>
+
+<section id="answers">
+  <p class="eyebrow">02 · Answers the reader picks</p>
+  <h2>Pick a region, and every block bound to it re-renders without a server.</h2>
+  <div class="ask" data-id="region" data-default="EU">
+    <p><b>Which region should the totals show?</b></p>
+    <label><input type="radio" name="region" value="EU"> EU</label>
+    <label><input type="radio" name="region" value="US"> US</label>
+    <label><input type="radio" name="region" value="APAC"> APAC</label>
+  </div>
+  <dl class="stats" data-source="kpis" data-format="Revenue:$,.0f;Average order:$,.0f"><div><dt>Revenue</dt><dd>$262,474</dd></div><div><dt>Order days</dt><dd>84</dd></div><div><dt>Average order</dt><dd>$3,125</dd></div></dl>
+<details class="source-note" data-note="kpis"><summary>kpis · 1 row · region=EU · as of 2026-12-14 19:26 UTC</summary><pre><code class="language-sql">select sum(total) as &quot;Revenue&quot;, count(*) as &quot;Order days&quot;, round(avg(total), 0) as &quot;Average order&quot; from orders where region = $region</code></pre></details>
+  <p>This region earned <data data-bind="kpis.Revenue" data-format="$,.0f" value="262473.95">$262,474</data> over six weeks, and the build checked that the query returned exactly one row.</p>
+</section>
+
+<script type="application/json" data-snapshot="by_region">{"id":"by_region","query":"select region, round(sum(total), 0) as revenue from orders group by 1 order by 2 desc","refresh":"build","asof":"2026-12-14T19:26:58.794Z","columns":[{"name":"region","type":"VARCHAR"},{"name":"revenue","type":"DOUBLE"}],"rows":[["US",395654],["EU",262474],["APAC",147787]]}</script>
+<script type="application/json" data-snapshot="picked" data-live>{"id":"picked","query":"select count(*) as \"Order days\", round(sum(total), 0) as \"Revenue\" from orders\nwhere total >= $min and ($pick is null or region = $pick)","refresh":"page","asof":"2026-12-14T19:26:58.834Z","columns":[{"name":"Order days","type":"BIGINT"},{"name":"Revenue","type":"DOUBLE"}],"rows":[[252,805915]],"params":["min","pick"],"default":"min=0","variants":{"min=0":[[252,805915]]},"reads":["orders"]}</script>
+
+<section id="filters">
+  <p class="eyebrow">03 · Filters the reader types or clicks</p>
+  <h2>Click a bar or type a minimum, and DuckDB-WASM re-runs the query in the page.</h2>
+  <p><label>Smallest order day <input type="number" name="min" value="0" step="500"></label></p>
+  <figure class="chart" data-source="by_region" data-mark="bar" data-x="region" data-y="revenue" data-select="pick" data-format="revenue:$,.0f"><div class="scroll"><svg viewBox="0 0 640 110" width="640" height="110" role="img" aria-label="Revenue by region. Click a bar to filter the totals below it."><line class="axis" x1="43.2" x2="43.2" y1="10" y2="100"/><rect class="bar s0" data-value="US" x="43.2" y="14" width="524.4" height="22"/><text class="tick x" x="35.2" y="29" text-anchor="end">US</text><text class="value" x="573.6" y="29" text-anchor="start">$395,654</text><rect class="bar s0" data-value="EU" x="43.2" y="44" width="347.9" height="22"/><text class="tick x" x="35.2" y="59" text-anchor="end">EU</text><text class="value" x="397.1" y="59" text-anchor="start">$262,474</text><rect class="bar s0" data-value="APAC" x="43.2" y="74" width="195.9" height="22"/><text class="tick x" x="35.2" y="89" text-anchor="end">APAC</text><text class="value" x="245.1" y="89" text-anchor="start">$147,787</text></svg></div>
+    <figcaption>Revenue by region. Click a bar to filter the totals below it.</figcaption>
+  </figure>
+<details class="source-note" data-note="by_region"><summary>by_region · 3 rows · as of 2026-12-14 19:26 UTC</summary><pre><code class="language-sql">select region, round(sum(total), 0) as revenue from orders group by 1 order by 2 desc</code></pre></details>
+  <dl class="stats" data-source="picked" data-format="Revenue:$,.0f"><div><dt>Order days</dt><dd>252</dd></div><div><dt>Revenue</dt><dd>$805,915</dd></div></dl>
+<details class="source-note" data-note="picked"><summary>picked · 1 row · min=0 · as of 2026-12-14 19:26 UTC</summary><pre><code class="language-sql">select count(*) as &quot;Order days&quot;, round(sum(total), 0) as &quot;Revenue&quot; from orders
+where total &gt;= $min and ($pick is null or region = $pick)</code></pre></details>
+</section>
+
+<script type="application/json" data-snapshot="issues" data-live>{"id":"issues","from":"connector","query":"select state, count(*) as \"Issues\" from src group by 1 order by 2 desc","refresh":"build","asof":"2026-12-14T19:26:58.875Z","columns":[{"name":"state","type":"VARCHAR"},{"name":"Issues","type":"BIGINT"}],"rows":[["Done",5],["In Progress",3],["Todo",1],["In Review",1]],"connector":{"server":"Linear","tool":"list_issues","input":{"team":"ENG"},"rows":"issues"}}</script>
+
+<section id="connector">
+  <p class="eyebrow">04 · Rows from the reader's connector</p>
+  <h2>On a published artifact, each viewer's own Linear account fills this table.</h2>
+  <table data-source="issues"><thead><tr><th>state</th><th class="num">Issues</th></tr></thead><tbody><tr><td>Done</td><td class="num">5</td></tr><tr><td>In Progress</td><td class="num">3</td></tr><tr><td>Todo</td><td class="num">1</td></tr><tr><td>In Review</td><td class="num">1</td></tr></tbody></table>
+<details class="source-note" data-note="issues"><summary>issues · 4 rows · as of 2026-12-14 19:26 UTC</summary><pre><code class="language-sql">select state, count(*) as &quot;Issues&quot; from src group by 1 order by 2 desc</code></pre></details>
+  <p>Outside Claude the table keeps the saved sample, and its note says where the live rows come from.</p>
+</section>
+
+</main></div>
+<script type="application/json" data-component="sections">{"snapshot":"01 · Snapshot One source feeds a chart, a table, the stats and an explorer. Each block below names the source it reads, and a note under it gives the row count, the query and when it ran. $2,000 $4,000 $6,000 $8,000 $10,000 $12,000 Nov 1 Nov 8 Nov 15 Nov 22 Nov 29 Dec 6 US $9,730 EU $6,895 APAC $3,578 Daily revenue by region. EU dips from the 26th to the 29th. daily · 126 rows · as of 2026-12-14 19:26 UTC select day, region, round(sum(total), 0) as revenue from orders group by 1, 2 order by 1 Every order day day region plan total 2026-11-01 EU Pro $3,978.03 2026-11-01 EU Team $2,068.04 2026-11-01 US Pro $6,376.21 2026-11-01 US Team $2,924.66 2026-11-01 APAC Pro $2,324.76 2026-11-01 APAC Team $1,214.03 2026-11-02 EU Pro $3,643.08 2026-11-02 EU Team $2,315.15 2026-11-02 US Pro $5,253.62 2026-11-02 US Team $3,288.21 2026-11-02 APAC Pro $2,003.20 2026-11-02 APAC Team $1,109.68 2026-11-03 EU Pro $4,104.89 2026-11-03 EU Team $2,536.51 2026-11-03 US Pro $5,411.56 2026-11-03 US Team $3,076.44 2026-11-03 APAC Pro $2,387.93 2026-11-03 APAC Team $1,434.91 2026-11-04 EU Pro $4,297.15 2026-11-04 EU Team $2,238.40 2026-11-04 US Pro $6,971.55 2026-11-04 US Team $2,898.64 2026-11-04 APAC Pro $2,547.34 2026-11-04 APAC Team $1,185.16 2026-11-05 EU Pro $3,751.76 2026-11-05 EU Team $2,045.13 2026-11-05 US Pro $5,749.52 2026-11-05 US Team $3,673.18 2026-11-05 APAC Pro $2,079.70 2026-11-05 APAC Team $1,295.97 2026-11-06 EU Pro $4,375.03 2026-11-06 EU Team $2,221.57 2026-11-06 US Pro $6,187.37 2026-11-06 US Team $2,914.95 2026-11-06 APAC Pro $1,996.12 2026-11-06 APAC Team $1,153.41 2026-11-07 EU Pro $4,427.30 2026-11-07 EU Team $2,259.82 2026-11-07 US Pro $5,759.89 2026-11-07 US Team $3,441.12 2026-11-07 APAC Pro $2,267.70 2026-11-07 APAC Team $1,189.01 2026-11-08 EU Pro $4,570.92 2026-11-08 EU Team $2,447.90 2026-11-08 US Pro $5,631.70 2026-11-08 US Team $3,429.91 2026-11-08 APAC Pro $2,317.39 2026-11-08 APAC Team $1,407.36 2026-11-09 EU Pro $4,489.10 2026-11-09 EU Team $2,163.04 2026-11-09 US Pro $6,978.72 2026-11-09 US Team $2,970.58 2026-11-09 APAC Pro $2,243.50 2026-11-09 APAC Team $1,362.58 2026-11-10 EU Pro $3,761.50 2026-11-10 EU Team $2,302.35 2026-11-10 US Pro $5,256.75 2026-11-10 US Team $3,524.31 2026-11-10 APAC Pro $2,482.55 2026-11-10 APAC Team $1,292.71 2026-11-11 EU Pro $4,673.10 2026-11-11 EU Team $2,180.93 2026-11-11 US Pro $6,457.39 2026-11-11 US Team $3,449.98 2026-11-11 APAC Pro $2,355.13 2026-11-11 APAC Team $1,248.38 2026-11-12 EU Pro $4,628.36 2026-11-12 EU Team $2,618.16 2026-11-12 US Pro $6,052.60 2026-11-12 US Team $3,520.22 2026-11-12 APAC Pro $1,996.86 2026-11-12 APAC Team $1,341.47 2026-11-13 EU Pro $4,385.38 2026-11-13 EU Team $2,651.72 2026-11-13 US Pro $6,689.12 2026-11-13 US Team $3,138.20 2026-11-13 APAC Pro $2,221.20 2026-11-13 APAC Team $1,329.00 2026-11-14 EU Pro $3,598.43 2026-11-14 EU Team $2,283.45 2026-11-14 US Pro $5,492.53 2026-11-14 US Team $2,969.61 2026-11-14 APAC Pro $1,995.68 2026-11-14 APAC Team $1,366.79 2026-11-15 EU Pro $3,732.97 2026-11-15 EU Team $2,135.10 2026-11-15 US Pro $5,900.44 2026-11-15 US Team $3,728.84 2026-11-15 APAC Pro $2,010.60 2026-11-15 APAC Team $1,245.72 2026-11-16 EU Pro $4,262.29 2026-11-16 EU Team $2,575.68 2026-11-16 US Pro $6,684.28 2026-11-16 US Team $3,721.35 2026-11-16 APAC Pro $2,147.11 2026-11-16 APAC Team $1,232.86 2026-11-17 EU Pro $4,022.05 2026-11-17 EU Team $2,576.25 2026-11-17 US Pro $6,937.65 2026-11-17 US Team $3,003.65 2026-11-17 APAC Pro $2,076.59 2026-11-17 APAC Team $1,163.28 2026-11-18 EU Pro $3,864.00 2026-11-18 EU Team $2,299.58 2026-11-18 US Pro $6,263.10 2026-11-18 US Team $3,116.20 2026-11-18 APAC Pro $1,957.82 2026-11-18 APAC Team $1,234.24 2026-11-19 EU Pro $4,035.26 2026-11-19 EU Team $2,355.97 2026-11-19 US Pro $6,929.17 2026-11-19 US Team $3,546.73 2026-11-19 APAC Pro $2,310.69 2026-11-19 APAC Team $1,309.63 2026-11-20 EU Pro $4,422.01 2026-11-20 EU Team $2,000.92 2026-11-20 US Pro $6,831.15 2026-11-20 US Team $3,636.79 2026-11-20 APAC Pro $2,558.41 2026-11-20 APAC Team $1,378.04 2026-11-21 EU Pro $4,064.40 2026-11-21 EU Team $2,239.99 2026-11-21 US Pro $5,374.47 2026-11-21 US Team $3,490.16 2026-11-21 APAC Pro $1,997.95 2026-11-21 APAC Team $1,100.81 2026-11-22 EU Pro $3,833.04 2026-11-22 EU Team $2,075.98 2026-11-22 US Pro $5,807.30 2026-11-22 US Team $2,904.67 2026-11-22 APAC Pro $1,955.16 2026-11-22 APAC Team $1,132.66 2026-11-23 EU Pro $3,697.85 2026-11-23 EU Team $2,215.48 2026-11-23 US Pro $5,231.67 2026-11-23 US Team $3,731.77 2026-11-23 APAC Pro $2,378.71 2026-11-23 APAC Team $1,131.62 2026-11-24 EU Pro $3,887.84 2026-11-24 EU Team $2,204.24 2026-11-24 US Pro $5,851.42 2026-11-24 US Team $2,975.39 2026-11-24 APAC Pro $2,540.77 2026-11-24 APAC Team $1,452.13 2026-11-25 EU Pro $4,157.15 2026-11-25 EU Team $2,298.80 2026-11-25 US Pro $5,342.17 2026-11-25 US Team $2,954.60 2026-11-25 APAC Pro $2,191.42 2026-11-25 APAC Team $1,175.73 2026-11-26 EU Pro $2,860.90 2026-11-26 EU Team $1,286.73 2026-11-26 US Pro $5,227.27 2026-11-26 US Team $3,808.92 2026-11-26 APAC Pro $2,319.50 2026-11-26 APAC Team $1,130.89 2026-11-27 EU Pro $2,637.73 2026-11-27 EU Team $1,228.99 2026-11-27 US Pro $6,151.44 2026-11-27 US Team $3,836.61 2026-11-27 APAC Pro $2,550.69 2026-11-27 APAC Team $1,339.46 2026-11-28 EU Pro $2,417.38 2026-11-28 EU Team $1,374.93 2026-11-28 US Pro $5,490.69 2026-11-28 US Team $3,628.71 2026-11-28 APAC Pro $2,322.49 2026-11-28 APAC Team $1,370.90 2026-11-29 EU Pro $2,470.93 2026-11-29 EU Team $1,313.20 2026-11-29 US Pro $6,670.07 2026-11-29 US Team $3,843.08 2026-11-29 APAC Pro $2,543.31 2026-11-29 APAC Team $1,381.16 2026-11-30 EU Pro $4,601.10 2026-11-30 EU Team $2,476.23 2026-11-30 US Pro $5,599.93 2026-11-30 US Team $3,372.75 2026-11-30 APAC Pro $2,200.34 2026-11-30 APAC Team $1,086.25 2026-12-01 EU Pro $3,605.20 2026-12-01 EU Team $2,157.14 2026-12-01 US Pro $5,659.29 2026-12-01 US Team $3,548.77 2026-12-01 APAC Pro $2,615.00 2026-12-01 APAC Team $1,244.97 2026-12-02 EU Pro $4,750.65 2026-12-02 EU Team $2,648.21 2026-12-02 US Pro $6,932.65 2026-12-02 US Team $3,218.76 2026-12-02 APAC Pro $2,107.12 2026-12-02 APAC Team $1,161.34 2026-12-03 EU Pro $3,817.85 2026-12-03 EU Team $2,105.13 2026-12-03 US Pro $6,327.04 2026-12-03 US Team $3,757.91 2026-12-03 APAC Pro $2,534.90 2026-12-03 APAC Team $1,257.21 2026-12-04 EU Pro $4,392.75 2026-12-04 EU Team $2,517.65 2026-12-04 US Pro $5,340.14 2026-12-04 US Team $3,516.63 2026-12-04 APAC Pro $2,582.75 2026-12-04 APAC Team $1,372.13 2026-12-05 EU Pro $4,515.18 2026-12-05 EU Team $2,294.78 2026-12-05 US Pro $5,511.69 2026-12-05 US Team $3,646.01 2026-12-05 APAC Pro $2,184.44 2026-12-05 APAC Team $1,379.16 2026-12-06 EU Pro $4,794.29 2026-12-06 EU Team $2,237.82 2026-12-06 US Pro $5,919.54 2026-12-06 US Team $3,804.70 2026-12-06 APAC Pro $2,455.11 2026-12-06 APAC Team $1,139.77 2026-12-07 EU Pro $3,730.07 2026-12-07 EU Team $2,068.25 2026-12-07 US Pro $6,840.88 2026-12-07 US Team $3,663.49 2026-12-07 APAC Pro $2,055.86 2026-12-07 APAC Team $1,388.91 2026-12-08 EU Pro $4,805.19 2026-12-08 EU Team $2,418.99 2026-12-08 US Pro $5,826.25 2026-12-08 US Team $3,403.98 2026-12-08 APAC Pro $2,045.38 2026-12-08 APAC Team $1,080.66 2026-12-09 EU Pro $4,793.32 2026-12-09 EU Team $2,413.72 2026-12-09 US Pro $6,148.64 2026-12-09 US Team $3,791.44 2026-12-09 APAC Pro $2,254.33 2026-12-09 APAC Team $1,406.08 2026-12-10 EU Pro $4,610.96 2026-12-10 EU Team $2,109.75 2026-12-10 US Pro $5,645.86 2026-12-10 US Team $3,146.62 2026-12-10 APAC Pro $2,120.97 2026-12-10 APAC Team $1,297.80 2026-12-11 EU Pro $3,896.80 2026-12-11 EU Team $2,253.88 2026-12-11 US Pro $5,424.86 2026-12-11 US Team $3,767.68 2026-12-11 APAC Pro $2,199.11 2026-12-11 APAC Team $1,249.12 2026-12-12 EU Pro $4,305.02 2026-12-12 EU Team $2,590.18 2026-12-12 US Pro $5,954.75 2026-12-12 US Team $3,775.44 2026-12-12 APAC Pro $2,301.14 2026-12-12 APAC Team $1,277.08 orders · 252 rows · as of 2026-12-14 19:26 UTC select day, region, plan, total from src orders · 252 rows · as of 2026-12-14 19:26 UTC select day, region, plan, total from src","answers":"02 · Answers the reader picks Pick a region, and every block bound to it re-renders without a server. Which region should the totals show? EU US APAC Revenue $262,474 Order days 84 Average order $3,125 kpis · 1 row · region=EU · as of 2026-12-14 19:26 UTC select sum(total) as \"Revenue\", count(*) as \"Order days\", round(avg(total), 0) as \"Average order\" from orders where region = $region This region earned $262,474 over six weeks, and the build checked that the query returned exactly one row.","filters":"03 · Filters the reader types or clicks Click a bar or type a minimum, and DuckDB-WASM re-runs the query in the page. Smallest order day US $395,654 EU $262,474 APAC $147,787 Revenue by region. Click a bar to filter the totals below it. by_region · 3 rows · as of 2026-12-14 19:26 UTC select region, round(sum(total), 0) as revenue from orders group by 1 order by 2 desc Order days 252 Revenue $805,915 picked · 1 row · min=0 · as of 2026-12-14 19:26 UTC select count(*) as \"Order days\", round(sum(total), 0) as \"Revenue\" from orders where total >= $min and ($pick is null or region = $pick)","connector":"04 · Rows from the reader's connector On a published artifact, each viewer's own Linear account fills this table. state Issues Done 5 In Progress 3 Todo 1 In Review 1 issues · 4 rows · as of 2026-12-14 19:26 UTC select state, count(*) as \"Issues\" from src group by 1 order by 2 desc Outside Claude the table keeps the saved sample, and its note says where the live rows come from."}</script>
+<script data-component="shell">(() => {
+const HA = (window.HA = window.HA || {});
+HA.store = {
+get(key, fallback = null) {
+try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+},
+set(key, value) {
+try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked; state lives for this visit only */ }
+},
+};
+const blocks = new Map();
+const blockKey = name => `html-artifact:${location.pathname}:block:${name}`;
+HA.register = (name, block) => {
+blocks.set(name, block);
+const saved = HA.store.get(blockKey(name));
+if (saved !== null && block.restore) block.restore(saved);
+};
+HA.changed = name => { const b = blocks.get(name); if (b) HA.store.set(blockKey(name), b.state()); };
+HA.blocks = () => Object.fromEntries([...blocks].map(([name, b]) => [name, { state: b.state(), summary: b.summary ? b.summary() : null }]));
+const SCROLL = `html-artifact:scroll:${location.pathname}`;
+try {
+const y = sessionStorage.getItem(SCROLL);
+if (y !== null) { sessionStorage.removeItem(SCROLL); addEventListener('load', () => scrollTo(0, +y)); }
+} catch { /* storage blocked */ }
+const submit = window.__CLAUDE_SUBMIT_URL__;
+if (submit && 'EventSource' in window) {
+const events = new EventSource(submit.replace('/?', '/events?'));
+events.onmessage = e => {
+let data;
+try { data = JSON.parse(e.data); } catch { return; }
+if (data.type !== 'built' || data.path !== decodeURIComponent(location.pathname)) return;
+try { sessionStorage.setItem(SCROLL, String(scrollY)); } catch { /* storage blocked */ }
+location.reload();
+};
+}
+const root = document.documentElement;
+const THEME = 'html-artifact:theme';
+const saved = HA.store.get(THEME);
+if (saved) root.dataset.theme = saved;
+const toggle = document.querySelector('[data-theme-toggle]') || document.body.appendChild(Object.assign(
+document.createElement('button'), { type: 'button', textContent: 'Theme' }));
+toggle.setAttribute('data-theme-toggle', '');
+toggle.setAttribute('aria-label', 'Switch light or dark theme');
+toggle.addEventListener('click', () => {
+const dark = (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+root.dataset.theme = dark ? 'light' : 'dark';
+HA.store.set(THEME, root.dataset.theme);
+});
+const toc = document.querySelector('nav.toc');
+const sections = [...document.querySelectorAll('main > section[id]')];
+if (toc && !toc.querySelector('a')) {
+for (const s of sections) {
+const a = document.createElement('a');
+a.href = `#${s.id}`;
+const eyebrow = s.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim();
+a.textContent = eyebrow || (s.querySelector('h2') || s).textContent.trim();
+toc.appendChild(a);
+}
+}
+if (toc && 'IntersectionObserver' in window) {
+const links = new Map([...toc.querySelectorAll('a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
+const io = new IntersectionObserver(entries => {
+for (const e of entries) {
+if (!e.isIntersecting || !links.has(e.target.id)) continue;
+links.forEach(a => a.removeAttribute('aria-current'));
+links.get(e.target.id).setAttribute('aria-current', 'true');
+}
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => io.observe(s));
+}
+})();</script>
+<script data-component="review">(() => {
+const init = () => {
+performance.mark('ha:review-start');
+const HA = window.HA;
+const meta = name => document.querySelector(`meta[name="${name}"]`)?.content;
+const KEY = `html-artifact:${meta('artifact-id') || location.pathname}:review.v2`;
+const LABEL = meta('review-label') || 'Comments';
+const TONES = ['crit', 'low', 'q', 'good', 'nit', 'high', 'med'];
+const SEVS = (meta('review-severities') || 'Concern, Suggest, Question, Praise, Nit')
+.split(',').map(s => s.trim()).filter(Boolean)
+.map((label, i) => ({ id: label.toLowerCase().replace(/\W+/g, '-'), label, tone: TONES[i % TONES.length] }));
+const sevOf = id => SEVS.find(s => s.id === id) || SEVS[0];
+const QLABELS = (meta('review-labels') || 'needs a test: write a failing test before changing code | out of scope: remove this from the document | unclear: rewrite this so a newcomer understands it | needs evidence: back this claim with a source or mark it as a guess')
+.split('|').map(x => x.trim()).filter(Boolean)
+.map(x => { const i = x.indexOf(':'); return i < 0 ? { label: x, tip: '' } : { label: x.slice(0, i).trim(), tip: x.slice(i + 1).trim() }; });
+const KINDS = [['comment', 'Comment'], ['delete', 'Delete'], ['replace', 'Replace']];
+const GENERAL = '__general';
+const CONTEXT = 32;
+const state = HA.store.get(KEY, { reviewed: {}, comments: [] });
+const save = () => HA.store.set(KEY, state);
+const main = document.querySelector('main') || document.body;
+const sections = [...main.querySelectorAll(':scope > section[id]')];
+const toc = id => document.querySelector(`nav.toc a[href="#${CSS.escape(id)}"]`);
+const labelOf = sec => sec.querySelector('.eyebrow')?.textContent.replace(/^\s*[\d.]+\s*[·.:-]\s*/, '').trim()
+|| sec.querySelector('h2')?.textContent.trim() || sec.id;
+const h = (tag, props = {}, ...kids) => {
+const e = document.createElement(tag);
+for (const [k, v] of Object.entries(props)) k in e && k !== 'dataset' ? (e[k] = v) : e.setAttribute(k, v);
+e.append(...kids.filter(k => k !== null && k !== undefined));
+return e;
+};
+const textNodes = root => {
+const out = [];
+const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT,
+{ acceptNode: n => (n.parentElement.closest('.rv-ui, [data-ui]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+for (let n; (n = w.nextNode());) out.push(n);
+return out;
+};
+const collapse = raw => {
+let norm = '';
+const map = [];
+for (let i = 0; i < raw.length; i++) {
+const ws = /\s/.test(raw[i]);
+if (ws && norm.endsWith(' ')) continue;
+norm += ws ? ' ' : raw[i];
+map.push(i);
+}
+map.push(raw.length);
+return { norm, map };
+};
+const model = sec => {
+const nodes = textNodes(sec);
+const raw = nodes.map(n => n.textContent).join('');
+return { nodes, raw, ...collapse(raw) };
+};
+const offsetOf = (nodes, container, offset) => {
+const point = document.createRange();
+point.setStart(container, offset);
+let acc = 0;
+for (const n of nodes) {
+if (n === container) return acc + offset;
+if (point.comparePoint(n, 0) === 1) return acc;
+acc += n.length;
+}
+return acc;
+};
+const common = (a, b, fromEnd) => {
+let k = 0;
+while (k < a.length && k < b.length && (fromEnd ? a[a.length - 1 - k] === b[b.length - 1 - k] : a[k] === b[k])) k++;
+return k;
+};
+const locate = (norm, a) => {
+const exact = norm.indexOf(a.prefix + a.text + a.suffix);
+if (exact >= 0) return exact + a.prefix.length;
+let best = -1, bestScore = -1;
+for (let i = norm.indexOf(a.text); i >= 0; i = norm.indexOf(a.text, i + 1)) {
+const score = common(norm.slice(0, i), a.prefix, true) + common(norm.slice(i + a.text.length), a.suffix, false);
+if (score > bestScore) [best, bestScore] = [i, score];
+}
+return best;
+};
+const wrap = (nodes, start, end, make) => {
+let acc = 0;
+for (const n of nodes) {
+const ns = acc;
+acc += n.length;
+if (acc <= start || ns >= end) continue;
+const a = Math.max(start, ns) - ns, b = Math.min(end, acc) - ns;
+if (!n.textContent.slice(a, b).trim()) continue;
+let node = n;
+if (a > 0) node = node.splitText(a);
+if (b - a < node.length) node.splitText(b - a);
+const m = make();
+node.replaceWith(m);
+m.appendChild(node);
+}
+};
+const isCodeReview = !!document.querySelector('.annotated, pre.diff');
+const label = c => (c.kind === 'delete' ? 'Delete' : c.kind === 'replace' ? 'Replace' : sevOf(c.sev).label + (c.blocking ? ' · blocking' : ''));
+const editor = ({ sev = SEVS[0].id, body = '', blocking = false, suggestion = '', code = false, anchored = false,
+kind = 'comment', replacement = '', qlabel = null, onSave, onCancel, onDelete }) => {
+let chosen = sev;
+const pills = h('div', { className: 'rv-sevs', role: 'radiogroup', 'aria-label': 'Severity' },
+...SEVS.map(s => h('button', { type: 'button', className: 'rv-pill', 'data-sev': s.id, 'data-tone': s.tone,
+'aria-pressed': String(s.id === sev), textContent: s.label })));
+pills.addEventListener('click', e => {
+const b = e.target.closest('[data-sev]');
+if (!b) return;
+chosen = b.dataset.sev;
+pills.querySelectorAll('[data-sev]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+});
+const text = h('textarea', { rows: 3, placeholder: 'Comment (Markdown is fine)', 'aria-label': 'Comment' });
+text.value = body;
+let chosenKind = kind;
+const repl = h('textarea', { rows: 2, className: 'rv-replacement', placeholder: 'Replace with…', 'aria-label': 'Replacement text', hidden: kind !== 'replace' });
+repl.value = replacement;
+const kinds = anchored ? h('div', { className: 'rv-kinds', role: 'group', 'aria-label': 'Annotation type' },
+...KINDS.map(([k, l]) => h('button', { type: 'button', className: 'rv-kind', 'data-kind': k, 'aria-pressed': String(k === kind), textContent: l }))) : null;
+kinds?.addEventListener('click', e => {
+const b = e.target.closest('[data-kind]');
+if (!b) return;
+chosenKind = b.dataset.kind;
+kinds.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+repl.hidden = chosenKind !== 'replace';
+});
+let chosenLabel = qlabel;
+const qrow = QLABELS.length ? h('div', { className: 'rv-qlabels', role: 'group', 'aria-label': 'Quick labels' },
+...QLABELS.map(q => h('button', { type: 'button', className: 'rv-qlabel', 'aria-pressed': String(q.label === qlabel?.label), textContent: q.label }))) : null;
+qrow?.addEventListener('click', e => {
+const b = e.target.closest('.rv-qlabel');
+if (!b) return;
+const q = QLABELS.find(x => x.label === b.textContent);
+chosenLabel = chosenLabel?.label === q.label ? null : q;
+qrow.querySelectorAll('.rv-qlabel').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === chosenLabel?.label)));
+});
+const block = isCodeReview ? h('input', { type: 'checkbox', className: 'rv-blocking', checked: blocking }) : null;
+const sug = code ? h('textarea', { rows: 2, className: 'rv-suggestion', placeholder: 'Suggested code (optional)', 'aria-label': 'Suggested code' }) : null;
+if (sug) sug.value = suggestion;
+const fields = () => ({ sev: chosen, body: text.value.trim(),
+...(block ? { blocking: block.checked } : {}), ...(sug ? { suggestion: sug.value.replace(/\s+$/, '') } : {}),
+...(anchored ? { kind: chosenKind } : {}), ...(chosenKind === 'replace' ? { replacement: repl.value.trim() } : {}),
+label: chosenLabel?.label || null, tip: chosenLabel?.tip || null });
+const form = h('div', { className: 'rv-editor' }, kinds, pills, qrow, text, repl, sug,
+block ? h('label', { className: 'rv-inline' }, block, ' blocking') : null, h('div', { className: 'rv-actions' },
+h('button', { type: 'button', className: 'rv-btn rv-primary', 'data-action': 'save', textContent: 'Save' }),
+h('button', { type: 'button', className: 'rv-btn', 'data-action': 'cancel', textContent: 'Cancel' }),
+onDelete ? h('button', { type: 'button', className: 'rv-btn rv-danger', 'data-action': 'delete', textContent: 'Delete' }) : null));
+form.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+if (act === 'save') onSave(fields());
+if (act === 'cancel') onCancel();
+if (act === 'delete') onDelete();
+});
+form.addEventListener('keydown', e => {
+if (e.key === 'Escape') onCancel();
+if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onSave(fields());
+});
+setTimeout(() => text.focus(), 0);
+return form;
+};
+const card = c => {
+const s = sevOf(c.sev);
+const el = h('div', { className: `rv-card${c.outdated ? ' rv-outdated' : ''}${c.addressed ? ' rv-addressed' : ''}`, 'data-tone': s.tone, 'data-id': c.id },
+h('div', { className: 'rv-card-head' },
+h('span', { className: 'rv-badge', 'data-tone': s.tone, textContent: label(c) }),
+c.outdated ? h('span', { className: 'rv-badge rv-flag', textContent: 'outdated', title: 'The highlighted text is no longer on the page' }) : null,
+h('span', { className: 'rv-spacer' }),
+c.anchor && !c.outdated ? h('button', { type: 'button', className: 'rv-link', 'data-action': 'jump', textContent: 'Jump' }) : null,
+h('button', { type: 'button', className: 'rv-link', 'data-action': 'edit', textContent: 'Edit' }),
+h('label', { className: 'rv-link' }, h('input', { type: 'checkbox', 'data-action': 'addressed', checked: !!c.addressed }), ' Done')),
+c.anchor ? h('blockquote', { className: 'rv-quote', textContent: c.anchor.text }) : null,
+c.body ? h('div', { className: 'rv-body', textContent: c.body }) : null,
+c.suggestion ? h('pre', { className: 'rv-suggested' }, h('code', { textContent: c.suggestion })) : null,
+c.kind === 'replace' ? h('div', { className: 'rv-body' }, h('b', { textContent: 'Replace with: ' }), c.replacement || '') : null,
+c.label ? h('span', { className: 'rv-badge rv-flag', textContent: c.label }) : null);
+return el;
+};
+const render = () => {
+for (const sec of sections) {
+sec.querySelectorAll('mark.rv-mark').forEach(m => m.replaceWith(...m.childNodes));
+sec.normalize();
+const mine = state.comments.filter(c => c.sectionId === sec.id);
+for (const c of mine.filter(c => c.anchor)) {
+const m = model(sec);
+const at = locate(m.norm, c.anchor);
+c.outdated = at < 0;
+if (at < 0) continue;
+wrap(m.nodes, m.map[at], m.map[at + c.anchor.text.length - 1] + 1, () =>
+h('mark', { className: 'rv-mark', 'data-tone': sevOf(c.sev).tone, 'data-kind': c.kind || 'comment', 'data-id': c.id, tabIndex: 0 }));
+}
+const cards = sec.querySelector(':scope > .rv-cards');
+cards.replaceChildren(...mine.map(card));
+const done = !!state.reviewed[sec.id];
+sec.classList.toggle('rv-done', done);
+sec.querySelector(':scope > .rv-check input').checked = done;
+toc(sec.id)?.classList.toggle('rv-done', done);
+}
+const open = state.comments.filter(c => !c.addressed).length;
+tray.replaceChildren(`${LABEL} `, h('b', { textContent: String(open) }));
+if (typeof tuck === 'function') tuck();
+if (drawer.classList.contains('rv-open')) { output.value = exportAs(format.value); if (!list.querySelector('.rv-editor')) renderList(); }
+};
+const commit = () => { save(); render(); };
+for (const sec of sections) {
+const check = h('label', { className: 'rv-ui rv-check' }, h('input', { type: 'checkbox' }), ' Reviewed');
+check.querySelector('input').addEventListener('change', e => {
+if (e.target.checked) state.reviewed[sec.id] = true; else delete state.reviewed[sec.id];
+commit();
+});
+const cards = h('div', { className: 'rv-ui rv-cards' });
+const add = h('button', { type: 'button', className: 'rv-ui rv-add', textContent: '+ Comment' });
+add.addEventListener('click', () => {
+const close = () => form.remove();
+const form = h('div', { className: 'rv-ui rv-form' }, editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: sec.id, ...f, ts: Date.now() });
+close();
+commit();
+},
+}));
+add.before(form);
+});
+sec.prepend(check);
+sec.append(cards, add);
+cards.addEventListener('click', e => {
+const act = e.target.closest('[data-action]')?.dataset.action;
+const id = e.target.closest('.rv-card')?.dataset.id;
+const c = state.comments.find(x => x.id === id);
+if (!c) return;
+if (act === 'jump') {
+const m = sec.querySelector(`mark.rv-mark[data-id="${id}"]`);
+m?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+}
+if (act === 'edit') openPopover({ comment: c, x: e.clientX, y: e.clientY });
+if (act === 'addressed') { c.addressed = e.target.checked; commit(); }
+});
+}
+const helper = h('button', { type: 'button', className: 'rv-ui rv-helper', textContent: '+ Comment', hidden: true });
+const popover = h('div', { className: 'rv-ui rv-popover', role: 'dialog', 'aria-label': 'Comment on selection', hidden: true });
+let pending = null;
+const place = (el, x, y) => {
+el.hidden = false;
+const w = el.offsetWidth, ht = el.offsetHeight;
+el.style.left = `${Math.max(8, Math.min(x, innerWidth - w - 8))}px`;
+el.style.top = `${y + ht + 8 > innerHeight ? Math.max(8, y - ht - 28) : y}px`;
+};
+const closePopover = () => { popover.hidden = true; popover.replaceChildren(); pending = null; };
+function openPopover({ comment, anchor, sectionId, x, y }) {
+helper.hidden = true;
+const quote = comment?.anchor?.text || anchor?.text;
+const ed = editor({
+sev: comment?.sev, body: comment?.body, blocking: comment?.blocking, suggestion: comment?.suggestion,
+code: !!(comment?.anchor || anchor)?.code, anchored: !!(comment?.anchor || anchor),
+kind: comment?.kind, replacement: comment?.replacement, qlabel: comment?.label ? { label: comment.label, tip: comment.tip } : null,
+onCancel: closePopover,
+onDelete: comment ? () => { state.comments = state.comments.filter(c => c !== comment); closePopover(); commit(); } : null,
+onSave: f => {
+if (comment) Object.assign(comment, f);
+else state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId, ...f, anchor, ts: Date.now() });
+closePopover();
+getSelection().removeAllRanges();
+commit();
+},
+});
+popover.replaceChildren(quote ? h('blockquote', { className: 'rv-quote', textContent: quote }) : '', ed);
+place(popover, x, y);
+}
+const onSelect = () => setTimeout(() => {
+const sel = getSelection();
+if (!sel.rangeCount || sel.isCollapsed || !sel.toString().trim()) { helper.hidden = true; return; }
+const r = sel.getRangeAt(0);
+const node = r.commonAncestorContainer;
+const host = (node.nodeType === 1 ? node : node.parentElement);
+const sec = host.closest('main > section[id]');
+if (!sec || host.closest('.rv-ui, [data-ui]')) { helper.hidden = true; return; }
+const m = model(sec);
+const start = offsetOf(m.nodes, r.startContainer, r.startOffset);
+const end = offsetOf(m.nodes, r.endContainer, r.endOffset);
+const c = collapse(m.raw.slice(0, start)).norm.length;
+const text = collapse(m.raw.slice(start, end)).norm.trim();
+if (!text) { helper.hidden = true; return; }
+const found = m.norm.indexOf(text, Math.max(0, c - 1));
+const lead = found < 0 ? c : found;
+pending = { sectionId: sec.id, anchor: {
+text, prefix: m.norm.slice(Math.max(0, lead - CONTEXT), lead), suffix: m.norm.slice(lead + text.length, lead + text.length + CONTEXT),
+...(host.closest('pre') ? { code: true } : {}),
+} };
+const rects = r.getClientRects();
+const last = rects[rects.length - 1] || r.getBoundingClientRect();
+place(helper, last.right - 20, last.bottom + 6);
+}, 0);
+document.addEventListener('mouseup', e => { if (!e.target.closest?.('.rv-helper, .rv-popover')) onSelect(); });
+document.addEventListener('keyup', e => { if (e.shiftKey) onSelect(); });
+helper.addEventListener('click', () => {
+if (!pending) return;
+const { left, top } = helper.getBoundingClientRect();
+openPopover({ ...pending, x: left, y: top });
+});
+main.addEventListener('click', e => {
+const m = e.target.closest('mark.rv-mark');
+const c = m && state.comments.find(x => x.id === m.dataset.id);
+if (c && getSelection().isCollapsed) openPopover({ comment: c, x: e.clientX, y: e.clientY + 12 });
+});
+main.addEventListener('keydown', e => {
+if (e.key === 'Enter' && e.target.matches('mark.rv-mark')) e.target.click();
+});
+document.addEventListener('mousedown', e => {
+if (!popover.hidden && !e.target.closest('.rv-popover, mark.rv-mark, .rv-card')) closePopover();
+});
+const exportAs = fmt => {
+const title = document.querySelector('h1')?.textContent.trim() || document.title;
+const general = { id: GENERAL, isGeneral: true };
+const bySection = [general, ...sections].map(sec => [sec, state.comments.filter(c => c.sectionId === sec.id)]).filter(([, cs]) => cs.length);
+const secLabel = sec => (sec.isGeneral ? 'General' : labelOf(sec));
+if (fmt === 'json') {
+return JSON.stringify({
+artifact: { title, path: location.pathname, id: meta('artifact-id') || null },
+exportedAt: new Date().toISOString(),
+reviewed: sections.filter(s => state.reviewed[s.id]).map(s => s.id),
+blocks: HA.blocks ? HA.blocks() : {},
+comments: bySection.flatMap(([sec, cs]) => cs.map(c => ({
+id: c.id, section: sec.id, sectionLabel: secLabel(sec), kind: c.kind || 'comment', severity: sevOf(c.sev).label, blocking: !!c.blocking,
+body: c.body, replacement: c.replacement ?? null, suggestion: c.suggestion || null, label: c.label || null, tip: c.tip || null,
+quote: c.anchor?.text ?? null, prefix: c.anchor?.prefix ?? null, suffix: c.anchor?.suffix ?? null,
+outdated: !!c.outdated, addressed: !!c.addressed,
+}))),
+}, null, 2);
+}
+if (fmt === 'bullets') {
+return bySection.map(([sec, cs]) => `*${secLabel(sec)}* — ${cs.length} item${cs.length > 1 ? 's' : ''}\n` + cs.map(c =>
+`  • [${label(c)}] ${c.anchor ? `"${c.anchor.text.slice(0, 60)}${c.anchor.text.length > 60 ? '…' : ''}" ` : ''}${c.body.split('\n')[0]}`).join('\n')).join('\n\n');
+}
+const blockList = Object.entries(HA.blocks ? HA.blocks() : {});
+const blocksMd = blockList.length ? `\n### Interactive state\n\n${blockList.map(([n, b]) => `- **${n}**: ${b.summary ?? JSON.stringify(b.state)}`).join('\n')}\n` : '';
+return `## ${title} — review notes\n\n` + bySection.map(([sec, cs]) => `### ${secLabel(sec)}\n\n` + cs.map(c =>
+`**[${label(c)}]**${c.outdated ? ' _(outdated: the highlighted text is no longer on the page)_' : ''}${c.addressed ? ' _(done)_' : ''}\n\n` +
+(c.anchor ? `> ${c.anchor.text}\n\n` : '') + (c.kind === 'replace' ? `Replace with: ${c.replacement || ''}\n\n` : '')
++ (c.kind === 'delete' && !c.body ? 'Remove this text.\n' : '') + (c.body ? `${c.body}\n` : '')
++ (c.label ? `\n_${c.label}. Agent tip: ${c.tip}_\n` : '')
++ (c.suggestion ? `\n\`\`\`suggestion\n${c.suggestion}\n\`\`\`\n` : '')).join('\n')).join('\n') + blocksMd;
+};
+const tray = h('button', { type: 'button', className: 'rv-ui rv-tray', 'aria-haspopup': 'dialog' });
+const format = h('select', { 'aria-label': 'Export format' },
+h('option', { value: 'markdown', textContent: 'Markdown' }), h('option', { value: 'bullets', textContent: 'Slack bullets' }),
+h('option', { value: 'json', textContent: 'JSON for an agent' }));
+const output = h('textarea', { readOnly: true, 'aria-label': 'Export output' });
+const copyBtn = h('button', { type: 'button', className: 'rv-btn', textContent: 'Copy' });
+const sendBtn = h('button', { type: 'button', className: 'rv-btn rv-primary rv-send', textContent: 'Send to Claude' });
+const sendStatus = h('p', { className: 'rv-send-status', 'aria-live': 'polite' });
+const clearBtn = h('button', { type: 'button', className: 'rv-btn rv-danger', textContent: 'Clear all' });
+const generalBtn = h('button', { type: 'button', className: 'rv-btn rv-general', textContent: '+ General comment' });
+const shareBtn = h('button', { type: 'button', className: 'rv-btn rv-share', textContent: 'Copy share link' });
+const tabs = h('div', { className: 'rv-tabs', role: 'tablist' },
+h('button', { type: 'button', role: 'tab', 'data-tab': 'list', 'aria-selected': 'true', textContent: 'Comments' }),
+h('button', { type: 'button', role: 'tab', 'data-tab': 'export', 'aria-selected': 'false', textContent: 'Export' }));
+const list = h('div', { className: 'rv-list', role: 'tabpanel' });
+const exportPane = h('div', { className: 'rv-export', role: 'tabpanel', hidden: true });
+const closeBtn = h('button', { type: 'button', className: 'rv-btn rv-close', 'aria-label': 'Close', textContent: '×' });
+const drawer = h('aside', { className: 'rv-ui rv-drawer', role: 'dialog', 'aria-label': `${LABEL} export` },
+h('div', { className: 'rv-drawer-head' }, h('strong', { textContent: LABEL }), closeBtn),
+h('div', { className: 'rv-row' }, sendBtn, sendStatus), tabs, list, exportPane);
+exportPane.append(h('div', { className: 'rv-row' }, format, copyBtn, shareBtn, clearBtn), output);
+const docOrder = () => {
+const pos = c => {
+const m = c.anchor && document.querySelector(`mark.rv-mark[data-id="${c.id}"]`);
+const sIdx = c.sectionId === GENERAL ? -1 : sections.findIndex(x => x.id === c.sectionId);
+return [sIdx, m ? 0 : 1, m];
+};
+return [...state.comments].sort((a, b) => {
+const [sa, ua, ma] = pos(a), [sb, ub, mb] = pos(b);
+if (sa !== sb) return sa - sb;
+if (ua !== ub) return ua - ub;
+return ma && mb ? (ma.compareDocumentPosition(mb) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0;
+});
+};
+const renderList = () => {
+const items = docOrder().map(c => {
+const sec = sections.find(x => x.id === c.sectionId);
+const item = h('button', { type: 'button', className: `rv-list-item${c.addressed ? ' rv-addressed' : ''}`, 'data-id': c.id, 'data-tone': sevOf(c.sev).tone },
+h('span', { className: 'rv-badge', 'data-tone': sevOf(c.sev).tone, textContent: label(c) }),
+h('small', { textContent: c.sectionId === GENERAL ? 'General' : sec ? labelOf(sec) : '' }),
+c.anchor ? h('q', { textContent: c.anchor.text }) : null,
+c.body ? h('span', { className: 'rv-list-body', textContent: c.body }) : null);
+return item;
+});
+list.replaceChildren(generalBtn, ...(items.length ? items : [h('p', { className: 'rv-empty', textContent: 'No comments yet. Select text on the page, or use + Comment under a section.' })]));
+};
+list.addEventListener('click', e => {
+const item = e.target.closest('.rv-list-item');
+if (!item) return;
+const m = document.querySelector(`mark.rv-mark[data-id="${item.dataset.id}"]`);
+const target = m || document.querySelector(`.rv-card[data-id="${item.dataset.id}"]`);
+toggleDrawer(false);
+target?.scrollIntoView({ block: 'center' });
+m?.classList.add('rv-flash');
+setTimeout(() => m?.classList.remove('rv-flash'), 900);
+});
+tabs.addEventListener('click', e => {
+const t = e.target.closest('[data-tab]');
+if (!t) return;
+tabs.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+list.hidden = t.dataset.tab !== 'list';
+exportPane.hidden = t.dataset.tab !== 'export';
+});
+generalBtn.addEventListener('click', () => {
+const close = () => { form.remove(); generalBtn.hidden = false; };
+const form = editor({
+onCancel: close,
+onSave: f => {
+if (!f.body) return;
+state.comments.push({ id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sectionId: GENERAL, ...f, ts: Date.now() });
+close();
+commit();
+},
+});
+generalBtn.hidden = true;
+generalBtn.after(form);
+});
+const toggleDrawer = open => {
+drawer.classList.toggle('rv-open', open);
+if (open) { output.value = exportAs(format.value); renderList(); closeBtn.focus(); }
+};
+tray.addEventListener('click', () => toggleDrawer(!drawer.classList.contains('rv-open')));
+closeBtn.addEventListener('click', () => toggleDrawer(false));
+format.addEventListener('change', () => { output.value = exportAs(format.value); });
+const copyText = async text => {
+try { await navigator.clipboard.writeText(text); return true; } catch {
+const t = h('textarea', {}); t.value = text; document.body.append(t); t.select();
+const ok = document.execCommand('copy'); t.remove(); return ok;
+}
+};
+sendBtn.addEventListener('click', async () => {
+const payload = exportAs('json');
+const url = window.__CLAUDE_SUBMIT_URL__;
+sendStatus.textContent = 'Sending…';
+if (url) {
+try {
+const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload });
+if (res.ok) { sendStatus.textContent = 'Sent to Claude.'; return; }
+} catch { /* fall through to the clipboard */ }
+}
+await copyText(payload);
+sendStatus.textContent = url ? 'Claude wasn\'t listening, so the review is on your clipboard. Paste it into the chat.'
+: 'Copied to your clipboard. Paste it into the chat.';
+});
+copyBtn.addEventListener('click', async () => {
+try { await navigator.clipboard.writeText(output.value); } catch { output.select(); document.execCommand('copy'); }
+copyBtn.textContent = 'Copied';
+setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+});
+clearBtn.addEventListener('click', () => {
+if (clearBtn.dataset.armed) {
+state.comments = [];
+state.reviewed = {};
+delete clearBtn.dataset.armed;
+clearBtn.textContent = 'Clear all';
+commit();
+} else {
+clearBtn.dataset.armed = '1';
+clearBtn.textContent = 'Click again to clear';
+}
+});
+document.addEventListener('keydown', e => {
+if (e.key !== 'Escape') return;
+if (!popover.hidden) closePopover();
+else if (drawer.classList.contains('rv-open')) toggleDrawer(false);
+});
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+const shareLink = async () => {
+const packed = await pipe(new TextEncoder().encode(JSON.stringify({ comments: state.comments, reviewed: state.reviewed })), new CompressionStream('deflate-raw'));
+return `${location.href.split('#')[0]}#ha=${b64(packed)}`;
+};
+const importShared = async () => {
+const m = location.hash.match(/^#ha=([\w-]+)/);
+if (!m) return;
+try {
+const data = JSON.parse(new TextDecoder().decode(await pipe(unb64(m[1]), new DecompressionStream('deflate-raw'))));
+const known = new Set(state.comments.map(c => c.id));
+const added = (data.comments || []).filter(c => !known.has(c.id));
+state.comments.push(...added);
+Object.assign(state.reviewed, data.reviewed || {});
+commit();
+notice(`Merged ${added.length} comment${added.length === 1 ? '' : 's'} from a shared link.`);
+} catch { notice('This share link could not be read.'); }
+history.replaceState(null, '', location.pathname + location.search);
+};
+const notice = text => {
+const n = h('div', { className: 'rv-ui rv-notice', role: 'status', textContent: text });
+document.body.append(n);
+setTimeout(() => n.remove(), 4000);
+};
+shareBtn.addEventListener('click', async () => {
+const ok = await copyText(await shareLink());
+shareBtn.textContent = ok ? 'Link copied' : 'Copy failed';
+setTimeout(() => { shareBtn.textContent = 'Copy share link'; }, 1400);
+});
+const SEEN = `html-artifact:${location.pathname}:seen`;
+const built = (() => { try { return JSON.parse(document.querySelector('script[data-component="sections"]')?.textContent || '{}'); } catch { return {}; } })();
+const seen = HA.store.get(SEEN, {});
+const wordDiff = (a, b) => {
+const x = a.split(/(\s+)/), y = b.split(/(\s+)/);
+if (x.length * y.length > 4e6) return [['del', a], ['ins', b]];
+const L = Array.from({ length: x.length + 1 }, () => new Uint32Array(y.length + 1));
+for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+const out = [];
+const push = (t, v) => { if (out.length && out[out.length - 1][0] === t) out[out.length - 1][1] += v; else out.push([t, v]); };
+let i = 0, j = 0;
+while (i < x.length && j < y.length) {
+if (x[i] === y[j]) { push('eq', x[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) push('del', x[i++]); else push('ins', y[j++]);
+}
+while (i < x.length) push('del', x[i++]);
+while (j < y.length) push('ins', y[j++]);
+return out;
+};
+for (const sec of sections) {
+const now = built[sec.id];
+if (now === undefined) continue;
+const before = seen[sec.id];
+if (before === undefined) { seen[sec.id] = now; continue; }
+if (before === now) continue;
+sec.classList.add('rv-changed');
+const diff = h('div', { className: 'rv-ui rv-diff', hidden: true },
+...wordDiff(before, now).map(([t, v]) => (t === 'eq' ? v : h(t, { textContent: v }))));
+const showBtn = h('button', { type: 'button', className: 'rv-link rv-changed-btn', textContent: 'Show changes' });
+const seenBtn = h('button', { type: 'button', className: 'rv-link', textContent: 'Mark as seen' });
+const bar = h('div', { className: 'rv-ui rv-changed-bar' }, h('span', { textContent: 'Changed since you last looked.' }), showBtn, seenBtn);
+showBtn.addEventListener('click', () => { diff.hidden = !diff.hidden; showBtn.textContent = diff.hidden ? 'Show changes' : 'Hide changes'; });
+seenBtn.addEventListener('click', () => { seen[sec.id] = now; HA.store.set(SEEN, seen); bar.remove(); diff.remove(); sec.classList.remove('rv-changed'); });
+sec.querySelector(':scope > .rv-check').after(bar, diff);
+}
+HA.store.set(SEEN, seen);
+const narrow = matchMedia('(max-width: 700px)');
+const tuck = () => tray.classList.toggle('rv-tucked', narrow.matches && scrollY < innerHeight * 0.6
+&& !state.comments.length && !drawer.classList.contains('rv-open'));
+addEventListener('scroll', tuck, { passive: true });
+narrow.addEventListener('change', tuck);
+document.body.append(helper, popover, tray, drawer);
+render();
+tuck();
+importShared();
+performance.measure('ha:review-init', 'ha:review-start');
+HA.review = { export: exportAs, shareLink, state: () => JSON.parse(JSON.stringify(state)), clear: () => { state.comments = []; state.reviewed = {}; commit(); } };
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();</script>
+<script data-component="ask">(() => {
+const HA = window.HA;
+const asks = [];
+const conditionals = [...document.querySelectorAll('[data-if]')];
+const next = Object.assign(document.createElement('button'), { type: 'button', className: 'ask-next', hidden: true });
+next.dataset.ui = '';
+const sync = () => {
+const answers = Object.fromEntries(asks.map(a => [a.id, a.answer()]));
+for (const el of conditionals) {
+const m = el.dataset.if.match(/^([\w-]+)(!?=)(.*)$/);
+if (m) el.hidden = (answers[m[1]] === m[3]) === (m[2] === '!=');
+}
+const left = asks.filter(a => a.status() === 'not opened').length;
+next.hidden = !left;
+next.textContent = `${left} to answer`;
+};
+document.querySelectorAll('.ask').forEach((box, n) => {
+const id = box.dataset.id || `ask-${n + 1}`;
+const def = box.dataset.default || '';
+const radios = [...box.querySelectorAll('input[type=radio]')];
+const labelOf = v => radios.find(r => r.value === v)?.closest('label')?.textContent.replace(/recommended$/i, '').trim() || v;
+let touched = false;
+const def0 = radios.find(r => r.value === def);
+if (def0) {
+def0.checked = true;
+const rec = Object.assign(document.createElement('span'), { className: 'rec', textContent: 'recommended' });
+rec.dataset.ui = '';
+def0.closest('label').append(rec);
+}
+const note = Object.assign(document.createElement('textarea'), { rows: 2, placeholder: 'Why? (optional)' });
+note.dataset.ui = '';
+note.setAttribute('aria-label', 'Note on this decision');
+const status = Object.assign(document.createElement('p'), { className: 'ask-status' });
+status.dataset.ui = '';
+status.setAttribute('aria-live', 'polite');
+box.append(note, status);
+const answer = () => radios.find(r => r.checked)?.value ?? null;
+const statusOf = () => (!touched ? 'not opened' : answer() === def ? 'default kept' : 'chosen');
+const show = () => {
+const s = statusOf();
+box.dataset.status = s;
+status.textContent = s === 'not opened' ? `Not answered yet. The recommendation is ${labelOf(def)}.`
+: s === 'default kept' ? 'You kept the recommendation.' : `You chose ${labelOf(answer())}.`;
+sync();
+};
+asks.push({ id, box, answer, status: statusOf });
+HA.register(`ask:${id}`, {
+el: box,
+state: () => ({ answer: answer(), status: statusOf(), note: note.value }),
+restore: s => {
+radios.forEach(r => { r.checked = r.value === s.answer; });
+note.value = s.note || '';
+touched = s.status !== 'not opened';
+show();
+},
+summary: () => { const s = statusOf(); return s === 'chosen' ? `chosen: ${labelOf(answer())}` : `${s}: ${labelOf(answer())}`; },
+});
+const changed = () => { touched = true; show(); HA.changed(`ask:${id}`); };
+box.addEventListener('change', changed);
+box.addEventListener('click', e => { if (e.target.matches('input[type=radio]')) changed(); });
+note.addEventListener('input', changed);
+show();
+});
+if (!asks.length) return;
+next.addEventListener('click', () => {
+const box = asks.find(a => a.status() === 'not opened')?.box;
+if (!box) return;
+for (let d = box.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+box.scrollIntoView({ block: 'center' });
+box.querySelector('input')?.focus({ preventScroll: true });
+});
+const narrow = matchMedia('(max-width: 700px)');
+const tuck = () => next.classList.toggle('ask-tucked', narrow.matches && scrollY < innerHeight * 0.6);
+addEventListener('scroll', tuck, { passive: true });
+narrow.addEventListener('change', tuck);
+tuck();
+document.body.append(next);
+})();</script>
+<script data-component="code">(() => {
+const KEYWORDS = 'async await def class return raise if elif else for while try except finally with from import in not and or None True False lambda yield pass break continue as is self cls global nonlocal del assert const let var function new this typeof instanceof export default interface type enum public private SELECT FROM WHERE JOIN LEFT RIGHT INNER OUTER ON GROUP BY ORDER HAVING LIMIT INSERT UPDATE DELETE SET VALUES INTO AS IS NULL COUNT AND OR NOT';
+const BUILTINS = 'str int bool list dict set tuple float bytes len range isinstance sum type hasattr getattr setattr repr print object Exception ValueError TypeError RuntimeError KeyError Optional Literal Any Callable Decimal datetime timedelta date console JSON Promise Array Object Map';
+const words = s => s.split(' ').join('|');
+const MASTER = new RegExp(
+'(#[^\\n]*|--\\s[^\\n]*|//[^\\n]*)'
++ '|([fFrRbB]{0,2}"(?:[^"\\\\\\n]|\\\\.)*"|[fFrRbB]{0,2}\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)'
++ '|(@[A-Za-z_][\\w.]*)'
++ `|\\b(${words(KEYWORDS)})\\b`
++ `|\\b(${words(BUILTINS)})\\b`
++ '|(\\b\\d+(?:\\.\\d+)?\\b)'
++ '|(\\b[A-Z][a-z0-9_]+[A-Z]?[A-Za-z0-9_]*\\b)', 'g');
+const CLASS = [null, 'c', 's', 'd', 'k', 'b', 'n', 't'];
+const highlight = el => {
+const text = el.textContent;
+const out = document.createDocumentFragment();
+let last = 0;
+MASTER.lastIndex = 0;
+for (let m; (m = MASTER.exec(text));) {
+if (m.index > last) out.append(text.slice(last, m.index));
+const span = document.createElement('span');
+span.className = `hl-${CLASS[m.findIndex((v, i) => i > 0 && v !== undefined)]}`;
+span.textContent = m[0];
+out.append(span);
+last = m.index + m[0].length;
+}
+out.append(text.slice(last));
+el.replaceChildren(out);
+};
+document.querySelectorAll('pre:not(.diff) > code[class*="language-"]:not(.language-text):not(.language-json):not(.language-yaml)').forEach(highlight);
+document.querySelectorAll('pre.diff > code').forEach(code => {
+code.replaceChildren(...code.textContent.replace(/\n$/, '').split('\n').map(line => {
+const span = document.createElement('span');
+span.className = `ln ${line.startsWith('@@') ? 'hunk' : line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : 'ctx'}`;
+span.textContent = line || ' ';
+return span;
+}));
+});
+const HA = (window.HA = window.HA || {});
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text !== undefined ? { textContent: text } : {});
+const ui = node => { node.dataset.ui = ''; return node; };
+const boxes = [...document.querySelectorAll('.annotated')];
+boxes.forEach((box, n) => {
+box.id = box.id || `file-${n + 1}`;
+box.querySelectorAll('pre.diff .ln').forEach(line => {
+const m = line.textContent.match(/\s*⟦([\w-]+)⟧\s*$/);
+if (!m) return;
+line.textContent = line.textContent.slice(0, m.index);
+line.dataset.note = m[1];
+line.append(ui(Object.assign(el('a', 'mark', m[1]), { href: `#${m[1]}` })));
+});
+box.querySelectorAll('ol.notes > li[id]').forEach(li => li.prepend(ui(el('span', 'mark', li.id))));
+box.addEventListener('click', e => {
+const a = e.target.closest('a.mark');
+if (!a) return;
+e.preventDefault();
+document.querySelectorAll('.notes li.active').forEach(x => x.classList.remove('active'));
+const note = document.getElementById(a.getAttribute('href').slice(1));
+note?.classList.add('active');
+note?.scrollIntoView({ block: 'nearest' });
+});
+const pre = box.querySelector('pre.diff');
+if (!pre) return;
+const tools = ui(el('div', 'anno-tools'));
+const toggle = el('button', 'split-toggle', 'Split view');
+toggle.type = 'button';
+tools.append(toggle);
+pre.before(tools);
+let split = null;
+toggle.addEventListener('click', () => {
+if (!split) {
+const old = el('div', 'side old'), neu = el('div', 'side new');
+const lines = [...pre.querySelectorAll('.ln')];
+const copy = (line, side) => { const c = line.cloneNode(true); side.append(c); };
+const blank = side => side.append(el('span', 'ln pad', ' '));
+for (let i = 0; i < lines.length;) {
+const kind = lines[i].classList[1];
+if (kind === 'del' || kind === 'add') {
+const dels = [], adds = [];
+while (i < lines.length && lines[i].classList.contains('del')) dels.push(lines[i++]);
+while (i < lines.length && lines[i].classList.contains('add')) adds.push(lines[i++]);
+for (let k = 0; k < Math.max(dels.length, adds.length); k++) {
+dels[k] ? copy(dels[k], old) : blank(old);
+adds[k] ? copy(adds[k], neu) : blank(neu);
+}
+} else { copy(lines[i], old); copy(lines[i], neu); i++; }
+}
+split = el('div', 'split');
+split.append(old, neu);
+pre.after(split);
+split.hidden = true;
+}
+const toSplit = split.hidden;
+split.hidden = !toSplit;
+pre.hidden = toSplit;
+toggle.textContent = toSplit ? 'Unified view' : 'Split view';
+});
+});
+if (boxes.length) {
+const key = `html-artifact:${location.pathname}:viewed`;
+const viewed = HA.store ? HA.store.get(key, {}) : {};
+const nav = ui(el('nav', 'files'));
+nav.setAttribute('aria-label', 'Files in this review');
+const count = el('span', 'count');
+const head = el('p', 'files-head');
+head.append(el('b', '', 'Files '), count);
+const list = el('ul');
+const show = () => {
+boxes.forEach(b => b.classList.toggle('viewed', !!viewed[b.dataset.file]));
+count.textContent = `${boxes.filter(b => viewed[b.dataset.file]).length} / ${boxes.length} viewed`;
+};
+boxes.forEach(b => {
+const li = el('li');
+const box = Object.assign(el('input'), { type: 'checkbox', checked: !!viewed[b.dataset.file] });
+box.setAttribute('aria-label', `Viewed ${b.dataset.file}`);
+box.addEventListener('change', () => { viewed[b.dataset.file] = box.checked; HA.store?.set(key, viewed); show(); });
+li.append(box, Object.assign(el('a', '', b.dataset.file), { href: `#${b.id}` }));
+list.append(li);
+});
+nav.append(head, list);
+boxes[0].before(nav);
+show();
+}
+HA.highlight = highlight;
+})();</script>
+<script data-component="content">(() => {
+const HA = window.HA;
+document.querySelectorAll('ol.ranked, ul.checklist').forEach((list, n) => {
+const boxes = [...list.querySelectorAll('input[type=checkbox]')];
+const key = `html-artifact:${location.pathname}:checklist:${n}`;
+const saved = HA.store.get(key, []);
+boxes.forEach((b, i) => { b.checked = !!saved[i]; });
+const progress = document.createElement('p');
+progress.className = 'progress';
+progress.dataset.ui = '';
+progress.setAttribute('aria-live', 'polite');
+list.before(progress);
+const show = () => { progress.textContent = `${boxes.filter(b => b.checked).length} / ${boxes.length} done`; };
+list.addEventListener('change', () => { HA.store.set(key, boxes.map(b => b.checked)); show(); });
+show();
+});
+})();</script>
+<script data-component="explorer">(() => {
+const HA = window.HA;
+const PAGE_SIZE = 200;
+const quote = v => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+const toCSV = (rows, cols) => [cols.join(','), ...rows.map(r => cols.map(c => quote(String(r[c] ?? ''))).join(','))].join('\n');
+const numOf = v => { const n = Number(v); return v !== '' && v !== null && v !== undefined && !isNaN(n) ? n : null; };
+document.querySelectorAll('.explorer').forEach((root, n) => {
+const id = root.dataset.id || root.id || String(n);
+const facetFields = (root.dataset.facets || '').split(',').map(s => s.trim()).filter(Boolean);
+const timeField = root.dataset.time || null;
+const script = root.querySelector('script[type="application/json"]');
+const rows = script ? JSON.parse(script.textContent) : [];
+const columns = rows.length ? Object.keys(rows[0]) : [];
+const idxOf = new Map(rows.map((r, i) => [r, i]));
+const filters = {};
+facetFields.forEach(f => { filters[f] = new Set(); });
+let search = '';
+let sortField = null, sortDir = 1;
+let page = 0;
+let lastFiltered = rows;
+const expanded = new Set();
+const matchesFacetsExcept = (row, except) => facetFields.every(f => {
+if (f === except) return true;
+const sel = filters[f];
+return sel.size === 0 || sel.has(String(row[f]));
+});
+const matchesSearch = row => !search || columns.some(c => String(row[c] ?? '').toLowerCase().includes(search));
+const matchesAll = row => matchesFacetsExcept(row, null) && matchesSearch(row);
+const sqlWhere = () => {
+const clauses = facetFields.filter(f => filters[f].size).map(f => {
+const vals = [...filters[f]].map(v => `'${v.replace(/'/g, "''")}'`);
+return vals.length === 1 ? `${f} = ${vals[0]}` : `${f} IN (${vals.join(', ')})`;
+});
+return clauses.length ? clauses.join(' AND ') : '1=1';
+};
+const summaryText = () => {
+const parts = facetFields.filter(f => filters[f].size).map(f => `${f}=${[...filters[f]].join('|')}`);
+let s = `${lastFiltered.length} of ${rows.length} rows`;
+if (parts.length) s += ' · ' + parts.join(', ');
+if (search) s += ` · search="${search}"`;
+return s;
+};
+const header = document.createElement('div');
+header.className = 'exp-header';
+header.dataset.ui = '';
+const countP = document.createElement('p');
+countP.className = 'exp-count';
+header.append(countP);
+const layout = document.createElement('div');
+layout.className = 'exp-layout';
+const sidebar = document.createElement('aside');
+sidebar.className = 'exp-facets';
+sidebar.dataset.ui = '';
+const content = document.createElement('div');
+content.className = 'exp-content';
+layout.append(sidebar, content);
+const facetLists = {};
+facetFields.forEach(field => {
+const group = document.createElement('div');
+group.className = 'exp-facet-group';
+const h = document.createElement('h4');
+h.textContent = field;
+const list = document.createElement('ul');
+group.append(h, list);
+sidebar.append(group);
+facetLists[field] = list;
+});
+const tools = document.createElement('div');
+tools.className = 'exp-tools';
+tools.dataset.ui = '';
+const search_ = Object.assign(document.createElement('input'), { type: 'search', placeholder: 'Search all fields' });
+search_.setAttribute('aria-label', 'Search all fields');
+const csvBtn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Copy CSV' });
+const sqlBtn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Copy as SQL WHERE' });
+tools.append(search_, csvBtn, sqlBtn);
+const histoWrap = document.createElement('div');
+histoWrap.className = 'exp-histo';
+histoWrap.dataset.ui = '';
+const table = document.createElement('table');
+table.className = 'exp-table';
+const thead = document.createElement('thead');
+const headRow = document.createElement('tr');
+columns.forEach(col => { const th = document.createElement('th'); th.textContent = col; th.tabIndex = 0; headRow.append(th); });
+thead.append(headRow);
+const tbody = document.createElement('tbody');
+table.append(thead, tbody);
+const pager = document.createElement('div');
+pager.className = 'exp-pager';
+pager.dataset.ui = '';
+const prevBtn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Prev' });
+const nextBtn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Next' });
+const pageLabel = document.createElement('span');
+pager.append(prevBtn, pageLabel, nextBtn);
+content.append(tools, ...(timeField ? [histoWrap] : []), table, pager);
+root.append(header, layout);
+const renderFacets = () => {
+facetFields.forEach(field => {
+const counts = new Map();
+rows.forEach(r => {
+if (!matchesFacetsExcept(r, field) || !matchesSearch(r)) return;
+const v = String(r[field]);
+counts.set(v, (counts.get(v) || 0) + 1);
+});
+const list = facetLists[field];
+list.replaceChildren();
+[...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).forEach(([value, count]) => {
+const li = document.createElement('li');
+const label = document.createElement('label');
+const cb = Object.assign(document.createElement('input'), { type: 'checkbox' });
+cb.checked = filters[field].has(value);
+cb.addEventListener('change', () => {
+if (cb.checked) filters[field].add(value); else filters[field].delete(value);
+page = 0;
+save();
+render();
+});
+const countEl = document.createElement('span');
+countEl.className = 'exp-count-badge';
+countEl.textContent = `(${count})`;
+label.append(cb, document.createTextNode(` ${value} `), countEl);
+li.append(label);
+list.append(li);
+});
+});
+};
+const renderRows = (filtered, slice) => {
+tbody.replaceChildren();
+slice.forEach(row => {
+const tr = document.createElement('tr');
+const idx = idxOf.get(row);
+columns.forEach(col => { const td = document.createElement('td'); td.textContent = String(row[col] ?? ''); tr.append(td); });
+tr.addEventListener('click', () => { expanded.has(idx) ? expanded.delete(idx) : expanded.add(idx); render(); });
+tbody.append(tr);
+if (expanded.has(idx)) {
+const detailTr = document.createElement('tr');
+detailTr.className = 'exp-detail-row';
+detailTr.dataset.ui = '';
+const td = document.createElement('td');
+td.colSpan = columns.length;
+const dl = document.createElement('dl');
+dl.className = 'exp-detail';
+columns.forEach(c => {
+const dt = document.createElement('dt'); dt.textContent = c;
+const dd = document.createElement('dd'); dd.textContent = String(row[c] ?? '');
+dl.append(dt, dd);
+});
+td.append(dl);
+detailTr.append(td);
+tbody.append(detailTr);
+}
+});
+};
+const renderHistogram = filtered => {
+if (!timeField) return;
+histoWrap.replaceChildren();
+const dayOf = row => { const d = new Date(row[timeField]); return isNaN(d) ? null : d.toISOString().slice(0, 10); };
+const allDays = [...new Set(rows.map(dayOf).filter(Boolean))].sort();
+if (!allDays.length) return;
+const counts = new Map(allDays.map(d => [d, 0]));
+filtered.forEach(r => { const d = dayOf(r); if (d && counts.has(d)) counts.set(d, counts.get(d) + 1); });
+const max = Math.max(1, ...counts.values());
+const w = 600, h = 48, bw = w / allDays.length;
+const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+svg.setAttribute('role', 'img');
+svg.setAttribute('aria-label', `Rows per day, ${allDays[0]} to ${allDays[allDays.length - 1]}`);
+allDays.forEach((d, i) => {
+const c = counts.get(d);
+const barH = (c / max) * (h - 2);
+const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+rect.setAttribute('x', String(i * bw + 0.5));
+rect.setAttribute('y', String(h - barH));
+rect.setAttribute('width', String(Math.max(1, bw - 1)));
+rect.setAttribute('height', String(barH));
+rect.setAttribute('class', 'exp-histo-bar');
+svg.append(rect);
+});
+histoWrap.append(svg);
+};
+const render = () => {
+let filtered = rows.filter(matchesAll);
+if (sortField) {
+filtered = [...filtered].sort((a, b) => {
+const x = a[sortField], y = b[sortField];
+const nx = numOf(x), ny = numOf(y);
+const cmp = nx !== null && ny !== null ? nx - ny : String(x ?? '').localeCompare(String(y ?? ''));
+return cmp * sortDir;
+});
+}
+lastFiltered = filtered;
+countP.textContent = `${filtered.length} of ${rows.length} rows — the full dataset is embedded in this file.`;
+renderFacets();
+const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+page = Math.min(page, totalPages - 1);
+renderRows(filtered, filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE));
+pageLabel.textContent = `Page ${page + 1} of ${totalPages}`;
+prevBtn.disabled = page === 0;
+nextBtn.disabled = page >= totalPages - 1;
+renderHistogram(filtered);
+};
+const save = () => HA.changed(`explorer:${id}`);
+search_.addEventListener('input', () => { search = search_.value.trim().toLowerCase(); page = 0; save(); render(); });
+prevBtn.addEventListener('click', () => { page = Math.max(0, page - 1); render(); });
+nextBtn.addEventListener('click', () => { page += 1; render(); });
+csvBtn.addEventListener('click', async () => {
+try { await navigator.clipboard.writeText(toCSV(lastFiltered, columns)); csvBtn.textContent = 'Copied'; } catch { csvBtn.textContent = 'Copy failed'; }
+setTimeout(() => { csvBtn.textContent = 'Copy CSV'; }, 1200);
+});
+sqlBtn.addEventListener('click', async () => {
+try { await navigator.clipboard.writeText(sqlWhere()); sqlBtn.textContent = 'Copied'; } catch { sqlBtn.textContent = 'Copy failed'; }
+setTimeout(() => { sqlBtn.textContent = 'Copy as SQL WHERE'; }, 1200);
+});
+headRow.querySelectorAll('th').forEach((th, i) => {
+const col = columns[i];
+const sort = () => {
+sortDir = sortField === col ? -sortDir : 1;
+sortField = col;
+headRow.querySelectorAll('th').forEach(x => x.removeAttribute('aria-sort'));
+th.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending');
+page = 0;
+render();
+};
+th.addEventListener('click', sort);
+th.addEventListener('keydown', e => { if (e.key === 'Enter') sort(); });
+});
+HA.register(`explorer:${id}`, {
+state: () => ({ filters: Object.fromEntries(facetFields.map(f => [f, [...filters[f]]])), search: search_.value }),
+restore: saved => {
+facetFields.forEach(f => { filters[f] = new Set((saved.filters && saved.filters[f]) || []); });
+search = (saved.search || '').trim().toLowerCase();
+search_.value = saved.search || '';
+render();
+},
+summary: () => summaryText(),
+});
+root.addEventListener('ha:rows', e => {
+rows.splice(0, rows.length, ...e.detail);
+idxOf.clear();
+rows.forEach((r, i) => idxOf.set(r, i));
+expanded.clear();
+page = 0;
+render();
+});
+render();
+HA.explorer = HA.explorer || new Map();
+HA.explorer.set(id, { csv: () => toCSV(lastFiltered, columns), sql: () => sqlWhere() });
+});
+})();</script>
+<script data-component="live">(() => {
+const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const NUMBER_TYPE = /^(TINYINT|SMALLINT|INTEGER|BIGINT|HUGEINT|UTINYINT|USMALLINT|UINTEGER|UBIGINT|UHUGEINT|FLOAT|DOUBLE|REAL|DECIMAL|NUMERIC)/;
+function format(v, fmt) {
+if (typeof v !== 'number' || !fmt) return v === null || v === undefined ? '' : String(v);
+const [, pre, group, digits, kind, post] = fmt.match(/^([^,.%\d]*)(,?)(?:\.(\d+))?([f%]?)(.*)$/);
+const n = (kind === '%' ? v * 100 : v).toLocaleString('en-US', {
+useGrouping: !!group, minimumFractionDigits: digits ? +digits : 0, maximumFractionDigits: digits ? +digits : 20,
+});
+return `${pre}${n}${kind === '%' ? '%' : ''}${post}`;
+}
+const parseFormats = text => Object.fromEntries((text || '').split(';')
+.map(f => f.split(/:(.*)/s).map(x => x.trim())).filter(([k, v]) => k && v));
+function renderTable(snap, fmt) {
+const num = snap.columns.map(c => NUMBER_TYPE.test(c.type));
+const th = snap.columns.map((c, i) => `<th${num[i] ? ' class="num"' : ''}>${esc(c.name)}</th>`).join('');
+const tr = snap.rows.map(r => `<tr>${r.map((v, i) => `<td${num[i] ? ' class="num"' : ''}>${esc(format(v, fmt[snap.columns[i].name]))}</td>`).join('')}</tr>`).join('');
+return `<thead><tr>${th}</tr></thead><tbody>${tr}</tbody>`;
+}
+const renderStats = (snap, fmt) => snap.columns.map((c, i) => `<div><dt>${esc(c.name)}</dt><dd>${esc(format(snap.rows[0]?.[i], fmt[c.name]))}</dd></div>`).join('');
+const pick = (payload, path) => (path || '').split('.').filter(Boolean).reduce((o, k) => o?.[k], payload);
+const rowObjects = snap => snap.rows.map(r => Object.fromEntries(snap.columns.map((c, i) => [c.name, r[i]])));
+const asof = iso => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
+const noteSummary = (snap, key, mode) => `${snap.id} · ${snap.rows.length} row${snap.rows.length === 1 ? '' : 's'}${key ? ` · ${key.replace(/&/g, ', ')}` : ''}${mode ? ` · ${mode}` : ''} · as of ${asof(snap.asof)}`;
+const note = (snap, key) => `<details class="source-note" data-note="${esc(snap.id)}"><summary>${esc(noteSummary(snap, key))}</summary>`
++ `<pre><code class="language-sql">${esc(snap.query || `select * from ${snap.id}`)}</code></pre></details>`;
+const MARKS = ['line', 'area', 'bar', 'dot', 'heat'];
+const TONES = ['crit', 'high', 'med', 'low', 'good', 'q'];
+const MAX_BANDS = 3;
+const MAX_SERIES = 6;
+const CHAR = 7.3; // The width of one 12px monospace character, so labels get room without a browser.
+const W = 640, H = 260, PAD = 14;
+const r1 = n => Math.round(n * 10) / 10;
+const text = (x, y, s, cls, anchor = 'start') => `<text class="${cls}" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}">${esc(s)}</text>`;
+function ticks(lo, hi, count = 5) {
+if (lo === hi) hi = lo + 1;
+const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw));
+const step = [1, 2, 5, 10].map(m => m * mag).find(s => s >= raw);
+const out = [];
+for (let v = Math.floor(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toFixed(10));
+if (out.at(-1) < hi) out.push(+(out.at(-1) + step).toFixed(10));
+return out;
+}
+const DATE = /^\d{4}-\d\d-\d\d/;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = t => { const d = new Date(t); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`; };
+const ms = v => { const s = String(v).replace(' ', 'T'); return Date.parse(/T[\d:.]+$/.test(s) ? `${s}Z` : s); };
+const hhmm = t => new Date(t).toISOString().slice(11, 16);
+const clock = times => {
+const span = Math.max(...times) - Math.min(...times);
+if (!times.some(t => t % 864e5)) return day;
+return t => (span < 864e5 ? hhmm(t) : `${day(t)} ${hhmm(t)}`);
+};
+const list = s => (s || '').split(';').map(t => t.trim()).filter(Boolean);
+function seriesOf(rows, col, x, ys, by) {
+const out = new Map();
+for (const r of rows) {
+for (const y of ys) {
+const name = by ? String(r[col[by]]) : ys.length > 1 ? y : '';
+if (!out.has(name)) out.set(name, []);
+out.get(name).push([r[col[x]], r[col[y]]]);
+}
+}
+return [...out].map(([name, points]) => ({ name, points }));
+}
+function levels(vals) {
+const u = [...new Set(vals)];
+if (!u.every(v => typeof v === 'number')) return u.map(String);
+const lo = Math.min(...u), n = Math.max(...u) - lo + 1;
+return u.every(Number.isInteger) && n <= 1000 ? Array.from({ length: n }, (_, i) => lo + i) : u.sort((a, b) => a - b);
+}
+function heatChart(snap, col, { x, y, value, formats }, problems, wrap) {
+const at = c => r => r[col[c]];
+const tick = c => v => (typeof v === 'number' ? format(v, formats[c]) : DATE.test(v) ? day(ms(v)) : String(v).slice(0, 12));
+const fv = v => format(v, formats[value] || ',');
+const xs = levels(snap.rows.map(at(x))), ys = levels(snap.rows.map(at(y)));
+const left = PAD + Math.max(...ys.map(v => tick(y)(v).length)) * CHAR + 8;
+const room = W - left - PAD, cw = room / xs.length;
+if (cw < 6) {
+problems.push(`the heat chart on "${snap.id}" has ${xs.length} columns, so each cell is ${r1(cw)}px wide. Bucket data-x wider in the query, to at most ${Math.floor(room / 6)} columns`);
+return { problems };
+}
+const rh = Math.max(18, Math.min(28, Math.floor(200 / ys.length))), top = PAD, bottom = top + ys.length * rh;
+const key = v => (typeof v === 'number' ? v : String(v));
+const cells = snap.rows.filter(r => r[col[value]] > 0);
+const counts = cells.map(at(value)), lo = Math.min(...counts), hi = Math.max(...counts);
+const log = hi / lo > 100;
+const t = c => (hi === lo ? 1 : log ? Math.log(c / lo) / Math.log(hi / lo) : (c - lo) / (hi - lo));
+const rects = cells.map(r => {
+const i = xs.indexOf(key(r[col[x]])), j = ys.indexOf(key(r[col[y]]));
+return `<rect class="cell" x="${r1(left + i * cw)}" y="${top + j * rh}" width="${r1(cw - 1)}" height="${rh - 1}" style="--t:${Math.round(12 + 88 * t(r[col[value]]))}%">`
++ `<title>${esc(`${tick(x)(r[col[x]])} · ${tick(y)(r[col[y]])} · ${fv(r[col[value]])}`)}</title></rect>`;
+}).join('');
+const every = Math.ceil((Math.max(...xs.map(v => tick(x)(v).length)) * CHAR + 8) / cw);
+const xLabels = xs.map((v, i) => (i % every ? '' : text(left + (i + 0.5) * cw, bottom + 20, tick(x)(v), 'tick x', 'middle'))).join('');
+const yLabels = ys.map((v, j) => text(left - 8, top + j * rh + rh / 2 + 4, tick(y)(v), 'tick y', 'end')).join('');
+const legend = counts.length ? `<p class="key heat">${esc(value)} <span>${esc(fv(lo))}</span><span class="ramp" aria-hidden="true"></span><span>${esc(fv(hi))}</span>${log ? ' · log scale' : ''}</p>` : '';
+const top10 = [...cells].sort((a, b) => b[col[value]] - a[col[value]]).slice(0, 10)
+.map(r => `<tr><td>${esc(tick(x)(r[col[x]]))}</td><td>${esc(tick(y)(r[col[y]]))}</td><td>${esc(fv(r[col[value]]))}</td></tr>`).join('');
+const alt = `<details class="alt"><summary>As text</summary><table><thead><tr><th>${esc(x)}</th><th>${esc(y)}</th><th>${esc(value)}</th></tr></thead><tbody>${top10}</tbody></table></details>`;
+return wrap(W, bottom + 30, `${rects}${xLabels}${yLabels}`, legend + alt);
+}
+function renderChart(snap, { mark, x, y = '', series: by, formats = {}, caption = 'Chart', refs: refText, bands: bandText, dashed = '', events, value }) {
+const problems = [];
+const col = Object.fromEntries(snap.columns.map((c, i) => [c.name, i]));
+const ys = y.split(',').map(s => s.trim()).filter(Boolean);
+const refs = list(refText).map(s => {
+const m = s.match(/^(.+?):(-?\d*\.?\d+(?:e-?\d+)?)(?::(\w+))?$/);
+if (!m) problems.push(`data-refs="${s}" needs label:value pairs split by ;, with an optional :tone`);
+else if (m[3] && !TONES.includes(m[3])) problems.push(`the tone "${m[3]}" in data-refs is not one of ${TONES.join(', ')}`);
+return m && { label: m[1].trim(), v: +m[2], tone: m[3] };
+}).filter(Boolean);
+const bands = list(bandText).map(s => s.split(':').map(c => c.trim()));
+if (bands.some(b => b.length !== 2 || !b[0] || !b[1])) problems.push(`data-bands="${bandText}" needs low:high column pairs split by ;`);
+if (bands.length > MAX_BANDS) problems.push(`data-bands has ${bands.length} bands, more than ${MAX_BANDS}`);
+if (bands.length && by) problems.push('bands draw from one series, so a chart with data-bands takes no data-series');
+if (!MARKS.includes(mark)) problems.push(`data-mark="${mark}" is not a chart mark. Use ${MARKS.join(', ')}`);
+if (mark === 'heat' && !value) problems.push('a heat chart needs data-value, the column that holds each cell\'s count');
+for (const c of [x, ...ys, by, value, ...bands.flat()].filter(Boolean)) if (!(c in col)) problems.push(`the source "${snap.id}" has no column "${c}"`);
+if (!x || !ys.length) problems.push('a chart needs data-x and data-y');
+if (problems.length) return { problems };
+const fmt = v => format(v, formats[ys[0]]);
+const label = `role="img" aria-label="${esc(caption)}"`;
+const wrap = (w, h, body, extra = '') => ({ problems, svg: `<div class="scroll"><svg viewBox="0 0 ${r1(w)} ${r1(h)}" width="${r1(w)}" height="${r1(h)}" ${label}>${body}</svg></div>${extra}` });
+if (mark === 'heat') return heatChart(snap, col, { x, y: ys[0], value, formats }, problems, wrap);
+if (mark === 'bar') {
+const rows = [...snap.rows].sort((a, b) => b[col[ys[0]]] - a[col[ys[0]]]);
+const left = PAD + Math.min(30, Math.max(...rows.map(r => String(r[col[x]]).length))) * CHAR;
+const right = Math.max(...rows.map(r => fmt(r[col[ys[0]]]).length)) * CHAR + PAD;
+const max = Math.max(0, ...rows.map(r => r[col[ys[0]]]));
+const sx = v => left + (v / (max || 1)) * (W - left - right);
+const body = rows.map((r, i) => {
+const top = PAD + i * 30, v = r[col[ys[0]]];
+return `<rect class="bar s0" data-value="${esc(r[col[x]])}" x="${r1(left)}" y="${top}" width="${r1(sx(v) - left)}" height="22"/>`
++ text(left - 8, top + 15, String(r[col[x]]).slice(0, 30), 'tick x', 'end')
++ text(sx(v) + 6, top + 15, fmt(v), 'value');
+}).join('');
+return wrap(W, PAD * 2 + rows.length * 30 - 8, `<line class="axis" x1="${r1(left)}" x2="${r1(left)}" y1="${PAD - 4}" y2="${PAD + rows.length * 30 - 4}"/>${body}`);
+}
+const series = seriesOf(snap.rows, col, x, ys, by);
+if (series.length > MAX_SERIES) {
+problems.push(`the chart on "${snap.id}" has ${series.length} series, more than 6. Group the rest in the query`);
+return { problems };
+}
+const xType = snap.columns[col[x]].type;
+const isTime = /DATE|TIMESTAMP/.test(xType) || snap.rows.every(r => DATE.test(String(r[col[x]])));
+const isNum = !isTime && snap.rows.every(r => typeof r[col[x]] === 'number');
+const cats = [...new Set(snap.rows.map(r => String(r[col[x]])))];
+const xv = v => (isTime ? ms(v) : isNum ? v : cats.indexOf(String(v)));
+const allY = [...series.flatMap(s => s.points.map(p => p[1])), ...refs.map(r => r.v), ...snap.rows.flatMap(r => bands.flat().map(c => r[col[c]]))];
+const allX = series.flatMap(s => s.points.map(p => xv(p[0])));
+const [x0, x1] = [Math.min(...allX), Math.max(...allX)];
+const when = isTime ? clock(allX) : v => format(v, formats[x]);
+let flagged = [], deploys = [];
+if (events) {
+const ec = Object.fromEntries(events.columns.map((c, i) => [c.name, i]));
+if (!('ts' in ec && 'label' in ec)) return { problems: [`the events source "${events.id}" needs the columns ts and label, and kind is optional`] };
+if (!isTime && !isNum) return { problems: [`events need a time or number x axis, and "${x}" holds categories`] };
+const all = events.rows.map(r => ({ at: isTime ? ms(r[ec.ts]) : r[ec.ts], label: String(r[ec.label]), deploy: r[ec.kind] === 'deploy' }))
+.sort((a, b) => a.at - b.at);
+const inside = all.filter(e => e.at >= x0 && e.at <= x1);
+for (const e of all) if (!inside.includes(e)) problems.push(`the event "${e.label}" falls outside the chart's x range`);
+flagged = inside.filter(e => !e.deploy);
+deploys = inside.filter(e => e.deploy);
+}
+const yt = ticks(mark === 'area' ? Math.min(0, ...allY) : Math.min(...allY), Math.max(...allY));
+const endLabel = s => `${s.name ? `${s.name} ` : ''}${fmt(s.points.at(-1)[1])}`;
+const left = PAD + Math.max(...yt.map(v => fmt(v).length)) * CHAR + 6;
+const right = mark === 'dot' ? PAD : Math.max(...series.map(s => endLabel(s).length)) * CHAR + PAD + 6;
+const px = t => left + ((t - x0) / (x1 - x0 || 1)) * (W - left - right);
+const sx = v => px(xv(v));
+flagged.forEach((e, n) => {
+e.n = n + 1;
+e.x = px(e.at);
+for (e.k = 0; flagged.slice(0, n).some(o => o.k === e.k && Math.abs(o.x - e.x) < 20); e.k++);
+});
+const badgeRows = flagged.length && Math.max(...flagged.map(e => e.k)) + 1;
+const top = PAD + (badgeRows ? badgeRows * 20 + 4 : 0), bottom = H - 30;
+const sy = v => bottom - ((v - yt[0]) / (yt.at(-1) - yt[0])) * (bottom - top);
+const grid = yt.map(v => `<line class="grid" x1="${r1(left)}" x2="${r1(W - right)}" y1="${r1(sy(v))}" y2="${r1(sy(v))}"/>${text(left - 8, sy(v) + 4, fmt(v), 'tick y', 'end')}`).join('');
+const xs = isNum ? ticks(x0, x1).filter(v => v >= x0 && v <= x1) : [...new Set(series.flatMap(s => s.points.map(p => p[0])))];
+const every = Math.ceil(xs.length / 6);
+const xLabels = xs.filter((_, i) => i % every === 0)
+.map(v => text(sx(v), bottom + 20, isTime ? when(ms(v)) : isNum ? format(v, formats[x]) : String(v).slice(0, 12), 'tick x', 'middle')).join('');
+const spread = ([lo, hi]) => snap.rows.reduce((sum, r) => sum + r[col[hi]] - r[col[lo]], 0);
+const ranked = [...bands].sort((a, b) => spread(b) - spread(a));
+const bandPaths = ranked.map(([lo, hi], i) => {
+const pts = [...snap.rows.map(r => [sx(r[col[x]]), sy(r[col[hi]])]), ...snap.rows.map(r => [sx(r[col[x]]), sy(r[col[lo]])]).reverse()];
+return `<path class="band b${i}" d="${pts.map(([a, b], j) => `${j ? 'L' : 'M'}${r1(a)},${r1(b)}`).join('')}Z"/>`;
+}).join('');
+const refLines = refs.map(r => {
+const tone = r.tone ? ` t-${r.tone}` : '';
+return `<line class="ref${tone}" x1="${r1(left)}" x2="${r1(W - right)}" y1="${r1(sy(r.v))}" y2="${r1(sy(r.v))}"/>${text(left + 6, sy(r.v) - 5, r.label, `ref-label${tone}`)}`;
+}).join('');
+const rules = flagged.map(e => `<line class="event-rule" x1="${r1(e.x)}" x2="${r1(e.x)}" y1="${PAD + 18 + e.k * 20}" y2="${bottom}"/>`).join('')
++ deploys.map(e => `<line class="deploy" x1="${r1(px(e.at))}" x2="${r1(px(e.at))}" y1="${bottom - 6}" y2="${bottom + 6}"/>`).join('');
+const badges = flagged.map(e => `<circle class="badge" cx="${r1(e.x)}" cy="${PAD + 9 + e.k * 20}" r="9"/>${text(e.x, PAD + 13 + e.k * 20, String(e.n), 'badge-n', 'middle')}`).join('');
+const dash = new Set(dashed.split(',').map(s => s.trim()).filter(Boolean));
+const marks = series.map((s, i) => {
+const pts = s.points.map(p => [sx(p[0]), sy(p[1])]);
+const d = pts.map(([px, py], j) => `${j ? 'L' : 'M'}${r1(px)},${r1(py)}`).join('');
+if (mark === 'dot') return pts.map(([px, py]) => `<circle class="dot s${i}" cx="${r1(px)}" cy="${r1(py)}" r="4"/>`).join('');
+const fill = mark === 'area' ? `<path class="area s${i}" d="${d}L${r1(pts.at(-1)[0])},${r1(sy(Math.max(0, yt[0])))}L${r1(pts[0][0])},${r1(sy(Math.max(0, yt[0])))}Z"/>` : '';
+return `${fill}<path class="line s${i}${dash.has(s.name) ? ' dashed' : ''}" d="${d}"/>`;
+}).join('');
+let labels = '';
+if (mark !== 'dot') {
+const ends = series.map((s, i) => ({ s, i, y: sy(s.points.at(-1)[1]) + 4 })).sort((a, b) => a.y - b.y);
+ends.forEach((e, k) => { if (k && e.y - ends[k - 1].y < 15) e.y = ends[k - 1].y + 15; });
+labels = ends.map(e => text(W - right + 6, e.y, endLabel(e.s), `value s${e.i}`)).join('');
+}
+const bandKey = ranked.length ? `<ul class="key bands">${ranked.map(([lo, hi], i) => `<li><span class="swatch b${i}" aria-hidden="true"></span>${esc(lo)}–${esc(hi)}</li>`).join('')}</ul>` : '';
+const eventKey = flagged.length || deploys.length ? `<ul class="key events">${flagged.map(e => `<li>${e.n} · ${esc(e.label)} · ${esc(when(e.at))}</li>`).join('')}`
++ `${deploys.map(e => `<li class="deploy">deploy · ${esc(e.label)} · ${esc(when(e.at))}</li>`).join('')}</ul>` : '';
+return wrap(W, H, `${grid}${bandPaths}${refLines}${rules}<line class="axis" x1="${r1(left)}" x2="${r1(W - right)}" y1="${bottom}" y2="${bottom}"/>${xLabels}${marks}${badges}${labels}`, bandKey + eventKey);
+}
+const DUCKDB = 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm';
+const selected = new Map([...document.querySelectorAll('figure.chart[data-select]')].map(f => [f.dataset.select, null]));
+const value = p => {
+if (selected.has(p)) return selected.get(p);
+const picked = document.querySelector(`.ask[data-id="${p}"] input:checked, input[type=radio][name="${p}"]:checked, select[name="${p}"]`);
+if (picked) return picked.value;
+const open = document.querySelector(`input[name="${p}"]:not([type=radio]):not([type=checkbox])`);
+if (!open) return null;
+return /^(number|range)$/.test(open.type) ? (open.value === '' ? null : Number(open.value)) : open.value;
+};
+const keyOf = snap => snap.params.map(p => [p, value(p)]).filter(([, v]) => v !== null && v !== undefined).map(([p, v]) => `${p}=${v}`).join('&');
+const token = new URLSearchParams(location.search).get('token');
+const served = location.protocol.startsWith('http') && token;
+const snaps = [...document.querySelectorAll('script[data-snapshot]')].map(s => {
+const snap = JSON.parse(s.textContent);
+return { params: [], variants: { '': snap.rows }, default: '', reads: [], live: s.hasAttribute('data-live'), ...snap };
+});
+const current = new Map(snaps.map(s => [s.id, { columns: s.columns, rows: s.rows }]));
+const shown = new Map(snaps.filter(s => s.refresh !== 'serve').map(s => [s.id, s.default]));
+const WHY = {
+serve: 'The server did not answer, so these are the rows from when the page was built.',
+page: 'DuckDB-WASM did not load, so these are the rows from when the page was built.',
+};
+const ADVICE = {
+needs_reauth: s => `Reconnect ${s} in claude.ai Settings → Connectors to see your own rows.`,
+server_not_connected: s => `${s} isn't connected for you. Check claude.ai Settings → Connectors.`,
+selection_required: s => `You have more than one ${s} connector. Choose one when Claude asks.`,
+not_in_manifest: s => `${s} isn't allowed on this page for you.`,
+blocked_by_policy: s => `${s} isn't available to this page for you.`,
+approval_required: s => `${s} needs your approval. Claude asks for it when the artifact is open there.`,
+};
+const OUTSIDE = 'Open the published page in Claude to load these rows from your own connector. These are the rows saved when the page was built.';
+const markBars = () => document.querySelectorAll('figure.chart[data-select]').forEach(fig => {
+fig.querySelector('svg')?.setAttribute('role', 'group');
+fig.querySelectorAll('rect[data-value]').forEach(r => {
+Object.entries({ role: 'button', tabindex: '0', 'aria-label': r.dataset.value, 'aria-pressed': String(selected.get(fig.dataset.select) === r.dataset.value) })
+.forEach(([k, v]) => r.setAttribute(k, v));
+});
+});
+const draw = (snap, rows, key, mode, why) => {
+const view = { ...snap, rows };
+current.set(snap.id, { columns: snap.columns, rows });
+document.querySelectorAll(`[data-source="${snap.id}"]`).forEach(el => {
+const fmt = parseFormats(el.dataset.format);
+if (el.matches('table')) {
+el.tBodies[0].innerHTML = renderTable(view, fmt).match(/<tbody>([\s\S]*)<\/tbody>/)[1];
+el.dispatchEvent(new CustomEvent('ha:rows'));
+} else if (el.matches('dl')) {
+el.innerHTML = renderStats(view, fmt);
+} else if (el.matches('figure')) {
+const d = el.dataset;
+const events = d.events && current.get(d.events) && { id: d.events, ...current.get(d.events) };
+const { svg } = renderChart(view, { mark: d.mark, x: d.x, y: d.y, series: d.series, formats: fmt, refs: d.refs, bands: d.bands, dashed: d.dashed, value: d.value, events,
+caption: el.querySelector('figcaption')?.textContent.trim() || 'Chart' });
+el.querySelectorAll(':scope > .scroll, :scope > .key, :scope > .alt').forEach(n => n.remove());
+if (svg) el.insertAdjacentHTML('afterbegin', svg);
+} else if (el.matches('.explorer')) {
+el.dispatchEvent(new CustomEvent('ha:rows', { detail: rowObjects(view) }));
+}
+});
+document.querySelectorAll(`data[data-bind^="${snap.id}."]`).forEach(el => {
+const i = snap.columns.findIndex(c => `${snap.id}.${c.name}` === el.dataset.bind);
+if (i < 0) return;
+el.value = rows[0]?.[i] ?? '';
+el.textContent = format(rows[0]?.[i], el.dataset.format);
+});
+document.querySelectorAll(`[data-note="${snap.id}"] summary`).forEach(s => {
+s.textContent = noteSummary(view, key, mode);
+s.dataset.state = mode || '';
+s.title = mode === 'stale' ? why || WHY[snap.refresh] : '';
+});
+markBars();
+};
+let db;
+const connect = () => (db ??= (async () => {
+const duckdb = await import(document.querySelector('meta[name="duckdb-wasm"]')?.content || DUCKDB);
+const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+const worker = new Worker(URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(bundle.mainWorker)});`], { type: 'text/javascript' })));
+const instance = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), worker);
+await instance.instantiate(bundle.mainModule, bundle.pthreadWorker);
+return { instance, conn: await instance.connect() };
+})().catch(e => { db = null; throw e; }));
+const sql = v => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
+let queue = Promise.resolve();
+const serial = fn => (queue = queue.then(fn, fn));
+const runQuery = (query, params, tables) => serial(async () => {
+const { instance, conn } = await connect();
+for (const t of tables) {
+await instance.registerFileText(`${t.name}.json`, JSON.stringify(t.rows));
+const typed = t.columns ? `, columns = {${t.columns.map(c => `${sql(c.name)}: ${sql(c.type)}`).join(', ')}}` : '';
+await conn.query(`CREATE OR REPLACE TABLE ${t.name} AS SELECT * FROM read_json('${t.name}.json', format = 'array'${typed})`);
+}
+for (const p of params) await conn.query(`SET VARIABLE ${p} = ${sql(value(p))}`);
+await conn.query(`CREATE OR REPLACE TEMP VIEW __q AS ${(query || 'select * from src').replace(/\$([A-Za-z_]\w*)/g, (_, k) => `getvariable('${k}')`)}`);
+const columns = (await conn.query('SELECT column_name, column_type FROM (DESCRIBE __q)')).toArray().map(r => ({ name: r.column_name, type: r.column_type }));
+const rows = (await conn.query('SELECT CAST(to_json(__q) AS VARCHAR) AS j FROM __q')).toArray()
+.map(r => { const o = JSON.parse(r.j); return columns.map(c => o[c.name]); });
+return { columns, rows };
+});
+const runInPage = snap => runQuery(snap.query, snap.params, snap.reads.map(id => ({ name: id, columns: current.get(id).columns, rows: rowObjects(current.get(id)) })));
+const refresh = async snap => {
+const want = keyOf(snap);
+const key = snap.refresh === 'page' || want in snap.variants ? want : snap.default;
+if (shown.get(snap.id) === key) return;
+shown.set(snap.id, key);
+if (snap.connector) return;
+if (snap.refresh !== 'serve' && snap.refresh !== 'page') return draw(snap, snap.variants[key], key);
+const fallback = () => draw(snap, snap.variants[key] ?? snap.rows, key, 'stale');
+if (snap.refresh === 'serve' && !served) return fallback();
+try {
+const fresh = snap.refresh === 'page' ? { ...(await runInPage(snap)), asof: new Date().toISOString() } : await (async () => {
+const r = await fetch(`/q/${snap.id}?${new URLSearchParams({ token, ...Object.fromEntries(snap.params.map(p => [p, value(p)])) })}`);
+if (!r.ok) throw new Error(`HTTP ${r.status}`);
+return r.json();
+})();
+if (shown.get(snap.id) === key) draw({ ...snap, columns: fresh.columns, asof: fresh.asof }, fresh.rows, key, snap.refresh === 'page' ? 'in page' : 'live');
+} catch {
+if (shown.get(snap.id) === key) fallback();
+}
+};
+const update = async () => { for (const snap of snaps) if (snap.live) await refresh(snap); };
+const watchConnectors = async () => {
+const list = snaps.filter(s => s.connector);
+if (!list.length) return;
+const mcp = window.claude?.use ? await window.claude.use('mcp').catch(() => null) : null;
+if (!mcp) return list.forEach(snap => draw(snap, snap.rows, '', 'stale', OUTSIDE));
+for (const snap of list) {
+const { server, tool, input, rows } = snap.connector;
+let live = false;
+mcp.watchTool(server, tool, input, async ev => {
+if (ev.type === 'error') {
+const advise = ADVICE[ev.error.code];
+if (advise || !live) { live = false; draw(snap, snap.rows, '', 'stale', advise ? advise(server) : ev.error.message || WHY.serve.replace('The server', server)); }
+return;
+}
+try {
+const fresh = await runQuery(snap.query, [], [{ name: 'src', rows: pick(ev.result.payload, rows) ?? [] }]);
+live = true;
+draw({ ...snap, columns: fresh.columns, asof: new Date(ev.result.cache?.storedAt ?? Date.now()).toISOString() }, fresh.rows, '', 'live');
+snaps.filter(s => s.reads.includes(snap.id)).forEach(s => shown.delete(s.id));
+update();
+} catch {
+if (!live) draw(snap, snap.rows, '', 'stale', WHY.page);
+}
+});
+}
+};
+const toggle = e => {
+const bar = e.target.closest?.('figure.chart[data-select] rect[data-value]');
+if (!bar || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+e.preventDefault();
+const p = bar.closest('figure').dataset.select;
+selected.set(p, selected.get(p) === bar.dataset.value ? null : bar.dataset.value);
+markBars();
+update();
+};
+document.addEventListener('click', toggle);
+document.addEventListener('keydown', toggle);
+document.addEventListener('change', update);
+document.addEventListener('DOMContentLoaded', () => { markBars(); update(); watchConnectors(); });
+})();</script>
+<script data-component="table">(() => {
+const HA = window.HA;
+const num = s => { const t = s.replace(/[$,%\s]/g, ''); return t !== '' && !isNaN(t) ? +t : null; };
+const cell = c => c.textContent.trim();
+const quote = v => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+const csv = table => [table.tHead.rows[0], ...[...table.tBodies[0].rows].filter(r => !r.hidden)]
+.map(r => [...r.cells].map(c => quote(cell(c).replace(/\s*[↑↓]$/, ''))).join(',')).join('\n');
+document.querySelectorAll('table[data-sortable]').forEach(table => {
+const body = table.tBodies[0];
+const rows = [...body.rows];
+const tools = document.createElement('div');
+tools.className = 'table-tools';
+tools.dataset.ui = '';
+const filter = Object.assign(document.createElement('input'), { type: 'search', placeholder: 'Filter rows' });
+filter.setAttribute('aria-label', 'Filter rows');
+const count = Object.assign(document.createElement('span'), { className: 'count' });
+count.setAttribute('aria-live', 'polite');
+const copy = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Copy CSV' });
+tools.append(filter, count, copy);
+table.before(tools);
+const show = () => {
+const q = filter.value.trim().toLowerCase();
+let n = 0;
+rows.forEach(r => { const hit = !q || r.textContent.toLowerCase().includes(q); r.hidden = !hit; n += hit; });
+count.textContent = `${n} of ${rows.length} rows`;
+};
+filter.addEventListener('input', show);
+table.addEventListener('ha:rows', () => { rows.splice(0, rows.length, ...body.rows); show(); });
+copy.addEventListener('click', async () => {
+try { await navigator.clipboard.writeText(csv(table)); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copy failed'; }
+setTimeout(() => { copy.textContent = 'Copy CSV'; }, 1200);
+});
+[...table.tHead.rows[0].cells].forEach((th, k) => {
+th.tabIndex = 0;
+const sort = () => {
+const dir = th.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+[...table.tHead.rows[0].cells].forEach(x => x.removeAttribute('aria-sort'));
+th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+const key = r => { const t = cell(r.cells[k]); const v = num(t); return v === null ? t.toLowerCase() : v; };
+rows.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; }).forEach(r => body.append(r));
+};
+th.addEventListener('click', sort);
+th.addEventListener('keydown', e => { if (e.key === 'Enter') sort(); });
+});
+show();
+});
+document.querySelectorAll('table.matrix').forEach(table => {
+const head = [...table.tHead.rows[0].cells];
+const weighted = head.map((th, i) => [th, i]).filter(([th]) => th.dataset.weight !== undefined);
+const rows = [...table.tBodies[0].rows];
+const verdict = table.nextElementSibling?.matches('p.verdict') ? table.nextElementSibling : null;
+weighted.forEach(([th]) => {
+const label = th.textContent.trim();
+const range = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 10, value: th.dataset.weight });
+range.setAttribute('aria-label', `Weight: ${label}`);
+const w = Object.assign(document.createElement('span'), { className: 'weight' });
+w.dataset.ui = '';
+th.append(w, range);
+});
+const update = () => {
+const ws = weighted.map(([th]) => +th.querySelector('input').value);
+const sum = ws.reduce((a, b) => a + b, 0) || 1;
+weighted.forEach(([th], j) => { th.querySelector('.weight').textContent = `${Math.round((100 * ws[j]) / sum)}%`; });
+const totals = rows.map(r => {
+const t = weighted.reduce((acc, [, i], j) => acc + ws[j] * (num(cell(r.cells[i])) ?? 0), 0) / sum;
+const c = r.querySelector('td.total');
+if (c) c.textContent = t.toFixed(1);
+return t;
+});
+const best = totals.indexOf(Math.max(...totals));
+rows.forEach((r, i) => r.classList.toggle('win', i === best));
+if (verdict) {
+const names = weighted.map(([th], j) => `${th.firstChild.textContent.trim()} ${Math.round((100 * ws[j]) / sum)}%`);
+verdict.textContent = `With weights ${names.join(', ')}, ${cell(rows[best].cells[0])} wins at ${totals[best].toFixed(1)}.`;
+}
+};
+table.addEventListener('input', update);
+update();
+});
+HA.table = { csv };
+})();</script>
+</body>
+</html>

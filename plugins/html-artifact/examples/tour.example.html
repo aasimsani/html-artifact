@@ -17,11 +17,11 @@
 <style data-component="ask">.ask{margin:20px 0;padding:14px 16px;max-width:80ch;border:1px solid var(--rule-strong);border-left:3px solid var(--accent);border-radius:6px;background:var(--bg-elev);}.ask > p:first-child{margin:0 0 8px;}.ask label{display:flex;gap:8px;align-items:baseline;margin:6px 0;padding:7px 10px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;}.ask label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);}.ask input[type=radio]{accent-color:var(--accent);margin:0;}.ask .rec{margin-left:auto;font:600 12px var(--mono);padding:0 6px;border-radius:4px;color:var(--sev-good);background:var(--sev-good-bg);white-space:nowrap;}.ask textarea{display:block;width:100%;margin-top:8px;font:14px var(--sans);padding:6px 8px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical;}.ask .ask-status{margin:8px 0 0;font:12px var(--mono);color:var(--ink-3);}.ask[data-status="chosen"] .ask-status,.ask[data-status="default kept"] .ask-status{color:var(--sev-good);}.ask:focus-within{outline:2px solid var(--accent);outline-offset:2px;}[data-if][hidden]{display:none !important;}.ask-next{position:fixed;left:16px;bottom:16px;z-index:30;font:600 13px var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);box-shadow:var(--shadow);cursor:pointer;transition:opacity .15s,transform .15s;}.ask-next[hidden]{display:none;}.ask-next.ask-tucked{opacity:0;transform:translateY(12px);pointer-events:none;}</style>
 <style data-component="code">:root{--hl-k:#6d28d9;--hl-s:#047857;--hl-c:#6f6b60;--hl-b:#0e7490;--hl-n:#b45309;--hl-d:#be185d;--hl-t:#1e40af;}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hl-k:#c4a8f5;--hl-s:#7bd88f;--hl-c:#9a968a;--hl-b:#67c6d8;--hl-n:#f2b46b;--hl-d:#f08fc0;--hl-t:#93b4f8;}}:root[data-theme="dark"]{--hl-k:#c4a8f5;--hl-s:#7bd88f;--hl-c:#9a968a;--hl-b:#67c6d8;--hl-n:#f2b46b;--hl-d:#f08fc0;--hl-t:#93b4f8;}pre[data-src]::before{content:attr(data-src);display:block;margin-bottom:8px;font:600 12px var(--mono);color:var(--ink-3);}pre[data-src][data-lines]::before{content:attr(data-src) ":" attr(data-lines);}pre.diff{padding:0;}pre.diff[data-file]::before{content:attr(data-file);display:block;position:sticky;left:0;padding:8px 16px;font:600 12px var(--mono);color:var(--ink-2);background:var(--bg-elev);border-bottom:1px solid var(--rule);}pre.diff code{display:block;padding:8px 0;}pre.diff .ln{display:block;min-width:max-content;padding:0 16px;}pre.diff .ln.add{background:var(--diff-add);}pre.diff .ln.del{background:var(--diff-del);}pre.diff .ln.hunk{background:var(--diff-hunk);color:var(--ink-3);}.hl-k{color:var(--hl-k);font-weight:500;}.hl-s{color:var(--hl-s);}.hl-c{color:var(--hl-c);font-style:italic;}.hl-b{color:var(--hl-b);}.hl-n{color:var(--hl-n);}.hl-d{color:var(--hl-d);font-weight:500;}.hl-t{color:var(--hl-t);}.annotated{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,2fr);gap:4px 14px;align-items:start;margin:20px 0;scroll-margin-top:24px;}.annotated > .anno-tools{grid-column:1;display:flex;justify-content:flex-end;}.annotated > pre,.annotated > .split{grid-column:1;margin:0;}.annotated > .notes{grid-column:2;grid-row:1 / span 3;}.annotated.viewed > pre,.annotated.viewed > .split{opacity:.6;}.anno-tools button{font:12px var(--mono);padding:2px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.ln a.mark,.notes .mark{display:inline-block;min-width:26px;margin-left:8px;padding:0 5px;border-radius:9px;text-align:center;font:600 12px/18px var(--mono);text-decoration:none;color:var(--bg);background:var(--ink-2);}.notes .mark{margin:0 6px 0 0;}.ln[data-note]{box-shadow:inset 3px 0 var(--ink-2);}.notes{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;}main .notes > li{margin:0;max-width:none;padding:8px 10px;border-left:3px solid var(--tone,var(--rule-strong));background:var(--tone-bg,var(--bg-elev));border-radius:0 6px 6px 0;scroll-margin-top:24px;}.notes > li > b{font:600 12px var(--mono);text-transform:uppercase;color:var(--tone,var(--ink-2));}.notes > li.active{outline:2px solid var(--tone,var(--accent));}.split{display:grid;grid-template-columns:1fr 1fr;overflow-x:auto;font:13px/1.55 var(--mono);background:var(--bg-sunken);border:1px solid var(--rule);border-radius:6px;}.split .side{padding:8px 0;min-width:0;overflow-x:auto;}.split .side.old{border-right:1px solid var(--rule);}.split .ln{display:block;min-width:max-content;padding:0 12px;white-space:pre;}.split .ln.add{background:var(--diff-add);}.split .ln.del{background:var(--diff-del);}.split .ln.hunk{background:var(--diff-hunk);color:var(--ink-3);}@media (max-width:900px){.annotated{grid-template-columns:minmax(0,1fr);}.annotated > .notes{grid-column:1;grid-row:auto;}}nav.files{margin:16px 0;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg-elev);font-size:14px;}.files-head{margin:0 0 6px;}.files-head .count{font:12px var(--mono);color:var(--ink-3);}nav.files ul{list-style:none;margin:0;padding:0;columns:2 260px;}nav.files li{margin:2px 0;}nav.files input{accent-color:var(--accent);margin-right:6px;}nav.files a{font:13px var(--mono);}table.findings td:first-child{font:600 13px var(--mono);white-space:nowrap;}table.findings tr[data-tone] td:nth-child(2){font:600 12px var(--mono);text-transform:uppercase;color:var(--tone);white-space:nowrap;}table.findings tr[data-tone] td:first-child{border-left:3px solid var(--tone);}.risk{list-style:none;margin:16px 0;padding:0;display:grid;gap:6px;}main .risk > li{max-width:none;margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:8px 10px;border:1px solid var(--rule);border-left:4px solid var(--tone,var(--ink-3));border-radius:6px;font-size:14px;color:var(--ink-2);background:linear-gradient(to right,var(--tone-bg,var(--bg-sunken)) calc(var(--w,0) * 1%),var(--bg-elev) 0);}.risk code{background:none;padding:0;font-weight:600;color:var(--ink);}</style>
 <style data-component="content">.callout{margin:20px 0;padding:14px 16px;max-width:80ch;border:1px solid var(--rule);border-left:3px solid var(--tone,var(--accent));border-radius:6px;background:var(--tone-bg,var(--accent-soft));}.callout > b:first-child{display:block;margin-bottom:4px;font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--tone,var(--accent));}.callout > :last-child{margin-bottom:0;}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin:20px 0;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden;}.stats > div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;padding:14px 16px;background:var(--bg-elev);}.stats dt{font-size:13px;line-height:1.35;color:var(--ink-3);}.stats dd{margin:0;font:600 26px/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--tone,var(--ink));}.bar{display:flex;gap:2px;margin:16px 0;border-radius:6px;overflow:hidden;font:600 12px/1 var(--mono);}.bar > span{flex:var(--v,1) 1 0;min-width:0;padding:9px 6px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--tone,var(--ink-2));background:var(--tone-bg,var(--bg-sunken));border-top:3px solid var(--tone,var(--ink-3));}.claim{border-bottom:1px dotted var(--ink-3);}.claim[data-evidence="verified"]{--tone:var(--sev-good);--tone-bg:var(--sev-good-bg);}.claim[data-evidence="inferred"]{--tone:var(--sev-q);--tone-bg:var(--sev-q-bg);}.claim[data-evidence="guess"]{--tone:var(--sev-high);--tone-bg:var(--sev-high-bg);}.claim::after{content:attr(data-evidence);margin-left:4px;padding:0 4px;border-radius:3px;font:600 12px var(--mono);vertical-align:1px;color:var(--tone);background:var(--tone-bg);}.chain{list-style:none;counter-reset:chain;margin:16px 0;padding:0;}main .chain > li{counter-increment:chain;position:relative;max-width:72ch;margin:0;padding:10px 0 10px 44px;border-bottom:1px solid var(--rule);}.chain > li::before{content:counter(chain);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--mono);border:1.5px solid var(--tone,var(--ink-3));color:var(--tone,var(--ink-2));background:var(--tone-bg,transparent);}.progress{margin:16px 0 6px;font:600 12px var(--mono);color:var(--ink-3);}.ranked{list-style:none;counter-reset:ranked;margin:0 0 16px;padding:0;display:grid;gap:8px;}main .ranked > li{counter-increment:ranked;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:6px;max-width:80ch;margin:0;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg-elev);}.ranked > li::before{content:counter(ranked);grid-row:1 / span 2;font:600 20px/1.2 var(--serif);color:var(--ink-2);}.ranked small{grid-column:2;color:var(--ink-3);font-size:13px;}.checklist{list-style:none;margin:0 0 16px;padding:0;}main .checklist > li{margin:0;padding:7px 0;border-bottom:1px solid var(--rule);}.checklist .owner{font:12px var(--mono);color:var(--ink-3);white-space:nowrap;}.ranked label,.checklist label{cursor:pointer;}.ranked input,.checklist input{accent-color:var(--accent);margin:0 6px 0 0;}.ranked > li:has(input:checked),.checklist > li:has(input:checked){opacity:.55;}.checklist > li:has(input:checked) label{text-decoration:line-through;}</style>
-<style data-component="diagram">.flow > ol{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;}.flow > ol + ol{margin-top:20px;}main .flow li{position:relative;flex:1 1 0;min-width:0;max-width:none;margin:0 0 0 56px;padding:10px 12px;font:600 14px/1.3 var(--sans);overflow-wrap:anywhere;background:var(--tone-bg,var(--bg-elev));border:1px solid var(--tone,var(--rule-strong));border-radius:6px;}main .flow li:first-child{margin-left:0;}.flow li small{display:block;margin-top:4px;font:400 12px/1.4 var(--mono);color:var(--ink-3);}.flow li + li::before{content:"→";position:absolute;left:-56px;width:56px;top:50%;transform:translateY(-50%);text-align:center;font:20px/1 var(--sans);color:var(--ink-3);}.flow li[data-label]::after{content:attr(data-label);position:absolute;left:-56px;width:56px;top:calc(50% - 28px);text-align:center;font:12px/1.2 var(--mono);color:var(--ink-2);overflow-wrap:anywhere;}@media (max-width:700px){.flow > ol{flex-direction:column;}main .flow li{margin:40px 0 0;}main .flow li:first-child{margin-top:0;}.flow li + li::before{content:"↓";left:0;top:-32px;width:24px;transform:none;}.flow li[data-label]::after{left:28px;top:-28px;width:auto;text-align:left;}}.diagram{margin:24px 0;}.diagram svg{display:block;width:100%;height:auto;color:var(--ink-2);overflow:visible;}.diagram .node rect,.diagram .node path,.diagram .node ellipse,.diagram .node circle,.diagram .node polygon{fill:var(--bg-elev);stroke:currentColor;stroke-width:1.5;}.diagram .node.hot rect,.diagram .node.hot path,.diagram .node.hot ellipse{fill:var(--accent-soft);stroke:var(--accent);}.diagram .node.problem rect,.diagram .node.problem path,.diagram .node.problem ellipse{fill:var(--sev-crit-bg);stroke:var(--sev-crit);}.diagram .node.external rect,.diagram .node.external path{stroke-dasharray:5 4;}.diagram .node.store path,.diagram .node.store ellipse{fill:var(--bg-sunken);}.diagram .node[data-tone] rect,.diagram .node[data-tone] path{fill:var(--tone-bg);stroke:var(--tone);}.diagram .node[data-detail]{cursor:pointer;}.diagram .node[data-detail]:focus{outline:none;}.diagram .node[data-detail]:focus-visible rect,.diagram .node[data-detail]:focus-visible path,.diagram .node.open rect,.diagram .node.open path{stroke-width:3;}.diagram text{font:13px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:middle;}.diagram text.sub{fill:var(--ink-3);font-size:12px;}.diagram .edge{fill:none;stroke:currentColor;stroke-width:1.5;}.diagram .edge.async{stroke-dasharray:6 4;}.diagram .edge.fallback{stroke-dasharray:2 4;}.diagram .edge.hot{stroke:var(--accent);stroke-width:2.5;}.diagram .edge.problem{stroke:var(--sev-crit);}.diagram .label rect{fill:var(--bg-elev);stroke:none;}.diagram .label text{fill:var(--ink-2);font-size:12px;}.diagram .arrowhead{fill:currentColor;}.diagram .detail{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0;font-size:14px;max-width:72ch;}.diagram .detail b{display:block;font:600 12px var(--mono);text-transform:uppercase;color:var(--accent);}.diagram .tools{display:flex;gap:8px;margin-top:6px;}.diagram .copy-svg{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.diagram .scroll{overflow-x:auto;}.diagram .scroll svg{width:auto;max-width:none;}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:var(--ink-3);}.diagram .fo{box-sizing:border-box;width:100%;height:100%;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;font:600 13px/1.25 var(--sans);color:var(--ink);overflow-wrap:anywhere;overflow:hidden;}.diagram .fo small{font:400 12px/1.3 var(--mono);color:var(--ink-3);}</style>
+<style data-component="diagram">.flow > ol{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;}.flow > ol + ol{margin-top:20px;}main .flow li{--gap:56px;position:relative;flex:1 1 0;min-width:0;max-width:none;margin:0 0 0 var(--gap);padding:10px 12px;font:600 14px/1.3 var(--sans);overflow-wrap:anywhere;background:var(--tone-bg,var(--bg-elev));border:1px solid var(--tone,var(--rule-strong));border-radius:6px;}main .flow li:first-child{margin-left:0;}main .flow li[data-label]{--gap:112px;}.flow > ol:has(li[data-label]){padding-top:16px;}.flow li small{display:block;margin-top:4px;font:400 12px/1.4 var(--mono);color:var(--ink-3);}.flow li + li::before{content:"→";position:absolute;left:calc(-1 * var(--gap));width:var(--gap);top:50%;transform:translateY(-50%);text-align:center;font:20px/1 var(--sans);color:var(--ink-3);}.flow li[data-label]::after{content:attr(data-label);position:absolute;left:calc(-1 * var(--gap));width:var(--gap);bottom:calc(50% + 12px);box-sizing:border-box;padding:0 4px;text-align:center;font:12px/1.2 var(--mono);color:var(--ink-2);overflow-wrap:anywhere;}@media (max-width:700px){.flow > ol{flex-direction:column;}main .flow li{margin:40px 0 0;}main .flow li:first-child{margin-top:0;}.flow li + li::before{content:"↓";left:0;top:-32px;width:24px;transform:none;}.flow li[data-label]::after{left:28px;top:-28px;bottom:auto;width:auto;padding:0;text-align:left;}}.diagram{margin:24px 0;}.diagram svg{display:block;width:100%;height:auto;color:var(--ink-2);overflow:visible;}.diagram .node rect,.diagram .node path,.diagram .node ellipse,.diagram .node circle,.diagram .node polygon{fill:var(--bg-elev);stroke:currentColor;stroke-width:1.5;}.diagram .node.hot rect,.diagram .node.hot path,.diagram .node.hot ellipse{fill:var(--accent-soft);stroke:var(--accent);}.diagram .node.problem rect,.diagram .node.problem path,.diagram .node.problem ellipse{fill:var(--sev-crit-bg);stroke:var(--sev-crit);}.diagram .node.external rect,.diagram .node.external path{stroke-dasharray:5 4;}.diagram .node.store path,.diagram .node.store ellipse{fill:var(--bg-sunken);}.diagram .node[data-tone] rect,.diagram .node[data-tone] path{fill:var(--tone-bg);stroke:var(--tone);}.diagram .node[data-detail]{cursor:pointer;}.diagram .node:focus{outline:none;}.diagram .node:focus-visible rect,.diagram .node:focus-visible path,.diagram .node:focus-visible circle,.diagram .node.open rect,.diagram .node.open path{stroke-width:3;}.diagram svg.focusing :is(.node,.edge,[data-from]):not(.near){opacity:.2;}.diagram .cluster rect{fill:var(--bg-sunken);stroke:var(--rule-strong);stroke-width:1;}.diagram .cluster text{font-size:12px;fill:var(--ink-3);text-anchor:start;}.diagram .node.start circle,.diagram .node.end circle + circle{fill:var(--ink);stroke:none;}.diagram .node.end circle{fill:var(--bg-elev);stroke:var(--ink);}.diagram text{font:13px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:middle;}.diagram text.sub{fill:var(--ink-3);font-size:12px;}.diagram .edge{fill:none;stroke:currentColor;stroke-width:1.5;}.diagram .edge.async{stroke-dasharray:6 4;}.diagram .edge.fallback{stroke-dasharray:2 4;}.diagram .edge.hot{stroke:var(--accent);stroke-width:2.5;}.diagram .edge.problem{stroke:var(--sev-crit);}.diagram .label rect{fill:var(--bg-elev);stroke:none;}.diagram .label text{fill:var(--ink-2);font-size:12px;}.diagram .arrowhead{fill:currentColor;}.diagram .detail{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0;font-size:14px;max-width:72ch;}.diagram .detail b{display:block;font:600 12px var(--mono);text-transform:uppercase;color:var(--accent);}.diagram .tools{display:flex;gap:8px;margin-top:6px;}.diagram .copy-svg{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.diagram .scroll{overflow-x:auto;}.diagram .scroll svg{width:auto;max-width:none;}.diagram .zone rect{fill:none;stroke:var(--ink-3);stroke-width:1.25;}.diagram .zone.external rect{stroke-dasharray:6 4;}.diagram .zone.boundary rect{stroke:var(--sev-crit);stroke-width:1.5;stroke-dasharray:10 5;}.diagram .zone text{font-size:12px;fill:var(--ink-2);text-anchor:start;}.diagram .zone rect.tag{fill:var(--bg);stroke:none;}.diagram .zone text[text-anchor="end"]{text-anchor:end;}.diagram .zone.boundary text{fill:var(--sev-crit);}.diagram .legend svg{display:inline-block;width:28px;height:14px;margin-right:6px;vertical-align:middle;}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:var(--ink-3);}.legend .sw{display:inline-block;width:22px;height:0;margin-right:6px;vertical-align:middle;border-top:2px solid var(--ink-2);}.legend .sw.async{border-top-style:dashed;}.legend .sw.fallback{border-top-style:dotted;}.legend .sw.line.hot{border-top-color:var(--accent);}.legend .sw.line.problem{border-top-color:var(--sev-crit);}.legend .sw.box{width:16px;height:10px;border:1.5px solid var(--ink-2);border-radius:2px;background:var(--bg-elev);}.legend .sw.box.hot{border-color:var(--accent);background:var(--accent-soft);}.legend .sw.box.problem{border-color:var(--sev-crit);background:var(--sev-crit-bg);}.legend .sw.box.external{border-style:dashed;}.legend .sw.box.store{border-radius:50% / 30%;background:var(--bg-sunken);}.legend .sw.box.queue{border-radius:6px;}.legend .sw.start,.legend .sw.end{width:10px;height:10px;border:0;border-radius:50%;background:var(--ink);}.legend .sw.end{box-shadow:0 0 0 2px var(--bg-elev),0 0 0 3.5px var(--ink);}figure .alt{margin-top:8px;font-size:14px;}figure .alt summary{cursor:pointer;font:12px var(--mono);color:var(--ink-3);}figure .alt ul{margin:6px 0 0;padding-left:20px;}figure .alt table{margin-top:6px;}@media print{figure.diagram{break-inside:avoid;}.diagram .scroll{overflow:visible;}.diagram .scroll svg{width:100%;max-width:100%;height:auto;}.diagram .tools{display:none;}}.diagram .fo{box-sizing:border-box;width:100%;height:100%;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;font:600 13px/1.25 var(--sans);color:var(--ink);overflow-wrap:anywhere;overflow:hidden;}.diagram .fo small{font:400 12px/1.3 var(--mono);color:var(--ink-3);}</style>
 <style data-component="editor">.editor-list{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px;max-width:72ch;}.editor-list > li,.et-trash-list > li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg-elev);cursor:grab;font-size:14px;}.editor-list > li:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}.editor-list > li.et-dragover{border-color:var(--accent);}.et-deleted{opacity:.5;cursor:default;}.editor-list > li > small,.et-trash-list > li > small{color:var(--ink-3);font:12px var(--mono);}.et-chips{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto;}.et-chip{font:12px var(--mono);padding:2px 9px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-sunken);color:var(--ink-3);cursor:pointer;}.et-chip[aria-pressed="true"]{background:var(--tone-bg);color:var(--tone);border-color:var(--tone);}.et-deleted .et-chips{visibility:hidden;}.et-del{font:12px var(--mono);color:var(--ink-3);background:none;border:1px solid var(--rule-strong);border-radius:6px;padding:2px 8px;cursor:pointer;}.et-del:hover{color:var(--sev-crit);border-color:var(--sev-crit);}.et-deleted .et-del:hover{color:var(--sev-good);border-color:var(--sev-good);}.et-edit{font:inherit;color:inherit;background:var(--bg-sunken);border:1px solid var(--rule-strong);border-radius:4px;padding:2px 6px;flex:1 1 160px;min-width:0;}.et-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:4px 0 8px;}.et-filter{font:13px var(--sans);padding:4px 8px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--bg-elev);color:var(--ink);}.et-count{font:12px var(--mono);color:var(--ink-3);}.et-trash{margin:12px 0;max-width:72ch;}.et-trash:not([hidden]) > summary{font:12px var(--mono);color:var(--ink-3);cursor:pointer;}.et-trash-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;}.et-trash-list > li{border-style:dashed;cursor:default;}.et-toast{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:10px;font:13px var(--sans);color:var(--ink);background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:8px;padding:8px 12px;box-shadow:var(--shadow);}.et-toast button{font:12px var(--mono);color:var(--accent);background:none;border:0;cursor:pointer;padding:0;}@media (max-width:500px){.editor-list > li{flex-direction:column;align-items:stretch;}.et-chips{margin-left:0;}}</style>
-<style data-component="erd">.erd{position:relative;margin:20px 0;}.erd .search{display:flex;align-items:center;gap:8px;margin:0 0 14px;}.erd .search input{font:14px var(--sans);padding:5px 9px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--bg-elev);color:var(--ink);min-width:0;flex:0 1 240px;}.erd .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;position:relative;z-index:1;align-items:start;}.erd .lines{position:absolute;top:0;left:0;z-index:0;color:var(--ink-3);overflow:visible;}.erd .lines .edge{fill:none;stroke:currentColor;stroke-width:1.5;}.erd .lines .edge.active{stroke:var(--accent);stroke-width:2.5;}.erd .lines .label rect{fill:var(--bg-elev);stroke:none;}.erd .lines .label text{fill:var(--ink-2);font:700 12px var(--mono);text-anchor:middle;dominant-baseline:middle;}table.entity{width:100%;border-collapse:collapse;background:var(--bg-elev);border:1px solid var(--rule-strong);border-radius:8px;font:13px var(--mono);transition:opacity .15s;}table.entity caption{cursor:pointer;text-align:left;padding:8px 12px;font:600 13px var(--sans);background:var(--bg-sunken);border-bottom:1px solid var(--rule-strong);border-radius:8px 8px 0 0;}table.entity tr{border-bottom:1px solid var(--rule);}table.entity tr:last-child{border-bottom:none;}table.entity td{padding:5px 12px;}table.entity td:first-child{font-weight:600;}table.entity td:last-child{color:var(--ink-3);text-align:right;}table.entity tr[data-pk]{box-shadow:inset 3px 0 0 var(--accent);}table.entity tr[data-pk] td:first-child::before{content:"PK ";font:700 12px var(--mono);color:var(--accent);}table.entity tr[data-ref]{box-shadow:inset 3px 0 0 var(--ink-3);}table.entity tr[data-ref] td:first-child::before{content:"FK ";font:700 12px var(--mono);color:var(--ink-3);}table.entity tr.match{background:var(--sev-good-bg);}.erd .grid > table.entity.focus{box-shadow:0 0 0 2px var(--accent);}.erd .grid > table.entity.dim{opacity:.35;}@media (max-width:480px){.erd .grid{grid-template-columns:1fr;}}</style>
+<style data-component="erd">.erd{position:relative;margin:20px 0;}.erd:has(> table.entity){display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;align-items:start;}.erd .search{display:flex;align-items:center;gap:8px;margin:0 0 14px;}.erd .search input{font:14px var(--sans);padding:5px 9px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--bg-elev);color:var(--ink);min-width:0;flex:0 1 240px;}.erd .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;position:relative;z-index:0;align-items:start;overflow-x:auto;padding-bottom:4px;}.erd .grid > .group{font:600 12px var(--mono);color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;padding:4px 10px 0;}.erd .lines{position:absolute;top:0;left:0;z-index:-1;color:var(--ink-3);overflow:visible;pointer-events:none;}.erd .lines .band{fill:var(--bg-sunken);stroke:var(--rule);}.erd .lines .edge,.erd .lines .split path{fill:none;stroke:currentColor;stroke-width:1.5;}.erd .lines .edge.poly,.erd .legend .poly{stroke-dasharray:6 4;}.erd .lines .edge.active{stroke:var(--accent);stroke-width:2.5;}.erd marker path{fill:none;stroke:var(--ink-3);stroke-width:1.5;}.erd marker circle{fill:var(--bg);stroke:var(--ink-3);stroke-width:1.5;}.erd .lines .split circle{fill:var(--bg-elev);stroke:currentColor;stroke-width:1.5;}.erd .lines .split text{fill:var(--ink-2);font:700 13px var(--mono);text-anchor:middle;dominant-baseline:central;}.erd .lines .split text.by{font-weight:400;font-size:12px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;}.erd .legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;padding:0;font:12px var(--mono);color:var(--ink-2);}.erd .legend li{display:flex;align-items:center;gap:6px;max-width:none;}.erd .legend path{fill:none;stroke:var(--ink-3);stroke-width:1.5;}.erd .alt{margin-top:8px;font-size:14px;}.erd .alt summary{cursor:pointer;font:12px var(--mono);color:var(--ink-3);}.erd .alt ul{margin:6px 0 0;padding-left:20px;}table.entity{display:table;width:100%;border-collapse:separate;border-spacing:0;background:var(--bg-elev);border:1px solid var(--rule-strong);border-top:none;border-radius:0 0 8px 8px;font:13px var(--mono);transition:opacity .15s;margin:0;}table.entity caption{cursor:pointer;text-align:left;padding:8px 12px;font:600 13px var(--sans);background:var(--bg-sunken);border:1px solid var(--rule-strong);border-radius:8px 8px 0 0;transition:opacity .15s;}table.entity tr:not(:last-child) > td,table.entity tr:not(:last-child)::before{border-bottom:1px solid var(--rule);}table.entity td{padding:5px 12px;}table.entity td:first-child{white-space:nowrap;}table.entity td:first-child{font-weight:600;}table.entity td:last-child{color:var(--ink-3);text-align:right;}table.entity tr::before{display:table-cell;vertical-align:middle;padding:0 0 0 10px;white-space:pre;font:12px var(--mono);color:var(--ink-3);content:var(--pk,"") var(--fk,"") var(--uk,"") var(--ix,"");}table.entity tr[data-pk]{--pk:"PK ";box-shadow:inset 3px 0 0 var(--accent);}table.entity tr[data-pk]::before{font-weight:700;color:var(--accent);}table.entity tr:is([data-ref],[data-ref-part]){--fk:"FK ";}table.entity tr:is([data-ref],[data-ref-part]):not([data-pk]){box-shadow:inset 3px 0 0 var(--ink-3);}table.entity tr[data-uk]{--uk:"UK ";}table.entity tr[data-ix]{--ix:"IX";}table.entity tr[data-null] td:last-child::after{content:"?";}table.entity td[title]{text-decoration:underline dotted;cursor:help;}table.entity tr.match{background:var(--sev-good-bg);}.erd .grid > table.entity.focus{box-shadow:0 0 0 2px var(--accent);}.erd .grid > table.entity.dim{opacity:.35;}</style>
 <style data-component="explorer">.explorer{margin:20px 0;}.explorer script{display:none;}.exp-header .exp-count{margin:0 0 12px;font:13px var(--mono);color:var(--ink-3);}.exp-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;}.exp-facets{border-right:1px solid var(--rule);padding-right:16px;}.exp-facet-group{margin-bottom:18px;}.exp-facet-group h4{margin:0 0 6px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);}.exp-facet-group ul{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto;}.exp-facet-group li{margin:2px 0;}.exp-facet-group label{display:flex;align-items:baseline;gap:4px;font:13px var(--sans);color:var(--ink-2);cursor:pointer;}.exp-count-badge{margin-left:auto;font:12px var(--mono);color:var(--ink-3);}.exp-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px;}.exp-tools input[type=search]{font:14px var(--sans);padding:5px 9px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--bg-elev);color:var(--ink);min-width:0;flex:0 1 220px;}.exp-tools button{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.exp-histo{margin-bottom:12px;}.exp-histo svg{display:block;width:100%;height:48px;}.exp-histo-bar{fill:var(--accent);}.exp-table{width:100%;}.exp-table thead th{cursor:pointer;user-select:none;position:sticky;top:0;background:var(--bg);}.exp-table th[aria-sort="ascending"]::after{content:" ↑";}.exp-table th[aria-sort="descending"]::after{content:" ↓";}.exp-table tbody tr:not(.exp-detail-row){cursor:pointer;}.exp-detail-row td{background:var(--bg-sunken);padding:10px 12px;}.exp-detail{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;}.exp-detail dt{font:600 12px var(--mono);color:var(--ink-3);}.exp-detail dd{margin:0;}.exp-pager{display:flex;align-items:center;gap:10px;margin-top:10px;font:13px var(--sans);color:var(--ink-2);}.exp-pager button{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.exp-pager button:disabled{opacity:.4;cursor:default;}@media (max-width:700px){.exp-layout{grid-template-columns:minmax(0,1fr);}.exp-facets{border-right:0;border-bottom:1px solid var(--rule);padding-right:0;padding-bottom:12px;display:flex;flex-wrap:wrap;gap:0 24px;}.exp-facet-group{flex:1 1 160px;}}</style>
-<style data-component="mindmap">ul.mindmap,ul.mindmap ul{list-style:none;margin:0;padding:0;}ul.mindmap{margin:20px 0;font:14px var(--sans);}ul.mindmap ul{margin-left:24px;padding-left:20px;border-left:1.5px solid var(--rule-strong);}ul.mindmap li{position:relative;margin:2px 0;}ul.mindmap li::before{content:"";position:absolute;left:-20px;top:16px;width:20px;height:1.5px;background:var(--rule-strong);}ul.mindmap > li::before{display:none;}ul.mindmap .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:30px;}ul.mindmap .toggle{flex:none;width:18px;height:18px;border:none;background:none;color:var(--ink-3);cursor:pointer;font:12px var(--mono);padding:0;}ul.mindmap .toggle[hidden]{visibility:hidden;}ul.mindmap .label{padding:4px 8px;border-radius:6px;outline:none;min-width:32px;overflow-wrap:anywhere;}ul.mindmap .label:focus{box-shadow:0 0 0 2px var(--accent);}ul.mindmap .label[contenteditable="true"]{background:var(--bg-elev);box-shadow:0 0 0 2px var(--accent);cursor:text;}ul.mindmap .controls{display:flex;flex-wrap:wrap;gap:4px;margin-left:4px;}ul.mindmap .controls button{font:12px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}ul.mindmap li[data-tone="keep"] > .row .label{box-shadow:inset 3px 0 0 var(--sev-good);}ul.mindmap li[data-tone="maybe"] > .row .label{box-shadow:inset 3px 0 0 var(--sev-q);}ul.mindmap li[data-tone="drop"] > .row .label{opacity:.55;box-shadow:inset 3px 0 0 var(--sev-crit);text-decoration:line-through;}.mindmap-tools{display:flex;gap:8px;margin:0 0 10px;}.mindmap-tools button{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.mindmap-tools button:disabled{opacity:.4;cursor:default;}@media (max-width:480px){ul.mindmap ul{margin-left:14px;padding-left:12px;}}</style>
+<style data-component="mindmap">ul.mindmap,ul.mindmap ul{list-style:none;margin:0;padding:0;}ul.mindmap{margin:20px 0;font:14px var(--sans);}ul.mindmap ul{margin-left:24px;padding-left:20px;border-left:1.5px solid var(--rule-strong);}main ul.mindmap li{position:relative;margin:2px 0;max-width:none;}ul.mindmap li::before{content:"";position:absolute;left:-20px;top:16px;width:20px;height:1.5px;background:var(--rule-strong);}ul.mindmap > li::before{display:none;}ul.mindmap .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:30px;}ul.mindmap .toggle{flex:none;width:18px;height:18px;border:none;background:none;color:var(--ink-3);cursor:pointer;font:12px var(--mono);padding:0;}ul.mindmap .toggle[hidden]{visibility:hidden;}ul.mindmap .label{padding:4px 8px;border-radius:6px;outline:none;min-width:32px;overflow-wrap:anywhere;}ul.mindmap .label:focus{box-shadow:0 0 0 2px var(--accent);}ul.mindmap .label[contenteditable="true"]{background:var(--bg-elev);box-shadow:0 0 0 2px var(--accent);cursor:text;}ul.mindmap .controls{display:flex;flex-wrap:wrap;gap:4px;margin-left:4px;}ul.mindmap .controls button{font:12px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}ul.mindmap li[data-tone="keep"] > .row .label{box-shadow:inset 3px 0 0 var(--sev-good);}ul.mindmap li[data-tone="maybe"] > .row .label{box-shadow:inset 3px 0 0 var(--sev-q);}ul.mindmap li[data-tone="drop"] > .row .label{opacity:.55;box-shadow:inset 3px 0 0 var(--sev-crit);text-decoration:line-through;}ul.mindmap .level{flex:none;font:12px var(--mono);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 8px;}ul.mindmap .level:empty{display:none;}.mindmap-tools .levels{align-self:center;font:12px var(--mono);color:var(--ink-3);}.mindmap-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}.mindmap-tools button{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}.mindmap-tools button:disabled{opacity:.4;cursor:default;}@media (max-width:480px){ul.mindmap ul{margin-left:14px;padding-left:12px;}}</style>
 <style data-component="mock">.mock{margin:24px 0;}.mock-stage{box-sizing:content-box;width:max-content;border:1px solid var(--rule-strong);border-radius:8px;overflow:hidden;background:#fff;}.mock-stage[data-frame="phone"]{border:10px solid var(--ink);border-radius:30px;}.mock-stage[data-frame="terminal"]{background:#16161a;border-color:#33333a;}.mock-bar{display:flex;align-items:center;min-height:16px;padding:8px 12px;font:12px var(--mono);color:var(--ink-3);background:var(--bg-sunken);border-bottom:1px solid var(--rule);}.mock-bar::before{content:"";flex:none;width:10px;height:10px;margin-right:44px;border-radius:50%;background:var(--ink-4);box-shadow:16px 0 var(--ink-4),32px 0 var(--ink-4);}.mock-stage[data-frame="terminal"] .mock-bar{color:#b9b9c0;background:#26262c;border-bottom-color:#33333a;}main .mock .pins{list-style:none;margin:10px 0 0;padding:0;counter-reset:pin;}main .mock .pins li{position:relative;margin:6px 0;padding-left:28px;font-size:14px;counter-increment:pin;}.mock .pins li::before{content:counter(pin);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;font:700 12px/20px var(--sans);text-align:center;color:var(--bg);background:var(--accent);}</style>
 <style data-component="playground">.playground{display:grid;gap:10px;margin:20px 0;padding:16px;max-width:480px;border:1px solid var(--rule);border-radius:8px;background:var(--bg-elev);}.playground label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:13px var(--sans);color:var(--ink-2);}.playground label.changed{color:var(--accent);}.playground input[type="range"]{flex:1 1 120px;accent-color:var(--accent);}.playground select{font:13px var(--sans);padding:3px 6px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--bg);color:var(--ink);}.playground .readout{font:12px var(--mono);color:var(--ink-3);min-width:3em;text-align:right;}.playground label.changed .readout{color:var(--accent);}.playground button{font:12px var(--mono);padding:4px 12px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg);color:var(--ink-2);cursor:pointer;}</style>
 <style data-component="table">.table-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:16px 0 -8px;}.table-tools input[type=search]{font:14px var(--sans);padding:5px 9px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--bg-elev);color:var(--ink);min-width:0;flex:0 1 220px;}.table-tools .count{font:12px var(--mono);color:var(--ink-3);}.table-tools button{font:12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--bg-elev);color:var(--ink-2);cursor:pointer;}table[data-sortable] th{cursor:pointer;user-select:none;}table[data-sortable] th[aria-sort="ascending"]::after{content:" ↑";}table[data-sortable] th[aria-sort="descending"]::after{content:" ↓";}table[data-sortable] thead th{position:sticky;top:0;background:var(--bg);}.matrix th input[type=range]{display:block;width:100%;max-width:110px;margin:4px 0 0 auto;accent-color:var(--accent);}.matrix th .weight{display:block;font-weight:400;text-transform:none;letter-spacing:0;}.matrix td.total{font-weight:700;}.matrix tr.win td{background:var(--sev-good-bg);}.matrix tr.win td:first-child{font-weight:600;}p.verdict{margin:8px 0 16px;padding:8px 12px;border-left:3px solid var(--sev-good);background:var(--sev-good-bg);border-radius:0 6px 6px 0;max-width:80ch;}</style>
@@ -79,20 +79,20 @@
     <li data-label="allowed">Handlers<small>unchanged</small></li>
   </ol><figcaption>The request path. Only the limiter is new.</figcaption></figure>
   <figure class="diagram"><div class="scroll"><svg viewBox="0 0 766 212" width="766" height="212" role="img" aria-label="Click any box for what it does. The accent edge is the happy path, and the red edge is the throttle path.">
-<path class="edge" d="M192,50 L299,50"/>
-<path class="edge hot" d="M467,50 L574,50"/>
-<path class="edge" d="M383,76 L383,140"/>
-<path class="edge problem" d="M445.7,76 L600.1,140"/>
-<g class="node" data-detail="Resolves the API key and attaches it to the request. Nothing changes here."><rect x="24" y="24" width="168" height="52" rx="6"/><foreignObject x="24" y="24" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">auth</div></foreignObject></g>
-<g class="node hot" data-detail="Takes one token from the key's bucket. 100 tokens refill per second, and the bucket holds at most 300."><rect x="299" y="24" width="168" height="52" rx="6"/><foreignObject x="299" y="24" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">rate limiter<small>token bucket</small></div></foreignObject></g>
-<g class="node" data-detail="Unchanged API handlers."><rect x="574" y="24" width="168" height="52" rx="6"/><foreignObject x="574" y="24" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">handlers</div></foreignObject></g>
-<g class="node store" data-detail="One key per API key: tokens and the last refill time, written with a Lua script so the update is atomic."><path d="M299,147 a84,7 0 0 1 168,0 v34 a84,7 0 0 1 -168,0 z M299,147 a84,7 0 0 0 168,0"/><foreignObject x="299" y="152" width="168" height="36"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Redis</div></foreignObject></g>
-<g class="node problem" data-detail="Returned with Retry-After set to the seconds until one token refills."><rect x="574" y="140" width="168" height="48" rx="6"/><foreignObject x="574" y="140" width="168" height="48"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">429 response</div></foreignObject></g>
-<g class="label"><rect x="214" y="41" width="63" height="18" rx="3"/><text x="245.5" y="50">request</text></g>
-<g class="label"><rect x="489" y="41" width="63" height="18" rx="3"/><text x="520.5" y="50">allowed</text></g>
-<g class="label"><rect x="351.5" y="99" width="63" height="18" rx="3"/><text x="383" y="108">EVALSHA</text></g>
-<g class="label"><rect x="498.9" y="99" width="48" height="18" rx="3"/><text x="522.9" y="108">empty</text></g>
-</svg></div>
+<path class="edge" d="M192,50 L299,50" data-from="auth" data-to="limiter"/>
+<path class="edge hot" d="M467,50 L574,50" data-from="limiter" data-to="handlers"/>
+<path class="edge" d="M383,76 L383,140" data-from="limiter" data-to="redis"/>
+<path class="edge problem" d="M445.7,76 L600.1,140" data-from="limiter" data-to="throttle"/>
+<g class="node" data-id="auth" data-detail="Resolves the API key and attaches it to the request. Nothing changes here."><rect x="24" y="24" width="168" height="52" rx="6"/><foreignObject x="24" y="24" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">auth</div></foreignObject></g>
+<g class="node hot" data-id="limiter" data-detail="Takes one token from the key's bucket. 100 tokens refill per second, and the bucket holds at most 300."><rect x="299" y="24" width="168" height="52" rx="6"/><foreignObject x="299" y="24" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">rate limiter<small>token bucket</small></div></foreignObject></g>
+<g class="node" data-id="handlers" data-detail="Unchanged API handlers."><rect x="574" y="24" width="168" height="52" rx="6"/><foreignObject x="574" y="24" width="168" height="52"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">handlers</div></foreignObject></g>
+<g class="node store" data-id="redis" data-detail="One key per API key: tokens and the last refill time, written with a Lua script so the update is atomic."><path d="M299,147 a84,7 0 0 1 168,0 v34 a84,7 0 0 1 -168,0 z M299,147 a84,7 0 0 0 168,0"/><foreignObject x="299" y="152" width="168" height="36"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">Redis</div></foreignObject></g>
+<g class="node problem" data-id="throttle" data-detail="Returned with Retry-After set to the seconds until one token refills."><rect x="574" y="140" width="168" height="48" rx="6"/><foreignObject x="574" y="140" width="168" height="48"><div class="fo" xmlns="http://www.w3.org/1999/xhtml">429 response</div></foreignObject></g>
+<g data-from="auth" data-to="limiter"><g class="label"><rect x="214" y="41" width="63" height="18" rx="3"/><text x="245.5" y="50">request</text></g></g>
+<g data-from="limiter" data-to="handlers"><g class="label"><rect x="489" y="41" width="63" height="18" rx="3"/><text x="520.5" y="50">allowed</text></g></g>
+<g data-from="limiter" data-to="redis"><g class="label"><rect x="351.5" y="99" width="63" height="18" rx="3"/><text x="383" y="108">EVALSHA</text></g></g>
+<g data-from="limiter" data-to="throttle"><g class="label"><rect x="498.9" y="99" width="48" height="18" rx="3"/><text x="522.9" y="108">empty</text></g></g>
+</svg></div><p class="legend"><span><i class="sw line hot"></i>hot path</span><span><i class="sw line problem"></i>problem path</span><span><i class="sw box hot"></i>changed</span><span><i class="sw box problem"></i>broken</span><span><i class="sw box store"></i>data store</span></p><details class="alt"><summary>As text</summary><ul><li>auth. Resolves the API key and attaches it to the request. Nothing changes here.<ul><li>auth → rate limiter (request)</li></ul></li><li>rate limiter (token bucket). Takes one token from the key's bucket. 100 tokens refill per second, and the bucket holds at most 300.<ul><li>rate limiter → handlers (allowed, hot)</li><li>rate limiter → Redis (EVALSHA)</li><li>rate limiter → 429 response (empty, problem)</li></ul></li><li>handlers. Unchanged API handlers.</li><li>Redis. One key per API key: tokens and the last refill time, written with a Lua script so the update is atomic.</li><li>429 response. Returned with Retry-After set to the seconds until one token refills.</li></ul></details>
     <figcaption>Click any box for what it does. The accent edge is the happy path, and the red edge is the throttle path.</figcaption>
   </figure>
   <figure class="mock" data-frame="terminal" data-title="curl" data-w="470"><template><span class="dim">$</span> curl -i https://api.example.com/v1/orders
@@ -341,7 +341,7 @@
 </section>
 
 </main></div>
-<script type="application/json" data-component="sections">{"start":"01 · Start here Every block on this page is a v2 component. Try the review loop. Select any sentence and press + Comment, or mark it for deletion or replacement. Tick \"Reviewed\" on a section. Answer the decisions in section 02. Then open Review at the bottom right and press Send to Claude. It goes straight into the Claude session that built this page. Throttled traffic from two keys 80% Global limit today 5,000 rps Proposed per-key rate 100 rps Burst allowance 300 The page is one self-contained file. The agent wrote about 20 KB of plain HTML, and build.mjs inlined only the components that HTML uses. It works offline, in dark mode (try the Theme button), and on a phone.","decisions":"02 · Decisions Two calls the platform team needs to make. Each block marks the recommended answer. Send to Claude reports every block as chosen, default kept or not opened, so silence never reads as agreement. When Redis is unavailable, the limiter should… Fail open, and allow traffic under the global limit only Fail closed, and return 503 until Redis recovers Then a Redis outage lifts every per-key limit, and only the global 5k rps cap holds. Then a Redis outage takes the API down with it. Should internal service keys be exempt? Exempt them Limit them like any customer key","architecture":"03 · Architecture The limiter sits between auth and the handlers. Client SDK or browser Edge proxy global 5k rps Auth resolves the API key Rate limiter token bucket Handlers unchanged The request path. Only the limiter is new. auth rate limiter token bucket handlers Redis 429 response request allowed EVALSHA empty Click any box for what it does. The accent edge is the happy path, and the red edge is the throttle path. $ curl -i https://api.example.com/v1/orders HTTP/2 429 retry-after: 1 {\"error\": \"rate_limited\", \"limit\": 100} New header. It holds the seconds until one token refills. What a throttled client sees.","rollout":"04 · Rollout Shadow mode first, then enforce per plan. Shadow count, don't block Enforce for free keys 100 rps Enforce for paid keys per-plan limits Remove global cap edge stays as backstop Limiter core Shadow mode 429 + Retry-After Per-plan limits Sep 12 Two keys exhaust the global limit for 40 minutes. Sep 20 The incident review asks for per-key limits. Oct 19 This design goes out for review.","options":"05 · Alternatives A token bucket beats fixed windows on bursts. Drag a weight and the totals and winner update live. Option Burst safety Simplicity Per-key data Total Token bucket in Redis 9 6 9 Fixed-window counters 4 9 9 Limits in the edge proxy 7 8 2 Last month's throttled keys, sortable and filterable: Key Plan Throttled requests Share key_acme_prod Free 1,204,000 52% key_globex_batch Pro 648,000 28% key_initech_web Pro 231,000 10% key_umbrella_etl Enterprise 139,000 6% other keys — 92,000 4%","review":"06 · Code review The limiter PR: one blocking issue. Blocking 1 Questions 1 Nits 1 F1: the refill uses wall-clock time from the API host. Clock skew between hosts lets a key refill early. Blocking. F2: what happens on a Lua script cache miss? A NOSCRIPT error after a Redis failover would fail every request. ID Severity Where Finding F1 issue · blocking limiter/bucket.py:22 Refill time comes from the host clock. F2 question limiter/bucket.py:31 NOSCRIPT after failover is unhandled. F3 nit limiter/config.py:4 Name the burst constant. limiter/bucket.py runs on every request limiter/config.py two constants @@ -18,8 +18,12 @@ def take(key: str) -> bool: bucket = redis.hgetall(key) - now = time.time() + now = time.time() ⟦F1⟧ + tokens = min(BURST, bucket.tokens + (now - bucket.ts) * RATE) + if tokens \u003c 1: + return False redis.evalsha(TAKE_SHA, 1, key, now) ⟦F2⟧ return True issue · blocking Use Redis TIME inside the script, so every host refills from one clock. question After a failover the script cache is empty. Catch NOSCRIPT and fall back to EVAL. @@ -1,4 +1,5 @@ RATE = 100 -LIMIT = 300 +BURST = 300 ⟦F3⟧ nit Say what bounds it: MAX_BURST_TOKENS.","testplan":"07 · Test plan Verify the limiter before enforcing. Action Send 320 requests in one second with hey -n 320 -c 50 $API/ping. Pass About 300 succeed and the rest return 429 with Retry-After. Watch All 200s means the limiter is failing open. Action Wait one second and send 100 more. Pass All 100 succeed, because the bucket refilled. Watch 429s here mean the refill is too slow.","data":"08 · Data Throttle events from the last week. Eight daily rows from the edge logs, embedded in the page.","schema":"09 · Schema Where limits are configured. plans id text rate int burst int api_keys id text plan_id text org_id uuid orgs id uuid name text","ideas":"10 · Ideas What else limits could do. Rate limits Per-plan limits Read from plans table Burst credits for annual plans Customer dashboard of throttles Limits per endpoint","variants":"11 · Variants Three ways to tell a customer they're throttled. Header only Retry-After: 2 and a bare 429. Standard Silent in most SDK logs Header + JSON body Adds {\"error\":\"rate_limited\",\"limit\":100}. Self-explaining Clients must parse it Email on sustained throttling Emails the key owner after 10 minutes of 429s. Reaches humans Noisy during incidents","tune":"12 · Tune Feel the throttle toast before you ship it. Duration Lift Easing ease-out linear cubic-bezier(.2,.9,.3,1.3) Snappy Reset Slow down: retry in 2s.","triage":"13 · Triage Sort the follow-up tickets. Use Redis TIME in the take script F1 Handle NOSCRIPT after failover F2 Shadow-mode dashboard observability Rename LIMIT to MAX_BURST_TOKENS F3","followups":"14 · Follow-ups Why the last incident happened, and who does what. A batch customer started a backfill with 50 parallel workers. Defect. Only a global limit exists, so one key could take the whole budget. Every other customer saw 429s for 40 minutes. The fix isolates keys from each other, and it should cut p99 latency during bursts. Ship the limiter in shadow mode Dana · Oct 25 Add a throttle-rate alert Ravi · Nov 1 Email the top five throttled customers Mei · Nov 8 acme 52% globex 28% others 20%"}</script>
+<script type="application/json" data-component="sections">{"start":"01 · Start here Every block on this page is a v2 component. Try the review loop. Select any sentence and press + Comment, or mark it for deletion or replacement. Tick \"Reviewed\" on a section. Answer the decisions in section 02. Then open Review at the bottom right and press Send to Claude. It goes straight into the Claude session that built this page. Throttled traffic from two keys 80% Global limit today 5,000 rps Proposed per-key rate 100 rps Burst allowance 300 The page is one self-contained file. The agent wrote about 20 KB of plain HTML, and build.mjs inlined only the components that HTML uses. It works offline, in dark mode (try the Theme button), and on a phone.","decisions":"02 · Decisions Two calls the platform team needs to make. Each block marks the recommended answer. Send to Claude reports every block as chosen, default kept or not opened, so silence never reads as agreement. When Redis is unavailable, the limiter should… Fail open, and allow traffic under the global limit only Fail closed, and return 503 until Redis recovers Then a Redis outage lifts every per-key limit, and only the global 5k rps cap holds. Then a Redis outage takes the API down with it. Should internal service keys be exempt? Exempt them Limit them like any customer key","architecture":"03 · Architecture The limiter sits between auth and the handlers. Client SDK or browser Edge proxy global 5k rps Auth resolves the API key Rate limiter token bucket Handlers unchanged The request path. Only the limiter is new. auth rate limiter token bucket handlers Redis 429 response request allowed EVALSHA empty hot path problem path changed broken data store As text auth. Resolves the API key and attaches it to the request. Nothing changes here. auth → rate limiter (request) rate limiter (token bucket). Takes one token from the key's bucket. 100 tokens refill per second, and the bucket holds at most 300. rate limiter → handlers (allowed, hot) rate limiter → Redis (EVALSHA) rate limiter → 429 response (empty, problem) handlers. Unchanged API handlers. Redis. One key per API key: tokens and the last refill time, written with a Lua script so the update is atomic. 429 response. Returned with Retry-After set to the seconds until one token refills. Click any box for what it does. The accent edge is the happy path, and the red edge is the throttle path. $ curl -i https://api.example.com/v1/orders HTTP/2 429 retry-after: 1 {\"error\": \"rate_limited\", \"limit\": 100} New header. It holds the seconds until one token refills. What a throttled client sees.","rollout":"04 · Rollout Shadow mode first, then enforce per plan. Shadow count, don't block Enforce for free keys 100 rps Enforce for paid keys per-plan limits Remove global cap edge stays as backstop Limiter core Shadow mode 429 + Retry-After Per-plan limits Sep 12 Two keys exhaust the global limit for 40 minutes. Sep 20 The incident review asks for per-key limits. Oct 19 This design goes out for review.","options":"05 · Alternatives A token bucket beats fixed windows on bursts. Drag a weight and the totals and winner update live. Option Burst safety Simplicity Per-key data Total Token bucket in Redis 9 6 9 Fixed-window counters 4 9 9 Limits in the edge proxy 7 8 2 Last month's throttled keys, sortable and filterable: Key Plan Throttled requests Share key_acme_prod Free 1,204,000 52% key_globex_batch Pro 648,000 28% key_initech_web Pro 231,000 10% key_umbrella_etl Enterprise 139,000 6% other keys — 92,000 4%","review":"06 · Code review The limiter PR: one blocking issue. Blocking 1 Questions 1 Nits 1 F1: the refill uses wall-clock time from the API host. Clock skew between hosts lets a key refill early. Blocking. F2: what happens on a Lua script cache miss? A NOSCRIPT error after a Redis failover would fail every request. ID Severity Where Finding F1 issue · blocking limiter/bucket.py:22 Refill time comes from the host clock. F2 question limiter/bucket.py:31 NOSCRIPT after failover is unhandled. F3 nit limiter/config.py:4 Name the burst constant. limiter/bucket.py runs on every request limiter/config.py two constants @@ -18,8 +18,12 @@ def take(key: str) -> bool: bucket = redis.hgetall(key) - now = time.time() + now = time.time() ⟦F1⟧ + tokens = min(BURST, bucket.tokens + (now - bucket.ts) * RATE) + if tokens \u003c 1: + return False redis.evalsha(TAKE_SHA, 1, key, now) ⟦F2⟧ return True issue · blocking Use Redis TIME inside the script, so every host refills from one clock. question After a failover the script cache is empty. Catch NOSCRIPT and fall back to EVAL. @@ -1,4 +1,5 @@ RATE = 100 -LIMIT = 300 +BURST = 300 ⟦F3⟧ nit Say what bounds it: MAX_BURST_TOKENS.","testplan":"07 · Test plan Verify the limiter before enforcing. Action Send 320 requests in one second with hey -n 320 -c 50 $API/ping. Pass About 300 succeed and the rest return 429 with Retry-After. Watch All 200s means the limiter is failing open. Action Wait one second and send 100 more. Pass All 100 succeed, because the bucket refilled. Watch 429s here mean the refill is too slow.","data":"08 · Data Throttle events from the last week. Eight daily rows from the edge logs, embedded in the page.","schema":"09 · Schema Where limits are configured. plans id text rate int burst int api_keys id text plan_id text org_id uuid orgs id uuid name text","ideas":"10 · Ideas What else limits could do. Rate limits Per-plan limits Read from plans table Burst credits for annual plans Customer dashboard of throttles Limits per endpoint","variants":"11 · Variants Three ways to tell a customer they're throttled. Header only Retry-After: 2 and a bare 429. Standard Silent in most SDK logs Header + JSON body Adds {\"error\":\"rate_limited\",\"limit\":100}. Self-explaining Clients must parse it Email on sustained throttling Emails the key owner after 10 minutes of 429s. Reaches humans Noisy during incidents","tune":"12 · Tune Feel the throttle toast before you ship it. Duration Lift Easing ease-out linear cubic-bezier(.2,.9,.3,1.3) Snappy Reset Slow down: retry in 2s.","triage":"13 · Triage Sort the follow-up tickets. Use Redis TIME in the take script F1 Handle NOSCRIPT after failover F2 Shadow-mode dashboard observability Rename LIMIT to MAX_BURST_TOKENS F3","followups":"14 · Follow-ups Why the last incident happened, and who does what. A batch customer started a backfill with 50 parallel workers. Defect. Only a global limit exists, so one key could take the whole budget. Every other customer saw 429s for 40 minutes. The fix isolates keys from each other, and it should cut p99 latency during bursts. Ship the limiter in shadow mode Dana · Oct 25 Add a throttle-rate alert Ravi · Nov 1 Email the top five throttled customers Mei · Nov 8 acme 52% globex 28% others 20%"}</script>
 <script data-component="shell">(() => {
 const HA = (window.HA = window.HA || {});
 HA.store = {
@@ -1234,6 +1234,26 @@ title.textContent = (node.querySelector('text') || node.querySelector('.fo')?.fi
 panel.replaceChildren(title, node.dataset.detail);
 panel.hidden = false;
 };
+const clear = () => {
+svg.classList.remove('focusing');
+svg.querySelectorAll('.near').forEach(x => x.classList.remove('near'));
+};
+const near = id => {
+const ids = new Set([id]);
+svg.querySelectorAll('[data-from]').forEach(el => {
+const hit = el.dataset.from === id || el.dataset.to === id;
+el.classList.toggle('near', hit);
+if (hit) ids.add(el.dataset.from).add(el.dataset.to);
+});
+svg.querySelectorAll('.node[data-id]').forEach(n => n.classList.toggle('near', ids.has(n.dataset.id)));
+svg.classList.add('focusing');
+};
+svg.querySelectorAll('.node[data-id]').forEach(node => {
+node.setAttribute('tabindex', '0');
+for (const on of ['mouseenter', 'focus']) node.addEventListener(on, () => near(node.dataset.id));
+for (const off of ['mouseleave', 'blur']) node.addEventListener(off, clear);
+node.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
+});
 svg.querySelectorAll('.node[data-detail]').forEach(node => {
 node.setAttribute('tabindex', '0');
 node.setAttribute('role', 'button');
@@ -1463,6 +1483,326 @@ render();
 });
 })();</script>
 <script data-component="erd">(() => {
+function layered({ nodes, edges, clusters = [], direction = 'TB' }, o = {}) {
+const { rankSep = 56, nodeSep = 18, pad = 14, sweeps = 12 } = o;
+const lr = direction === 'LR';
+const loops = new Map();
+edges.forEach((e, i) => { if (e.from === e.to) (loops.get(e.from) || loops.set(e.from, []).get(e.from)).push(i); });
+const arc = k => 36 + 30 * k;
+const need = id => {
+const is = loops.get(id);
+return is ? 0.75 * arc(is.length - 1) + 8 + Math.max(0, ...is.map(i => edges[i].label?.h ?? 0)) : 0;
+};
+const N = new Map(nodes.map(n => [n.id, { id: n.id, cl: n.cluster ?? null, la: lr ? n.w : n.h, lb: lr ? n.h : n.w, top: lr ? need(n.id) : 0, dummy: false, up: [], down: [] }]));
+const out = new Map(nodes.map(n => [n.id, []]));
+edges.forEach((e, i) => { if (e.from !== e.to) out.get(e.from).push(i); });
+const state = new Map(), back = new Set();
+const dfs = u => {
+state.set(u, 1);
+for (const i of out.get(u)) {
+const v = edges[i].to, s = state.get(v);
+if (s === 1) back.add(i); else if (!s) dfs(v);
+}
+state.set(u, 2);
+};
+nodes.forEach(n => state.get(n.id) || dfs(n.id));
+const dag = [];
+edges.forEach((e, i) => { if (e.from !== e.to) dag.push({ i, u: back.has(i) ? e.to : e.from, v: back.has(i) ? e.from : e.to }); });
+const preds = new Map(nodes.map(n => [n.id, []])), succs = new Map(nodes.map(n => [n.id, []]));
+dag.forEach(({ u, v }) => { preds.get(v).push(u); succs.get(u).push(v); });
+const rank = new Map();
+const rk = id => {
+if (!rank.has(id)) rank.set(id, preds.get(id).reduce((m, p) => Math.max(m, rk(p) + 1), 0));
+return rank.get(id);
+};
+nodes.forEach(n => rk(n.id));
+nodes.forEach(n => { const s = succs.get(n.id); if (!preds.get(n.id).length && s.length) rank.set(n.id, Math.min(...s.map(v => rank.get(v))) - 1); });
+const min = Math.min(...rank.values());
+rank.forEach((r, id) => rank.set(id, r - min));
+const layers = [];
+const put = (n, r) => { n.r = r; (layers[r] ||= []).push(n); };
+nodes.forEach(n => put(N.get(n.id), rank.get(n.id)));
+const chains = new Map();
+let dn = 0;
+dag.forEach(({ i, u, v }) => {
+const a = N.get(u), b = N.get(v), chain = [a];
+for (let r = a.r + 1; r < b.r; r++) {
+const d = { id: `~${dn++}`, dummy: true, cl: a.cl === b.cl ? a.cl : null, la: 0, lb: 1, top: 0, up: [], down: [] };
+put(d, r); chain.push(d);
+}
+chain.push(b);
+chain.slice(1).forEach((n, k) => { chain[k].down.push(n); n.up.push(chain[k]); });
+chains.set(i, chain);
+});
+const L = Array.from(layers, l => l || []);
+const index = () => L.forEach(l => l.forEach((n, k) => { n.pos = k; }));
+const crossings = () => {
+let c = 0;
+for (const l of L) {
+const es = l.flatMap(n => n.down.map(m => [n.pos, m.pos]));
+for (let x = 0; x < es.length; x++) for (let y = x + 1; y < es.length; y++) {
+if ((es[x][0] - es[y][0]) * (es[x][1] - es[y][1]) < 0) c++;
+}
+}
+return c;
+};
+const reorder = (l, nbrs) => {
+const key = n => { const ns = nbrs(n); return ns.length ? ns.reduce((s, m) => s + m.pos, 0) / ns.length : n.pos; };
+const groups = new Map();
+l.forEach(n => { const g = n.cl ?? n.id; (groups.get(g) || groups.set(g, []).get(g)).push(n); });
+const gk = [...groups.values()].map(g => ({ g, k: g.reduce((s, n) => s + key(n), 0) / g.length }));
+gk.sort((p, q) => p.k - q.k);
+gk.forEach(x => x.g.sort((p, q) => key(p) - key(q) || p.pos - q.pos));
+l.splice(0, l.length, ...gk.flatMap(x => x.g));
+l.forEach((n, k) => { n.pos = k; });
+};
+index();
+let best = L.map(l => [...l]), bestC = crossings();
+for (let s = 0; s < sweeps && bestC > 0; s++) {
+if (s % 2 === 0) for (let r = 1; r < L.length; r++) reorder(L[r], n => n.up);
+else for (let r = L.length - 2; r >= 0; r--) reorder(L[r], n => n.down);
+const c = crossings();
+if (c < bestC) { bestC = c; best = L.map(l => [...l]); }
+}
+best.forEach((l, r) => L[r].splice(0, L[r].length, ...l));
+index();
+const members = new Map();
+L.flat().forEach(n => { if (n.cl) (members.get(n.cl) || members.set(n.cl, []).get(n.cl)).push(n); });
+const rankOf = new Map([...members].map(([c, ms]) => [c, ms.reduce((s, n) => s + (n.pos + 0.5) / L[n.r].length, 0) / ms.length]));
+L.forEach(l => {
+const groups = new Map();
+l.forEach(n => { const g = n.cl ?? n.id; (groups.get(g) || groups.set(g, []).get(g)).push(n); });
+const ranked = [...groups.values()].filter(g => g[0].cl).sort((p, q) => rankOf.get(p[0].cl) - rankOf.get(q[0].cl));
+let i = 0;
+l.splice(0, l.length, ...[...groups.values()].flatMap(g => (g[0].cl ? ranked[i++] : g)));
+});
+index();
+const gap = (p, q) => (p.lb + q.lb) / 2 + q.top + nodeSep + (p.cl !== q.cl ? 2 * pad : 0);
+const pool = (t, off) => {
+const B = [];
+t.forEach((x, i) => {
+B.push({ s: x - off[i], n: 1 });
+while (B.length > 1 && B.at(-2).s / B.at(-2).n > B.at(-1).s / B.at(-1).n) { const b = B.pop(); B.at(-1).s += b.s; B.at(-1).n += b.n; }
+});
+return B.flatMap(b => Array(b.n).fill(b.s / b.n)).map((q, i) => q + off[i]);
+};
+const weight = (n, m) => (n.dummy && m.dummy ? 8 : n.dummy || m.dummy ? 2 : 1);
+L.forEach(l => { let x = 0; l.forEach((n, k) => { n.b = k ? x += gap(l[k - 1], n) : 0; }); });
+for (let it = 0; it < 24; it++) {
+for (const r of it % 2 ? [...L.keys()].reverse() : L.keys()) {
+const l = L[r];
+if (!l.length) continue;
+const off = [0];
+for (let k = 1; k < l.length; k++) off.push(off[k - 1] + gap(l[k - 1], l[k]));
+const want = l.map(n => {
+const ns = [...n.up, ...n.down];
+if (!ns.length) return n.b;
+return ns.reduce((s, m) => s + weight(n, m) * m.b, 0) / ns.reduce((s, m) => s + weight(n, m), 0);
+});
+pool(want, off).forEach((b, k) => { l[k].b = b; });
+}
+}
+const head = 18;
+const lo = n => n.b - n.lb / 2 - n.top, hi = n => n.b + n.lb / 2;
+const span = c => {
+const real = members.get(c).filter(n => !n.dummy);
+return {
+r0: Math.min(...real.map(n => n.r)), r1: Math.max(...real.map(n => n.r)),
+lo: Math.min(...real.map(lo)) - pad - (lr ? head : 0), hi: Math.max(...real.map(hi)) + pad,
+};
+};
+const split = (l, c, B) => { const k = l.findIndex(n => n.cl === c); return k >= 0 ? k : l.filter(n => n.b < (B.lo + B.hi) / 2).length; };
+const shift = (l, k, d) => l.slice(k).forEach(n => { n.b += d; });
+const settled = [];
+for (const c of [...members.keys()].sort((p, q) => rankOf.get(p) - rankOf.get(q))) {
+if (!members.get(c).some(n => !n.dummy)) continue;
+for (let guard = 0; guard < 500; guard++) {
+const B = span(c);
+let push = 0, after = null;
+for (const d of settled) {
+const D = span(d);
+if (D.r0 <= B.r1 && B.r0 <= D.r1) push = Math.max(push, D.hi + nodeSep - B.lo);
+}
+for (let r = B.r0; r <= B.r1; r++) {
+const l = L[r], s = split(l, c, B);
+l.forEach((n, k) => {
+if (n.dummy || n.cl === c) return;
+if (k < s) push = Math.max(push, hi(n) + nodeSep - B.lo);
+else if (!after && lo(n) < B.hi + nodeSep) after = () => shift(l, k, B.hi + nodeSep - lo(n));
+});
+}
+if (push > 0.01) for (let r = B.r0; r <= B.r1; r++) shift(L[r], split(L[r], c, B), push);
+else if (after) after();
+else break;
+}
+settled.push(c);
+}
+const eA = t => (lr ? t.w : t.h), eB = t => (lr ? t.h : t.w);
+const pairs = new Map(), off = new Map();
+dag.forEach(({ i, u, v }) => { const k = `${u}\n${v}`; (pairs.get(k) || pairs.set(k, []).get(k)).push(i); });
+pairs.forEach(is => {
+const step = Math.max(16, ...is.map(i => (edges[i].label ? eB(edges[i].label) + 6 : 0)));
+is.forEach((i, j) => off.set(i, (j - (is.length - 1) / 2) * step));
+});
+const tags = [], rows = L.map(() => []), crowd = L.map(() => 0);
+dag.forEach(({ i }) => {
+const c = chains.get(i), lab = edges[i].label;
+if (!lab) return;
+let k = (c.length - 2) >> 1;
+for (let j = 0; j + 1 < c.length; j++) if (crowd[c[j].r] < crowd[c[k].r]) k = j;
+crowd[c[k].r]++;
+tags.push({ i, k, r: c[k].r, b: (c[k].b + c[k + 1].b) / 2 + off.get(i), w: lab.w, h: lab.h });
+});
+for (const t of tags.sort((p, q) => p.b - q.b)) {
+const rs = rows[t.r];
+t.row = rs.findIndex(x => x.end + 6 <= t.b - eB(t) / 2 + 0.01);
+if (t.row < 0) t.row = rs.push({ end: 0, size: 0 }) - 1;
+rs[t.row].end = t.b + eB(t) / 2;
+rs[t.row].size = Math.max(rs[t.row].size, eA(t));
+}
+const block = rs => rs.reduce((s, x) => s + x.size + 6, -6);
+const tops = new Set(settled.map(c => span(c).r0));
+const above = r => (lr || !L[r] ? 0 : Math.max(0, ...L[r].map(n => (n.dummy ? 0 : need(n.id)))) + (tops.has(r) ? head + pad : 0));
+let a = above(0);
+const band = L.map((l, r) => {
+const th = Math.max(0, ...l.map(n => n.la));
+l.forEach(n => { n.a = a + th / 2; });
+const span = [a, a + th];
+a += th + Math.max(rankSep, block(rows[r]) + 24 + above(r + 1));
+return span;
+});
+const xy = (aa, bb) => (lr ? { x: aa, y: bb } : { x: bb, y: aa });
+const res = { nodes: [], edges: [], clusters: [] };
+const where = new Map(tags.map(t => [t.i, t]));
+for (const [i, e] of edges.entries()) {
+const chain = chains.get(i);
+const out = { from: e.from, to: e.to, reversed: back.has(i), lr };
+if (!chain) {
+const n = N.get(e.from), k = loops.get(e.from).indexOf(i), H = arc(k), c = xy(n.a, n.b);
+const [w, h] = lr ? [n.la, n.lb] : [n.lb, n.la];
+const top = c.y - h / 2, mid = c.x + w / 4, x0 = mid - 12 - 8 * k, x1 = mid + 12 + 8 * k;
+out.points = [{ x: x0, y: top }, { x: x0, y: top - H }, { x: x1, y: top - H }, { x: x1, y: top }];
+out.loop = true;
+if (e.label) out.label = { x: mid - e.label.w / 2, y: top - 0.75 * H - 2 - e.label.h, w: e.label.w, h: e.label.h };
+res.edges.push(out);
+continue;
+}
+const d = off.get(i), t = where.get(i);
+const face = (n, k) => n.b + Math.max(8 - n.lb / 2, Math.min(n.lb / 2 - 8, k));
+const points = [xy(chain[0].a + chain[0].la / 2, face(chain[0], d))];
+for (let k = 0; k + 1 < chain.length; k++) {
+const n = chain[k + 1], last = k + 2 === chain.length;
+if (t?.k === k) {
+const rs = rows[t.r];
+const at = (band[t.r][1] + band[t.r + 1][0] - above(t.r + 1) - block(rs)) / 2 + rs.slice(0, t.row).reduce((s, x) => s + x.size + 6, 0) + rs[t.row].size / 2;
+const c = xy(at, t.b);
+points.push(c);
+out.label = { x: c.x - t.w / 2, y: c.y - t.h / 2, w: t.w, h: t.h };
+}
+points.push(xy(last ? n.a - n.la / 2 : band[n.r][0], last ? face(n, d) : n.b + d));
+if (!last) points.push(xy(band[n.r][1], n.b + d));
+}
+out.points = back.has(i) ? points.reverse() : points;
+res.edges.push(out);
+}
+for (const n of nodes) {
+const m = N.get(n.id), c = xy(m.a, m.b);
+res.nodes.push({ id: n.id, cluster: m.cl, x: c.x - n.w / 2, y: c.y - n.h / 2, w: n.w, h: n.h });
+}
+for (const c of clusters) {
+const ms = res.nodes.filter(n => n.cluster === c.id);
+if (!ms.length) continue;
+const x0 = Math.min(...ms.map(n => n.x)), y0 = Math.min(...ms.map(n => n.y));
+const x1 = Math.max(...ms.map(n => n.x + n.w)), y1 = Math.max(...ms.map(n => n.y + n.h));
+res.clusters.push({ id: c.id, label: c.label, x: x0 - pad, y: y0 - pad - head, w: x1 - x0 + 2 * pad, h: y1 - y0 + 2 * pad + head });
+}
+const pts = res.edges.flatMap(e => e.points);
+const boxes = [...res.nodes, ...res.clusters, ...res.edges.map(e => e.label).filter(Boolean)];
+const dx = pad - Math.min(...boxes.map(r => r.x), ...pts.map(p => p.x));
+const dy = pad - Math.min(...boxes.map(r => r.y), ...pts.map(p => p.y));
+for (const r of boxes) { r.x += dx; r.y += dy; }
+for (const p of pts) { p.x += dx; p.y += dy; }
+for (const n of res.nodes) Object.assign(n, { cx: n.x + n.w / 2, cy: n.y + n.h / 2 });
+res.width = Math.max(...boxes.map(r => r.x + r.w), ...pts.map(p => p.x)) + pad;
+res.height = Math.max(...boxes.map(r => r.y + r.h), ...pts.map(p => p.y)) + pad;
+return res;
+}
+const r1 = n => Math.round(n * 10) / 10;
+function edgePath(e) {
+const p = e.points;
+if (e.loop) return `M${r1(p[0].x)},${r1(p[0].y)}C${p.slice(1).map(q => `${r1(q.x)},${r1(q.y)}`).join(' ')}`;
+let d = `M${r1(p[0].x)},${r1(p[0].y)}`;
+for (let k = 1; k < p.length; k++) {
+const { x: ax, y: ay } = p[k - 1], { x: bx, y: by } = p[k];
+const m = r1(e.lr ? (ax + bx) / 2 : (ay + by) / 2);
+d += e.lr ? `C${m},${r1(ay)} ${m},${r1(by)} ${r1(bx)},${r1(by)}` : `C${r1(ax)},${m} ${r1(bx)},${m} ${r1(bx)},${r1(by)}`;
+}
+return d;
+}
+function countCrossings(es) {
+const cross = (p, q, r, s) => {
+const o = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+return o(p, q, r) * o(p, q, s) < 0 && o(r, s, p) * o(r, s, q) < 0;
+};
+let c = 0;
+for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) {
+const A = es[i], B = es[j];
+if (A.from === B.from || A.to === B.to || A.from === B.to || A.to === B.from) continue;
+let hit = false;
+for (let a = 1; a < A.points.length && !hit; a++) for (let b = 1; b < B.points.length && !hit; b++) hit = cross(A.points[a - 1], A.points[a], B.points[b - 1], B.points[b]);
+if (hit) c++;
+}
+return c;
+}
+const END = { 1: 'one', '0..1': 'zero-one', '1..*': 'one-many', '0..*': 'zero-many', n: 'zero-many', m: 'zero-many', '*': 'zero-many' };
+function ends(card, { nullable = false, unique = false } = {}) {
+const [p, c] = (card || '').split(':').map(s => END[s.trim().toLowerCase()]);
+if (p && c) return [p, c];
+return [nullable ? 'zero-one' : 'one', unique ? 'zero-one' : 'zero-many'];
+}
+function place(tables, links, perColumn = 6) {
+const byGroup = new Map();
+for (const t of tables) (byGroup.get(t.group ?? null) || byGroup.set(t.group ?? null, []).get(t.group ?? null)).push(t.id);
+const at = {}, groups = [];
+let row = 0, cols = 1;
+for (const [group, ids] of byGroup) {
+const mine = new Set(ids);
+const edges = links.filter(l => l.parent !== l.child && mine.has(l.parent) && mine.has(l.child)).map(l => ({ from: l.parent, to: l.child }));
+const { nodes } = layered({ nodes: ids.map(id => ({ id, w: 1, h: 1 })), edges, direction: 'LR' });
+const row0 = row;
+if (group !== null) row++;
+let col = 0, height = 0;
+for (const x of [...new Set(nodes.map(n => n.x))].sort((a, b) => a - b)) {
+const layer = nodes.filter(n => n.x === x).sort((a, b) => a.y - b.y);
+for (let k = 0; k < layer.length; k += perColumn, col++) {
+const part = layer.slice(k, k + perColumn);
+part.forEach((n, i) => { at[n.id] = { col, row: row + i }; });
+height = Math.max(height, part.length);
+}
+}
+cols = Math.max(cols, col);
+row += height;
+if (group !== null) groups.push({ id: group, row0, row1: row - 1 });
+}
+return { at, cols, rows: row, groups };
+}
+function orth(pts, r = 6) {
+const p = pts.filter((q, i) => !i || q[0] !== pts[i - 1][0] || q[1] !== pts[i - 1][1])
+.filter((q, i, a) => i === 0 || i === a.length - 1 || (a[i - 1][0] - q[0]) * (a[i + 1][1] - q[1]) !== (a[i - 1][1] - q[1]) * (a[i + 1][0] - q[0]));
+const to = ([x, y], [px, py]) => (y === py ? `H${x}` : x === px ? `V${y}` : `L${x},${y}`);
+let d = `M${p[0][0]},${p[0][1]}`, at = p[0];
+for (let i = 1; i < p.length - 1; i++) {
+const [a, c, b] = [p[i - 1], p[i], p[i + 1]];
+const len = (u, v) => Math.hypot(v[0] - u[0], v[1] - u[1]);
+const k = Math.min(r, len(a, c) / (i === 1 ? 1 : 2), len(c, b) / (i === p.length - 2 ? 1 : 2));
+const ux = Math.sign(c[0] - a[0]), uy = Math.sign(c[1] - a[1]), vx = Math.sign(b[0] - c[0]), vy = Math.sign(b[1] - c[1]);
+const into = [c[0] - ux * k, c[1] - uy * k];
+d += `${to(into, at)}Q${c[0]},${c[1]} ${c[0] + vx * k},${c[1] + vy * k}`;
+at = [c[0] + vx * k, c[1] + vy * k];
+}
+return d + to(p.at(-1), at);
+}
+const hvh = (x1, y1, xl, x2, y2, r = 6) => orth([[x1, y1], [xl, y1], [xl, y2], [x2, y2]], r);
 const HA = window.HA;
 const SVG = 'http://www.w3.org/2000/svg';
 const se = (tag, attrs = {}) => {
@@ -1470,54 +1810,201 @@ const e = document.createElementNS(SVG, tag);
 for (const k in attrs) e.setAttribute(k, attrs[k]);
 return e;
 };
-const refs = erd => [...erd.querySelectorAll('tr[data-ref]')].map(row => {
-const [entity, col] = row.dataset.ref.split('.');
-const target = erd.querySelector(`table.entity[data-name="${entity}"] tr[data-col="${col}"]`);
-return target ? { row, target, card: row.dataset.card } : null;
-}).filter(Boolean);
-const edgesOf = erd => refs(erd).map(({ row, target, card }) => {
-const a = row.getBoundingClientRect(), b = target.getBoundingClientRect();
-const fromLeft = a.left + a.width / 2 > b.left + b.width / 2;
-const x1 = fromLeft ? a.left : a.right, y1 = a.top + a.height / 2;
-const x2 = fromLeft ? b.right : b.left, y2 = b.top + b.height / 2;
-const [many, one] = card ? card.split(':').reverse() : ['n', '1'];
-return { row, target, x1, y1, x2, y2, one, many };
-});
-function draw(erd, svg) {
-const box = erd.getBoundingClientRect();
-svg.style.width = `${erd.scrollWidth}px`;
-svg.style.height = `${erd.scrollHeight}px`;
-svg.replaceChildren();
-const label = (text, x, y) => {
-const g = se('g', { class: 'label' });
-const t = se('text', { x, y: y + 1 });
-t.textContent = text;
-g.append(se('rect', { x: x - 8, y: y - 9, width: 16, height: 18 }), t);
-svg.append(g);
+const words = { one: 'exactly one', 'zero-one': 'zero or one', 'one-many': 'one or many', 'zero-many': 'zero or many' };
+const glyph = {
+one: [['path', { d: 'M-7,-7V7M-12,-7V7' }]],
+'zero-one': [['path', { d: 'M-7,-7V7' }], ['circle', { cx: -17, cy: 0, r: 5 }]],
+'one-many': [['path', { d: 'M0,-7L-14,0L0,7M-19,-7V7' }]],
+'zero-many': [['path', { d: 'M0,-7L-14,0L0,7' }], ['circle', { cx: -24, cy: 0, r: 5 }]],
 };
-for (const e of edgesOf(erd)) {
-const x1 = e.x1 - box.left, y1 = e.y1 - box.top, x2 = e.x2 - box.left, y2 = e.y2 - box.top;
-const mx = (x1 + x2) / 2;
-const path = se('path', { class: 'edge', d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}` });
-path.dataset.row = e.row.closest('table.entity').dataset.name;
-path.dataset.target = e.target.closest('table.entity').dataset.name;
+const COL = 200, GAP = 88, STUB = 30, PAD = 52;
+function model(erd) {
+const tables = [...erd.querySelectorAll('table.entity')];
+const byName = n => erd.querySelector(`table.entity[data-name="${n}"]`);
+const links = [];
+for (const row of erd.querySelectorAll('tr[data-ref]')) {
+const child = row.closest('table.entity');
+const sole = row.hasAttribute('data-pk') && child.querySelectorAll('tr[data-pk]').length === 1;
+const [pEnd, cEnd] = ends(row.dataset.card, { nullable: row.hasAttribute('data-null'), unique: row.hasAttribute('data-uk') || sole });
+for (const ref of row.dataset.ref.split('|')) {
+const [entity, cols = ''] = ref.trim().split('.');
+const target = byName(entity)?.querySelector(`tr[data-col="${cols.split(',')[0]}"]`);
+if (target) links.push({ row, target, child: child.dataset.name, parent: entity, ref: `${entity}.${cols}`, ends: [pEnd, cEnd], poly: row.hasAttribute('data-poly') });
+}
+}
+const splits = tables.filter(t => t.dataset.subtypes).map(t => {
+const [kind = 'disjoint', cover = 'partial'] = (t.dataset.split || '').split(/\s+/).filter(Boolean);
+return { table: t, subs: t.dataset.subtypes.split(/\s+/).map(byName).filter(Boolean), overlap: kind === 'overlapping', total: cover === 'total', by: t.dataset.by };
+});
+const grid = place(tables.map(t => ({ id: t.dataset.name, group: t.dataset.group })),
+[...links, ...splits.flatMap(s => s.subs.map(sub => ({ parent: s.table.dataset.name, child: sub.dataset.name })))]);
+return { tables, links, splits, grid };
+}
+function arrange(erd, m, grid) {
+const wide = erd.clientWidth >= 3 * COL + 2 * GAP + PAD;
+if (grid.dataset.mode === (wide ? 'wide' : 'narrow')) return;
+grid.dataset.mode = wide ? 'wide' : 'narrow';
+const { at, cols, groups } = m.grid;
+grid.style.gridTemplateColumns = wide ? `repeat(${cols}, minmax(min-content, max-content))` : 'minmax(0, 1fr)';
+grid.style.columnGap = `${GAP}px`;
+grid.style.padding = wide ? `0 ${PAD}px 24px 0` : `0 0 24px ${PAD}px`;
+grid.querySelectorAll(':scope > .group').forEach(g => g.remove());
+const narrowRow = {};
+if (!wide) {
+const groupOf = n => groups.findIndex(g => at[n].row >= g.row0 && at[n].row <= g.row1);
+const names = m.tables.map(t => t.dataset.name).sort((a, b) => groupOf(a) - groupOf(b) || at[a].col - at[b].col || at[a].row - at[b].row);
+let r = 0;
+for (const n of names) {
+const g = groupOf(n);
+if (g >= 0 && !(`#${g}` in narrowRow)) narrowRow[`#${g}`] = r++;
+narrowRow[n] = r++;
+}
+}
+for (const t of m.tables) {
+const n = t.dataset.name;
+t.style.gridColumn = wide ? `${at[n].col + 1}` : '1';
+t.style.gridRow = `${(wide ? at[n].row : narrowRow[n]) + 1}`;
+}
+groups.forEach((g, i) => {
+const label = Object.assign(document.createElement('div'), { className: 'group', textContent: g.id });
+label.style.gridColumn = '1 / -1';
+label.style.gridRow = `${(wide ? g.row0 : narrowRow[`#${i}`]) + 1}`;
+label.dataset.group = g.id;
+grid.append(label);
+});
+}
+function draw(erd, m, grid, svg) {
+svg.setAttribute('width', 0);
+svg.setAttribute('height', 0);
+const W = grid.scrollWidth, H = grid.scrollHeight, G = grid.getBoundingClientRect();
+svg.setAttribute('width', W);
+svg.setAttribute('height', H);
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+const box = el => {
+const r = el.getBoundingClientRect();
+const x = r.left - G.left + grid.scrollLeft, y = r.top - G.top + grid.scrollTop;
+return { l: x, r: x + r.width, t: y, b: y + r.height, cy: y + r.height / 2 };
+};
+const prefix = svg.dataset.prefix;
+const defs = se('defs');
+for (const [kind, parts] of Object.entries(glyph)) {
+const mk = se('marker', { id: `${prefix}-${kind}`, viewBox: '-30 -9 31 18', refX: 0, refY: 0, markerWidth: 31, markerHeight: 18, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' });
+for (const [tag, a] of parts) mk.append(se(tag, a));
+defs.append(mk);
+}
+svg.replaceChildren(defs);
+const narrow = grid.dataset.mode === 'narrow';
+for (const label of grid.querySelectorAll(':scope > .group')) {
+const mine = m.tables.filter(t => t.dataset.group === label.dataset.group).map(box);
+const top = box(label).t - 6, bottom = Math.max(...mine.map(b => b.b)) + 12;
+svg.append(se('rect', { class: 'band', x: 0, y: top, width: W, height: bottom - top, rx: 8 }));
+}
+const colOf = t => (narrow ? 0 : +t.style.gridColumn - 1);
+const cols = narrow ? 1 : m.grid.cols;
+const colL = Array(cols).fill(Infinity), colR = Array(cols).fill(-Infinity);
+for (const t of m.tables) { const b = box(t), c = colOf(t); colL[c] = Math.min(colL[c], b.l); colR[c] = Math.max(colR[c], b.r); }
+const gutter = i => {
+const l = i === 0 ? 0 : colR[i - 1], r = i === cols ? W : colL[i];
+return [l + (i === 0 ? 6 : STUB), r - (i === cols ? 6 : STUB)];
+};
+const cs = getComputedStyle(grid), rowGap = parseFloat(cs.rowGap) || 0, gaps = [];
+const end = cs.gridTemplateRows.split(' ').map(parseFloat).reduce((y, h, i) => { if (i) gaps.push({ y: y - rowGap, n: 0 }); return y + h + rowGap; }, 0);
+gaps.push({ y: end - rowGap, n: 0 });
+const lines = m.links.map(l => {
+const cc = colOf(l.row.closest('table.entity')), pc = colOf(l.target.closest('table.entity'));
+const [cSide, pSide, gA, gB] = narrow ? ['l', 'l', 0, 0] : pc < cc ? ['l', 'r', cc, pc + 1] : pc > cc ? ['r', 'l', cc + 1, pc] : ['r', 'r', cc + 1, cc + 1];
+const a = box(l.row), b = box(l.target);
+const e = { l, x1: a[cSide], y1: a.cy, x2: b[pSide], y2: b.cy, legs: [{ g: gA }] };
+if (gA !== gB && gaps.length) {
+e.legs.push({ g: gB });
+const mid = (e.y1 + e.y2) / 2;
+e.gap = gaps.reduce((best, g) => (Math.abs(g.y + rowGap / 2 - mid) < Math.abs(best.y + rowGap / 2 - mid) ? g : best));
+e.slot = e.gap.n++;
+}
+return e;
+});
+const byGutter = new Map();
+for (const e of lines) for (const leg of e.legs) (byGutter.get(leg.g) || byGutter.set(leg.g, []).get(leg.g)).push([e, leg]);
+for (const [g, legs] of byGutter) {
+const [lo, hi] = gutter(g);
+legs.sort(([p], [q]) => p.y2 - q.y2 || p.y1 - q.y1);
+legs.forEach(([, leg], k) => { leg.x = Math.round(lo + ((hi - lo) * (k + 1)) / (legs.length + 1)); });
+}
+for (const e of lines) {
+const [A, B] = e.legs;
+const ch = B && Math.round(e.gap.y + (rowGap * (e.slot + 1)) / (e.gap.n + 1));
+const pts = B ? [[e.x1, e.y1], [A.x, e.y1], [A.x, ch], [B.x, ch], [B.x, e.y2], [e.x2, e.y2]] : [[e.x1, e.y1], [A.x, e.y1], [A.x, e.y2], [e.x2, e.y2]];
+const path = se('path', {
+class: e.l.poly ? 'edge poly' : 'edge', d: orth(pts),
+'marker-start': `url(#${prefix}-${e.l.ends[1]})`, 'marker-end': `url(#${prefix}-${e.l.ends[0]})`,
+});
+path.dataset.row = e.l.child;
+path.dataset.target = e.l.parent;
 svg.append(path);
-label(e.many, x1 + (x2 > x1 ? 10 : -10), y1);
-label(e.one, x2 + (x1 > x2 ? 10 : -10), y2);
 }
+const R = 8.5;
+for (const s of m.splits) {
+const sb = box(s.table.querySelector('caption'));
+const sx = narrow ? sb.l : box(s.table).r;
+const cx = narrow ? PAD / 2 : sx + STUB, cy = sb.cy;
+const g = se('g', { class: 'split' });
+g.dataset.row = s.table.dataset.name;
+const from = narrow ? cx + R : cx - R;
+for (const dy of s.total ? [-2, 2] : [0]) g.append(se('path', { class: s.total ? 'total' : 'single', d: `M${sx},${cy + dy}H${from}` }));
+for (const sub of s.subs) {
+const b = box(sub.querySelector('caption'));
+const d = narrow ? `M${cx},${cy + R}V${b.cy}H${b.l}` : hvh(cx + R, cy, cx + R + 12, b.l, b.cy);
+g.append(se('path', { class: 'leg', d }));
 }
-function applyFocus(erd, name) {
+g.append(se('circle', { cx, cy, r: R }));
+const t = se('text', { x: cx, y: cy });
+t.textContent = s.overlap ? 'o' : 'd';
+g.append(t);
+if (s.by) {
+const by = se('text', { class: 'by', x: cx, y: cy + R + 11 });
+by.textContent = s.by;
+g.append(by);
+}
+svg.append(g);
+}
+return lines;
+}
+function explain(erd, m, prefix) {
+const used = new Set(m.links.flatMap(l => l.ends));
+const legend = document.createElement('ul');
+legend.className = 'legend';
+const item = (text, d, attrs = {}) => {
+const li = document.createElement('li');
+const svg = se('svg', { width: 56, height: 18, viewBox: '0 0 56 18', 'aria-hidden': 'true' });
+svg.append(se('path', { d, ...attrs }));
+li.append(svg, text);
+legend.append(li);
+};
+for (const kind of Object.keys(words).filter(k => used.has(k))) item(words[kind], 'M4,9H52', { 'marker-end': `url(#${prefix}-${kind})` });
+if (m.links.some(l => l.poly)) item('polymorphic, no FK enforced', 'M4,9H52', { class: 'poly' });
+if (m.splits.length) item('subtypes: d disjoint, o overlapping, double line total', 'M4,7H52M4,11H52');
+const alt = document.createElement('details');
+alt.className = 'alt';
+alt.innerHTML = '<summary>As text</summary><ul></ul>';
+const add = text => { const li = document.createElement('li'); li.textContent = text; alt.lastChild.append(li); };
+for (const l of m.links) {
+add(`${l.child}.${l.row.dataset.col} → ${l.ref}: each ${l.parent} row has ${words[l.ends[1]]} ${l.child} rows, and each ${l.child} row has ${words[l.ends[0]]} ${l.parent} row${l.poly ? ` (polymorphic on ${l.row.dataset.poly}, no FK enforced)` : ''}`);
+}
+for (const s of m.splits) {
+add(`${s.table.dataset.name} splits into ${s.subs.map(t => t.dataset.name).join(', ')} (${s.overlap ? 'overlapping' : 'disjoint'}, ${s.total ? 'total' : 'partial'}${s.by ? `, by ${s.by}` : ''})`);
+}
+return [legend, alt];
+}
+function applyFocus(erd, m, name) {
 const related = new Set();
 if (name) {
 related.add(name);
-for (const { row, target } of refs(erd)) {
-const a = row.closest('table.entity').dataset.name;
-const b = target.closest('table.entity').dataset.name;
-if (a === name) related.add(b);
-if (b === name) related.add(a);
+for (const l of m.links) {
+if (l.child === name) related.add(l.parent);
+if (l.parent === name) related.add(l.child);
 }
 }
-erd.querySelectorAll('table.entity').forEach(t => {
+m.tables.forEach(t => {
 const n = t.dataset.name;
 t.classList.toggle('focus', n === name);
 t.classList.toggle('dim', !!name && !related.has(n));
@@ -1532,10 +2019,11 @@ erd.querySelectorAll('tr[data-col]').forEach(row => {
 row.classList.toggle('match', !!q && row.dataset.col.toLowerCase().includes(q));
 });
 }
+const drawn = new Map();
 document.querySelectorAll('.erd').forEach((erd, idx) => {
 const id = erd.dataset.id || `erd-${idx}`;
 const name = `erd:${id}`;
-const tables = [...erd.children];
+const m = model(erd);
 const search = document.createElement('div');
 search.className = 'search';
 const input = Object.assign(document.createElement('input'), { type: 'search', placeholder: 'Search columns' });
@@ -1543,18 +2031,30 @@ input.setAttribute('aria-label', 'Search columns');
 search.append(input);
 const grid = document.createElement('div');
 grid.className = 'grid';
-grid.append(...tables);
-const lines = se('svg', { class: 'lines' });
-erd.append(search, grid, lines);
+grid.append(...m.tables);
+const lines = se('svg', { class: 'lines', role: 'img', 'aria-label': `${m.links.length} relationships between ${m.tables.length} tables, listed under As text` });
+lines.dataset.prefix = `erd${idx}`;
+grid.append(lines);
+erd.replaceChildren(search, grid, ...explain(erd, m, lines.dataset.prefix));
 let state = { focus: null, search: '' };
-const redraw = () => draw(erd, lines);
-new ResizeObserver(redraw).observe(erd);
+const redraw = () => {
+arrange(erd, m, grid);
+drawn.set(erd, draw(erd, m, grid, lines));
+applyFocus(erd, m, state.focus);
+};
+let queued = false;
+new ResizeObserver(() => {
+if (queued) return;
+queued = true;
+requestAnimationFrame(() => { queued = false; redraw(); });
+}).observe(erd);
+redraw();
 grid.addEventListener('click', e => {
 const caption = e.target.closest('caption');
 if (!caption) return;
 const n = caption.closest('table.entity').dataset.name;
 state.focus = state.focus === n ? null : n;
-applyFocus(erd, state.focus);
+applyFocus(erd, m, state.focus);
 HA.changed(name);
 });
 input.addEventListener('input', () => {
@@ -1567,14 +2067,21 @@ state: () => state,
 restore: s => {
 state = { focus: s.focus || null, search: s.search || '' };
 input.value = state.search;
-applyFocus(erd, state.focus);
 applySearch(erd, state.search);
 redraw();
 },
 summary: () => (state.focus ? `focus: ${state.focus}` : state.search ? `search: "${state.search}"` : 'no focus'),
 });
 });
-HA.erd = { edges: edgesOf };
+HA.erd = {
+edges: erd => {
+const grid = erd.querySelector('.grid'), G = grid.getBoundingClientRect();
+return (drawn.get(erd) || []).map(e => ({
+row: e.l.row, target: e.l.target, x1: e.x1 + G.left - grid.scrollLeft, y1: e.y1 + G.top - grid.scrollTop,
+x2: e.x2 + G.left - grid.scrollLeft, y2: e.y2 + G.top - grid.scrollTop,
+}));
+},
+};
 })();</script>
 <script data-component="explorer">(() => {
 const HA = window.HA;
@@ -1811,6 +2318,14 @@ render();
 },
 summary: () => summaryText(),
 });
+root.addEventListener('ha:rows', e => {
+rows.splice(0, rows.length, ...e.detail);
+idxOf.clear();
+rows.forEach((r, i) => idxOf.set(r, i));
+expanded.clear();
+page = 0;
+render();
+});
 render();
 HA.explorer = HA.explorer || new Map();
 HA.explorer.set(id, { csv: () => toCSV(lastFiltered, columns), sql: () => sqlWhere() });
@@ -1831,6 +2346,7 @@ document.querySelectorAll('ul.mindmap').forEach((root, idx) => {
 const id = root.dataset.id || `mindmap-${idx}`;
 const name = `mindmap:${id}`;
 let undoSlot = null;
+const levels = (root.dataset.levels || '').split(',').map(s => s.trim()).filter(Boolean);
 const ownerLi = ul => (ul.parentElement.tagName === 'LI' ? ul.parentElement : null);
 function updateToggle(li) {
 const childUl = li.querySelector(':scope > ul');
@@ -1897,7 +2413,7 @@ deleteBtn.addEventListener('click', () => removeNode(li));
 const controls = ui(el('div', 'controls'));
 controls.append(mark, addChildBtn, addSiblingBtn, deleteBtn);
 const row = el('div', 'row');
-row.append(toggle, label, controls);
+row.append(toggle, ...(levels.length ? [ui(el('span', 'level'))] : []), label, controls);
 li.prepend(row);
 updateToggle(li);
 if (childUl) [...childUl.children].forEach(enhanceLi);
@@ -1973,12 +2489,24 @@ dir < 0 ? sib.before(li) : sib.after(li);
 HA.changed(name);
 }
 [...root.children].forEach(enhanceLi);
+const relevel = () => root.querySelectorAll('li').forEach(li => {
+const badge = li.querySelector(':scope > .row > .level');
+let depth = 0;
+for (let ul = li.parentElement; ul !== root; ul = ul.parentElement.parentElement) depth++;
+const name = levels[depth] ?? '';
+if (badge && badge.textContent !== name) badge.textContent = name;
+});
+if (levels.length) {
+relevel();
+new MutationObserver(relevel).observe(root, { childList: true, subtree: true });
+}
 const tools = el('div', 'mindmap-tools');
 const undoBtn = el('button', '', 'Undo delete');
 undoBtn.type = 'button';
 undoBtn.disabled = true;
 undoBtn.addEventListener('click', undoDelete);
 tools.append(undoBtn);
+if (levels.length) tools.append(el('span', 'levels', levels.join(' → ')));
 root.before(tools);
 root.addEventListener('dblclick', e => {
 const label = e.target.closest('.label');
@@ -2203,6 +2731,7 @@ rows.forEach(r => { const hit = !q || r.textContent.toLowerCase().includes(q); r
 count.textContent = `${n} of ${rows.length} rows`;
 };
 filter.addEventListener('input', show);
+table.addEventListener('ha:rows', () => { rows.splice(0, rows.length, ...body.rows); show(); });
 copy.addEventListener('click', async () => {
 try { await navigator.clipboard.writeText(csv(table)); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copy failed'; }
 setTimeout(() => { copy.textContent = 'Copy CSV'; }, 1200);

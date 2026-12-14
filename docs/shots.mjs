@@ -1,4 +1,4 @@
-// Captures the README images from the two built examples. Run it after a component or an example changes:
+// Captures the README images from the two built examples and the demo pages. Run it after a component or an example changes:
 //   node docs/shots.mjs
 // It needs Node >= 22 and Google Chrome, like the tests.
 import { mkdirSync } from 'node:fs';
@@ -30,6 +30,18 @@ const CROPS = {
   playground: section('tune'),
   editor: section('triage'),
   content: section('followups'),
+};
+
+// Each demo page shows one PR's components, and each crop is one figure from it.
+const DEMOS = {
+  'data-stack': { 'data-answers': section('answers'), 'data-filters': section('filters') },
+  'p1-graph': { graph: '#states figure.diagram' },
+  'p3-sequence': { sequence: '#login figure.diagram' },
+  'p4-zones': { zones: '#vpc figure.diagram' },
+  'p5-codemaps': { atlas: '#atlas figure:last-of-type', calls: '#calls figure:first-of-type' },
+  'p6-charts': { overlays: '#latency figure.chart', heat: '#pages figure.chart' },
+  'p7-frameworks': { fishbone: '#causes figure', cynefin: '#domains figure', quadrant: '#priorities .quadrant:first-of-type', storymap: '#releases figure', iceberg: '#iceberg figure' },
+  'p8-perf': { flame: '#cpu figure.flame', waterfall: '#trace figure.waterfall' },
 };
 
 // The crops hide the floating buttons, which sit over the page, and the review controls inside each section,
@@ -81,6 +93,14 @@ try {
   await wait(400);
   await deck.screenshot(out('deck'), { scale: 2 });
   await deck.close();
+
+  // The newer components are cropped from the demo pages in docs/demo, which are wider than the tour's column.
+  for (const [page, crops] of Object.entries(DEMOS)) {
+    const demo = await browser.open(pathToFileURL(here(`./demo/${page}.html`)).href, { width: 1400, height: 900 });
+    await demo.eval(HIDE_CONTROLS);
+    for (const [name, selector] of Object.entries(crops)) await demo.screenshot(out(name), { selector, scale: 2, pad: 12 });
+    await demo.close();
+  }
 
   // The comment is saved in the browser profile, so this capture runs last and the crops above stay clean.
   const review = await browser.open(example('tour'));

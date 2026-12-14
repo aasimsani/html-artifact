@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="demo-data-live">
+<title>Orders today — live server demo</title>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Demo · refresh = serve · 2026-12-14</p>
+  <h1>The totals re-run on a local server while this page is open.</h1>
+  <p class="lede">The build embedded a snapshot. With <code>serve.mjs</code> running, each note says <code>live</code>, and a new row in the CSV shows up on the next load.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<script type="text/source" data-id="orders">
+from    = file data/live.csv
+query   = select day, region, plan, total from src
+refresh = serve
+</script>
+<script type="text/source" data-id="kpis">
+query   = select sum(total) as "Revenue", count(*) as "Order days", max(day) as "Latest day" from orders where region = $region
+refresh = serve
+</script>
+
+<section id="live">
+  <p class="eyebrow">01 · Live totals</p>
+  <h2>Revenue for the region the reader picks, re-run on every load.</h2>
+  <p>The server answers only on 127.0.0.1 and only with the token in its URL. When it stops, the page keeps the last rows it saw and each note says stale.</p>
+  <div class="ask" data-id="region" data-default="EU">
+    <p><b>Which region?</b></p>
+    <label><input type="radio" name="region" value="EU"> EU</label>
+    <label><input type="radio" name="region" value="US"> US</label>
+  </div>
+  <dl class="stats" data-source="kpis" data-format="Revenue:$,.0f"></dl>
+</section>
+
+</main></div>
+</body>
+</html>

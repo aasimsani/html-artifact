@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artifact-id" content="demo-data-stack">
+<title>Orders report — live data demo</title>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow">Demo · live data components · 2026-12-14</p>
+  <h1>EU revenue fell 38% for four days in late November and recovered by the 30th.</h1>
+  <p class="lede">Every number on this page comes from a query over <code>data/orders.csv</code>. The build ran each query and embedded the rows, so the page opens offline, and each block says where its rows came from.</p>
+</header>
+<div class="page"><nav class="toc"></nav><main>
+
+<script type="text/source" data-id="orders">
+from  = file data/orders.csv
+query = select day, region, plan, total from src
+</script>
+
+<script type="text/source" data-id="kpis">
+query  = select sum(total) as "Revenue", count(*) as "Order days", round(avg(total), 0) as "Average order" from orders where region = $region
+expect = count(*) = 1
+</script>
+
+<script type="text/source" data-id="daily">
+query = select day, region, round(sum(total), 0) as revenue from orders group by 1, 2 order by 1
+</script>
+
+<section id="snapshot">
+  <p class="eyebrow">01 · Snapshot</p>
+  <h2>One source feeds a chart, a table, the stats and an explorer.</h2>
+  <p>Each block below names the source it reads, and a note under it gives the row count, the query and when it ran.</p>
+  <figure class="chart" data-source="daily" data-mark="line" data-x="day" data-y="revenue" data-series="region" data-format="revenue:$,.0f">
+    <figcaption>Daily revenue by region. EU dips from the 26th to the 29th.</figcaption>
+  </figure>
+  <details><summary>Every order day</summary>
+    <table data-source="orders" data-sortable data-format="total:$,.2f"></table>
+  </details>
+  <div class="explorer" data-source="orders" data-facets="region, plan"></div>
+</section>
+
+<section id="answers">
+  <p class="eyebrow">02 · Answers the reader picks</p>
+  <h2>Pick a region, and every block bound to it re-renders without a server.</h2>
+  <div class="ask" data-id="region" data-default="EU">
+    <p><b>Which region should the totals show?</b></p>
+    <label><input type="radio" name="region" value="EU"> EU</label>
+    <label><input type="radio" name="region" value="US"> US</label>
+    <label><input type="radio" name="region" value="APAC"> APAC</label>
+  </div>
+  <dl class="stats" data-source="kpis" data-format="Revenue:$,.0f;Average order:$,.0f"></dl>
+  <p>This region earned <data data-bind="kpis.Revenue" data-format="$,.0f"></data> over six weeks, and the build checked that the query returned exactly one row.</p>
+</section>
+
+<script type="text/source" data-id="by_region">
+query = select region, round(sum(total), 0) as revenue from orders group by 1 order by 2 desc
+</script>
+<script type="text/source" data-id="picked">
+query   = select count(*) as "Order days", round(sum(total), 0) as "Revenue" from orders
+          where total >= $min and ($pick is null or region = $pick)
+refresh = page
+</script>
+
+<section id="filters">
+  <p class="eyebrow">03 · Filters the reader types or clicks</p>
+  <h2>Click a bar or type a minimum, and DuckDB-WASM re-runs the query in the page.</h2>
+  <p><label>Smallest order day <input type="number" name="min" value="0" step="500"></label></p>
+  <figure class="chart" data-source="by_region" data-mark="bar" data-x="region" data-y="revenue" data-select="pick" data-format="revenue:$,.0f">
+    <figcaption>Revenue by region. Click a bar to filter the totals below it.</figcaption>
+  </figure>
+  <dl class="stats" data-source="picked" data-format="Revenue:$,.0f"></dl>
+</section>
+
+<script type="text/source" data-id="issues">
+from   = connector
+server = Linear
+tool   = list_issues
+input  = {"team": "ENG"}
+rows   = issues
+sample = data/issues.json
+query  = select state, count(*) as "Issues" from src group by 1 order by 2 desc
+</script>
+
+<section id="connector">
+  <p class="eyebrow">04 · Rows from the reader's connector</p>
+  <h2>On a published artifact, each viewer's own Linear account fills this table.</h2>
+  <table data-source="issues"></table>
+  <p>Outside Claude the table keeps the saved sample, and its note says where the live rows come from.</p>
+</section>
+
+</main></div>
+</body>
+</html>
