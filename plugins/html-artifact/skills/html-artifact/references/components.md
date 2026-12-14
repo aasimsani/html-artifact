@@ -224,6 +224,8 @@ The build runs a query with `$params` once for every combination of answers, at 
 
 A source with `refresh = serve` re-runs on a local server while the reader has the page open. `types/data.md` shows how to start the server.
 
+A source with `refresh = page` re-runs in the browser when the reader changes a number, range or text input, or clicks a bar in a `figure.chart` that has `data-select="name"`. See `types/data.md`.
+
 ## Code
 
 ```html

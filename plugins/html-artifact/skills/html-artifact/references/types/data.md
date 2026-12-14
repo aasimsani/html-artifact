@@ -61,6 +61,27 @@ It builds the page, serves it on 127.0.0.1, and prints a `URL=` line with a toke
 - Opened as a file, or after the server stops, the page keeps its snapshot and each note says `stale`.
 - Mark every source the reader sees as live. A source without `refresh = serve` keeps its snapshot even when the sources it reads are live.
 
+## Filters the reader types or clicks
+
+Add `refresh = page` to a source when its `$params` come from an input with open values, or from a chart the reader clicks. The build runs it once with the defaults. When the reader changes the input, the page re-runs the query in DuckDB-WASM over the rows the earlier sources show.
+
+```html
+<p><label>Smallest order <input type="number" name="min" value="0"></label></p>
+<figure class="chart" data-source="by_region" data-mark="bar" data-x="region" data-y="revenue" data-select="region">
+  <figcaption>Revenue by region. Click a bar to filter the totals.</figcaption></figure>
+<script type="text/source" data-id="picked">
+query   = select count(*) as "Orders", sum(revenue) as "Revenue" from orders
+          where revenue >= $min and ($region is null or region = $region)
+refresh = page
+</script>
+```
+
+- A number, range or text input feeds `$name` by its `name`. A number arrives as a number, so `revenue >= $min` needs no cast.
+- `data-select="name"` on a bar chart turns each bar into a button. Clicking a bar sets `$name` to its category, and clicking it again sets it back to NULL, so write `$name is null or col = $name`.
+- A `refresh = page` source has no `from` line, because a page can't reach files or databases. It reads earlier sources by `data-id`.
+- The page downloads DuckDB-WASM 1.32.0 from jsDelivr, about 7 MB, the first time the reader changes such an input. When it can't load, the blocks keep the build's rows and each note says `stale`.
+- Any other source that reads an open input fails the build, because the build can't run every value.
+
 ## Avoid
 
 - Typing a number from a query into prose by hand. Bind it, or quote it from the snapshot you just built.

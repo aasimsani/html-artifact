@@ -21,3 +21,8 @@
 .chart .area { fill: var(--c); fill-opacity: .16; stroke: none; }
 .chart .bar, .chart .dot { fill: var(--c); }
 .chart .value { fill: var(--ink); }
+/* A chart with data-select is an input: each bar is a button, and the picked one stays full strength. */
+.chart rect[role="button"] { cursor: pointer; }
+.chart rect[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chart rect[aria-pressed="true"] { stroke: var(--ink); stroke-width: 2px; }
+.chart:has(rect[aria-pressed="true"]) rect[aria-pressed="false"] { opacity: .4; }

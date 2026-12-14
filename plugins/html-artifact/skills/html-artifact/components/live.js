@@ -1,24 +1,52 @@
 // requires: shell
 // enhances: [data-live]
-// The build ran each parameterised source once per answer and embedded every result. When the reader
-// changes an input that a query's $param reads, this script swaps every block bound to that source to the
-// matching variant. It renders with the build's own code, which the include line below inlines.
+// Re-renders every block bound to a source when the reader changes an input that the source's query reads.
+// A build-time source swaps to the variant the build embedded for that answer. A refresh = serve source
+// asks serve.mjs for fresh rows, and a refresh = page source re-runs its query here in DuckDB-WASM over
+// the rows of the sources it reads. Rendering uses the build's own code, which the include line inlines.
 (() => {
   // @include render.mjs chart.mjs
-  const value = p => document.querySelector(`.ask[data-id="${p}"] input:checked, input[type=radio][name="${p}"]:checked`)?.value
-    ?? document.querySelector(`select[name="${p}"], select#${CSS.escape(p)}`)?.value;
+  const DUCKDB = 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm';
+  // A bar in a figure.chart[data-select] is an input too: clicking it picks its category, and clicking it again clears it.
+  const selected = new Map([...document.querySelectorAll('figure.chart[data-select]')].map(f => [f.dataset.select, null]));
+  const value = p => {
+    if (selected.has(p)) return selected.get(p);
+    const picked = document.querySelector(`.ask[data-id="${p}"] input:checked, input[type=radio][name="${p}"]:checked, select[name="${p}"]`);
+    if (picked) return picked.value;
+    const open = document.querySelector(`input[name="${p}"]:not([type=radio]):not([type=checkbox])`);
+    if (!open) return null;
+    return /^(number|range)$/.test(open.type) ? (open.value === '' ? null : Number(open.value)) : open.value;
+  };
+  // An unset value stays out of the key, the same way the build leaves it out.
+  const keyOf = snap => snap.params.map(p => [p, value(p)]).filter(([, v]) => v !== null && v !== undefined).map(([p, v]) => `${p}=${v}`).join('&');
+
   // A page that serve.mjs serves carries its token in the URL, and sends it back with each query.
   const token = new URLSearchParams(location.search).get('token');
   const served = location.protocol.startsWith('http') && token;
-  const snaps = [...document.querySelectorAll('script[data-snapshot][data-live]')].map(s => {
+  const snaps = [...document.querySelectorAll('script[data-snapshot]')].map(s => {
     const snap = JSON.parse(s.textContent);
-    return { params: [], variants: { '': snap.rows }, default: '', ...snap };
+    return { params: [], variants: { '': snap.rows }, default: '', reads: [], live: s.hasAttribute('data-live'), ...snap };
   });
+  // The rows each source shows now, which a refresh = page query reads as its tables.
+  const current = new Map(snaps.map(s => [s.id, { columns: s.columns, rows: s.rows }]));
   // A served source has drawn nothing live yet, so its first update always runs.
   const shown = new Map(snaps.filter(s => s.refresh !== 'serve').map(s => [s.id, s.default]));
+  const WHY = {
+    serve: 'The server did not answer, so these are the rows from when the page was built.',
+    page: 'DuckDB-WASM did not load, so these are the rows from when the page was built.',
+  };
+
+  const markBars = () => document.querySelectorAll('figure.chart[data-select]').forEach(fig => {
+    fig.querySelector('svg')?.setAttribute('role', 'group');
+    fig.querySelectorAll('rect[data-value]').forEach(r => {
+      Object.entries({ role: 'button', tabindex: '0', 'aria-label': r.dataset.value, 'aria-pressed': String(selected.get(fig.dataset.select) === r.dataset.value) })
+        .forEach(([k, v]) => r.setAttribute(k, v));
+    });
+  });
 
   const draw = (snap, rows, key, mode) => {
     const view = { ...snap, rows };
+    current.set(snap.id, { columns: snap.columns, rows });
     document.querySelectorAll(`[data-source="${snap.id}"]`).forEach(el => {
       const fmt = parseFormats(el.dataset.format);
       if (el.matches('table')) {
@@ -44,28 +72,76 @@
     document.querySelectorAll(`[data-note="${snap.id}"] summary`).forEach(s => {
       s.textContent = noteSummary(view, key, mode);
       s.dataset.state = mode || '';
-      s.title = mode === 'stale' ? 'The server did not answer, so these are the rows from when the page was built.' : '';
+      s.title = mode === 'stale' ? WHY[snap.refresh] : '';
     });
+    markBars();
   };
 
-  const update = () => snaps.forEach(async snap => {
-    const want = snap.params.map(p => `${p}=${value(p)}`).join('&');
-    const key = want in snap.variants ? want : snap.default;
+  // DuckDB-WASM is about 7 MB to download, so the page loads it only when a page source first re-runs.
+  let db;
+  const connect = () => (db ??= (async () => {
+    const duckdb = await import(document.querySelector('meta[name="duckdb-wasm"]')?.content || DUCKDB);
+    const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+    // A worker script from another origin can't start directly, so a same-origin blob imports it.
+    const worker = new Worker(URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(bundle.mainWorker)});`], { type: 'text/javascript' })));
+    const instance = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), worker);
+    await instance.instantiate(bundle.mainModule, bundle.pthreadWorker);
+    return { instance, conn: await instance.connect() };
+  })().catch(e => { db = null; throw e; }));
+
+  const sql = v => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
+  const runInPage = async snap => {
+    const { instance, conn } = await connect();
+    for (const id of snap.reads) {
+      const t = current.get(id);
+      await instance.registerFileText(`${id}.json`, JSON.stringify(rowObjects({ ...t, columns: t.columns })));
+      const cols = t.columns.map(c => `${sql(c.name)}: ${sql(c.type)}`).join(', ');
+      await conn.query(`CREATE OR REPLACE TABLE ${id} AS SELECT * FROM read_json('${id}.json', format = 'array', columns = {${cols}})`);
+    }
+    for (const p of snap.params) await conn.query(`SET VARIABLE ${p} = ${sql(value(p))}`);
+    await conn.query(`CREATE OR REPLACE TEMP VIEW __q AS ${snap.query.replace(/\$([A-Za-z_]\w*)/g, (_, k) => `getvariable('${k}')`)}`);
+    const columns = (await conn.query('SELECT column_name, column_type FROM (DESCRIBE __q)')).toArray().map(r => ({ name: r.column_name, type: r.column_type }));
+    // to_json gives dates as ISO strings and big integers as numbers, the same shapes the build embeds.
+    const rows = (await conn.query('SELECT CAST(to_json(__q) AS VARCHAR) AS j FROM __q')).toArray()
+      .map(r => { const o = JSON.parse(r.j); return columns.map(c => o[c.name]); });
+    return { columns, rows };
+  };
+
+  const refresh = async snap => {
+    const want = keyOf(snap);
+    const key = snap.refresh === 'page' || want in snap.variants ? want : snap.default;
     if (shown.get(snap.id) === key) return;
     shown.set(snap.id, key);
-    if (snap.refresh !== 'serve') return draw(snap, snap.variants[key], key);
-    if (!served) return draw(snap, snap.variants[key], key, 'stale');
+    if (snap.refresh !== 'serve' && snap.refresh !== 'page') return draw(snap, snap.variants[key], key);
+    const fallback = () => draw(snap, snap.variants[key] ?? snap.rows, key, 'stale');
+    if (snap.refresh === 'serve' && !served) return fallback();
     try {
-      const r = await fetch(`/q/${snap.id}?${new URLSearchParams({ token, ...Object.fromEntries(snap.params.map(p => [p, value(p)])) })}`);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const fresh = await r.json();
+      const fresh = snap.refresh === 'page' ? { ...(await runInPage(snap)), asof: new Date().toISOString() } : await (async () => {
+        const r = await fetch(`/q/${snap.id}?${new URLSearchParams({ token, ...Object.fromEntries(snap.params.map(p => [p, value(p)])) })}`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })();
       // A slow reply for an answer the reader has since changed is dropped.
-      if (shown.get(snap.id) === key) draw({ ...snap, columns: fresh.columns, asof: fresh.asof }, fresh.rows, key, 'live');
+      if (shown.get(snap.id) === key) draw({ ...snap, columns: fresh.columns, asof: fresh.asof }, fresh.rows, key, snap.refresh === 'page' ? 'in page' : 'live');
     } catch {
-      if (shown.get(snap.id) === key) draw(snap, snap.variants[key], key, 'stale');
+      if (shown.get(snap.id) === key) fallback();
     }
-  });
+  };
+  // Sources run in page order, so a page source reads the rows its earlier sources show now.
+  const update = async () => { for (const snap of snaps) if (snap.live) await refresh(snap); };
+
+  const toggle = e => {
+    const bar = e.target.closest?.('figure.chart[data-select] rect[data-value]');
+    if (!bar || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    const p = bar.closest('figure').dataset.select;
+    selected.set(p, selected.get(p) === bar.dataset.value ? null : bar.dataset.value);
+    markBars();
+    update();
+  };
+  document.addEventListener('click', toggle);
+  document.addEventListener('keydown', toggle);
   document.addEventListener('change', update);
   // Saved answers come back while the page loads, and table.js and explorer.js must be listening first.
-  document.addEventListener('DOMContentLoaded', update);
+  document.addEventListener('DOMContentLoaded', () => { markBars(); update(); });
 })();

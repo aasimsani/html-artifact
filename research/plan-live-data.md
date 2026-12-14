@@ -52,3 +52,11 @@ RED → GREEN → REFACTOR for each cycle, in order.
 - [x] 3. On the served page, `live.js` replaces the snapshot with the server's rows, on load and when an answer changes
 - [x] 4. Without the server, or when a request fails, the blocks keep the snapshot and the note says it is stale
 - [x] 5. Docs, full suite, and screenshots
+
+### Phase P4 · In-page queries and cross-filter
+
+- [x] 1. A `refresh = page` source reads only earlier sources, and its `$params` may come from open inputs (number, range, text) or a `figure.chart[data-select]`. Any other source that reads them fails the build (`tests/data-page.test.mjs`)
+- [x] 2. The page lazy-loads DuckDB-WASM, loads the earlier sources' current rows, and re-runs the query when an input changes
+- [x] 3. Clicking a bar, or pressing Enter on it, sets the selection, and clicking it again clears it to NULL
+- [x] 4. When DuckDB-WASM can't load, the block keeps its snapshot and the note says it is stale
+- [x] 5. Docs, full suite, and screenshots
