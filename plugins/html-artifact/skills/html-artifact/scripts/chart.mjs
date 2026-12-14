@@ -5,7 +5,7 @@
 // Marks are line, area, bar and dot. A line or area takes one series per data-series value, or per
 // column in a comma list of data-y. The SVG keeps its natural size, so its text stays 12px, and
 // chart.css lets a wide chart scroll inside its own box. Colours come from classes, so dark mode works.
-import { esc, format } from './data.mjs';
+import { esc, format } from './render.mjs';
 
 const MARKS = ['line', 'area', 'bar', 'dot'];
 const MAX_SERIES = 6;

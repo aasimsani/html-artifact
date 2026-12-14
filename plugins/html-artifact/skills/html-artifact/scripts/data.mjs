@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve as absolute } from 'node:path';
 import { SECRET_FILE, outside } from './lint.mjs';
 import { renderChart } from './chart.mjs';
+import { esc, format, parseFormats, renderTable, renderStats, rowObjects, note } from './render.mjs';
 
 const lit = s => `'${String(s).replace(/'/g, "''")}'`;
 const view = from => `CREATE VIEW src AS SELECT * FROM ${lit(from)};`;
@@ -75,7 +76,7 @@ export function parseSource(text) {
 }
 
 // The CLI prints one JSON array per statement that returns rows, so the last two are DESCRIBE and the rows.
-function duckdb(sql) {
+function duckdb(sql, results = 2) {
   const env = { ...process.env };
   // DuckDB 2 switches to a different output format when either variable says an agent runs it.
   delete env.AI_AGENT;
@@ -87,7 +88,7 @@ function duckdb(sql) {
     if (e.code === 'ENOENT') throw new Error('the DuckDB CLI is not installed. Run brew install duckdb, or see duckdb.org/install, or set DUCKDB_BIN');
     throw e;
   }
-  return JSON.parse(`[${out.trim().replace(/\]\s*\n\[/g, '],[')}]`).slice(-2);
+  return JSON.parse(`[${out.trim().replace(/\]\s*\n\[/g, '],[')}]`).slice(-results);
 }
 
 // DuckDB prints DECIMAL and the wide integers as strings, so their columns turn back into numbers.
@@ -97,18 +98,25 @@ const NUMERIC = /^(DECIMAL|HUGEINT|UHUGEINT|UBIGINT)/;
 const MAX_ROWS = 10000;
 
 // `earlier` maps each source already run to the Parquet file that holds its result, so a query can name it.
-export function runSource(spec, root, { tmp = mkdtempSync(join(tmpdir(), 'ha-src-')), earlier = {}, save } = {}) {
+// `vars` holds the param values, which DuckDB reads with getvariable(), so a value never becomes SQL.
+export function runSource(spec, root, { tmp = mkdtempSync(join(tmpdir(), 'ha-src-')), earlier = {}, save, vars = {} } = {}) {
   const [kind, ...rest] = (spec.from || '').split(/\s+/);
   const max = Number(spec.max_rows) || MAX_ROWS;
   if (kind && !FROM[kind]) throw new Error(`from = ${kind} is not a source kind. Use ${Object.keys(FROM).join(', ')}`);
   const setup = kind ? FROM[kind](rest.join(' '), root, tmp) : '';
   const views = Object.entries(earlier).map(([id, file]) => `CREATE TEMP VIEW ${id} AS SELECT * FROM ${lit(file)};`).join('\n');
+  const sets = Object.entries(vars).map(([k, v]) => `SET VARIABLE ${k} = ${lit(v)};`).join('\n');
+  const query = (spec.query || 'SELECT * FROM src').replace(PARAM, (_, k) => `getvariable('${k}')`);
   const copy = save ? `COPY __q TO ${lit(save)} (FORMAT parquet);` : '';
-  const [described, rows] = duckdb(`${setup}\n${views}\nCREATE TEMP VIEW __q AS ${spec.query || 'SELECT * FROM src'};\n${copy}\nSELECT column_name, column_type FROM (DESCRIBE __q);\nSELECT * FROM __q LIMIT ${max + 1};`);
+  // An expect line is a boolean over the result, usually an aggregate such as count(*) > 25.
+  const expect = spec.expect ? `SELECT (${spec.expect.replace(PARAM, (_, k) => `getvariable('${k}')`)})::BOOLEAN AS ok FROM __q;` : '';
+  const out = duckdb(`${sets}\n${setup}\n${views}\nCREATE TEMP VIEW __q AS ${query};\n${copy}\n${expect}\nSELECT column_name, column_type FROM (DESCRIBE __q);\nSELECT * FROM __q LIMIT ${max + 1};`, expect ? 3 : 2);
+  const [described, rows] = out.slice(-2);
+  const failed = expect && !out[0].every(r => r.ok === true);
   if (rows.length > max) throw new Error(`the query returned more than ${max} rows, which is too many to embed. Aggregate in the query, or raise the cap with max_rows = N`);
   const columns = described.map(d => ({ name: d.column_name, type: d.column_type }));
   const fix = columns.map(c => NUMERIC.test(c.type));
-  return { columns, rows: rows.map(r => columns.map((c, i) => (fix[i] && r[c.name] !== null ? Number(r[c.name]) : r[c.name]))) };
+  return { failed, columns, rows: rows.map(r => columns.map((c, i) => (fix[i] && r[c.name] !== null ? Number(r[c.name]) : r[c.name]))) };
 }
 
 // DuckDB's first error line names the problem. A missing community extension gets the fallback that works.
@@ -120,34 +128,10 @@ const explain = (e, spec) => {
   return line.trim();
 };
 
-export const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const NUMBER_TYPE = /^(TINYINT|SMALLINT|INTEGER|BIGINT|HUGEINT|UTINYINT|USMALLINT|UINTEGER|UBIGINT|UHUGEINT|FLOAT|DOUBLE|REAL|DECIMAL|NUMERIC)/;
-
-// A small d3-style number format: an optional prefix, "," for grouping, ".N" for decimals, "%" to
-// multiply by 100, and an optional suffix. "$,.0f" gives $12,598 and ".1%" gives 12.5%.
-export function format(v, fmt) {
-  if (typeof v !== 'number' || !fmt) return v === null || v === undefined ? '' : String(v);
-  const [, pre, group, digits, kind, post] = fmt.match(/^([^,.%\d]*)(,?)(?:\.(\d+))?([f%]?)(.*)$/);
-  const n = (kind === '%' ? v * 100 : v).toLocaleString('en-US', {
-    useGrouping: !!group, minimumFractionDigits: digits ? +digits : 0, maximumFractionDigits: digits ? +digits : 20,
-  });
-  return `${pre}${n}${kind === '%' ? '%' : ''}${post}`;
-}
-
-// data-format="revenue:$,.0f; share:.1%" maps column names to formats.
-const formats = open => Object.fromEntries((open.match(/\sdata-format="([^"]*)"/)?.[1] || '').split(';')
-  .map(f => f.split(/:(.*)/s).map(x => x.trim())).filter(([k, v]) => k && v));
-
 // Each binder returns the block's new inner HTML from its snapshot.
 const BIND = {
-  table: (snap, fmt) => {
-    const num = snap.columns.map(c => NUMBER_TYPE.test(c.type));
-    const th = snap.columns.map((c, i) => `<th${num[i] ? ' class="num"' : ''}>${esc(c.name)}</th>`).join('');
-    const tr = snap.rows.map(r => `<tr>${r.map((v, i) => `<td${num[i] ? ' class="num"' : ''}>${esc(format(v, fmt[snap.columns[i].name]))}</td>`).join('')}</tr>`).join('');
-    return `<thead><tr>${th}</tr></thead><tbody>${tr}</tbody>`;
-  },
-  // A stats list shows the first row, one stat per column, so the query names each stat with its alias.
-  dl: (snap, fmt) => snap.columns.map((c, i) => `<div><dt>${esc(c.name)}</dt><dd>${esc(format(snap.rows[0]?.[i], fmt[c.name]))}</dd></div>`).join(''),
+  table: (snap, fmt) => renderTable(snap, fmt),
+  dl: (snap, fmt) => renderStats(snap, fmt),
   // A figure.chart gets its SVG ahead of the caption, and the caption names the picture.
   figure: (snap, fmt, body, open, problems) => {
     const a = name => open.match(new RegExp(`\\sdata-${name}="([^"]*)"`))?.[1];
@@ -156,18 +140,28 @@ const BIND = {
     problems.push(...drawn.problems);
     return (drawn.svg || '') + body;
   },
-  div: (snap, fmt, body) => `<script type="application/json">${JSON.stringify(snap.rows.map(r => Object.fromEntries(snap.columns.map((c, i) => [c.name, r[i]])))).replace(/</g, '\\u003c')}</script>${body}`,
+  div: (snap, fmt, body) => `<script type="application/json">${JSON.stringify(rowObjects(snap)).replace(/</g, '\\u003c')}</script>${body}`,
 };
-
-const asof = iso => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
-const note = snap => `<details class="source-note"><summary>${esc(snap.id)} · ${snap.rows.length} rows · as of ${asof(snap.asof)}</summary>`
-  + `<pre><code class="language-sql">${esc(snap.query || `select * from ${snap.id}`)}</code></pre></details>`;
+const formats = open => parseFormats(open.match(/\sdata-format="([^"]*)"/)?.[1]);
 
 function bindBlocks(html, snaps, problems) {
   return html.replace(/(<(table|dl|div|figure)\b[^>]*\sdata-source="([^"]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g, (whole, open, tag, id, body, close) => {
     const snap = snaps[id];
     if (!snap) { problems.push(`data-source="${id}" names no source. Declare <script type="text/source" data-id="${id}"> before it`); return whole; }
-    return `${open}${BIND[tag](snap, formats(open), body, open, problems)}${close}\n${note(snap)}`;
+    return `${open}${BIND[tag](snap, formats(open), body, open, problems)}${close}\n${note(snap, snap.default)}`;
+  });
+}
+
+// <data data-bind="kpis.Revenue" data-format="$,.0f"></data> shows one value from the source's first row.
+function bindValues(html, snaps, problems) {
+  return html.replace(/<data\b([^>]*)\sdata-bind="([^".]+)\.([^"]+)"([^>]*)>[\s\S]*?<\/data>/g, (whole, pre, id, col, post) => {
+    const snap = snaps[id];
+    if (!snap) { problems.push(`data-bind="${id}.${col}" names no source. Declare <script type="text/source" data-id="${id}"> before it`); return whole; }
+    const i = snap.columns.findIndex(c => c.name === col);
+    if (i < 0) { problems.push(`data-bind="${id}.${col}": the source "${id}" has no column "${col}"`); return whole; }
+    const open = `<data${pre} data-bind="${id}.${col}"${post.replace(/\svalue="[^"]*"/, '')}`;
+    const v = snap.rows[0]?.[i];
+    return `${open} value="${esc(v)}">${esc(format(v, open.match(/\sdata-format="([^"]*)"/)?.[1]))}</data>`;
   });
 }
 
@@ -175,26 +169,79 @@ function bindBlocks(html, snaps, problems) {
 export function bindData(html, root, problems, sources) {
   const snaps = {};
   html = runSources(html, root, problems, sources, snaps);
-  return bindBlocks(html, snaps, problems);
+  return bindValues(bindBlocks(html, snaps, problems), snaps, problems);
 }
+
+// Every input a $param can read: a div.ask's options, a select's options, or a radio group. The default is
+// the ask's data-default, the selected option or the checked radio, else the first value.
+const DECODE = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+const decode = s => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => DECODE[e]);
+const attr = (tag, name) => { const v = tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1]; return v === undefined ? undefined : decode(v); };
+
+export function paramDomains(html) {
+  const out = {};
+  for (const [, open, body] of html.matchAll(/(<div\b[^>]*class="[^"]*\bask\b[^"]*"[^>]*>)([\s\S]*?)<\/div>/g)) {
+    const values = [...body.matchAll(/<input\b[^>]*type="?radio[^>]*>/g)].map(([t]) => attr(t, 'value'));
+    out[attr(open, 'data-id')] = { values, def: attr(open, 'data-default') ?? values[0] };
+  }
+  for (const [, open, body] of html.matchAll(/(<select\b[^>]*>)([\s\S]*?)<\/select>/g)) {
+    const opts = [...body.matchAll(/<option\b([^>]*)>([^<]*)<\/option>/g)].map(([, a, t]) => ({ v: attr(a, 'value') ?? decode(t.trim()), sel: /\sselected\b/.test(a) }));
+    const name = attr(open, 'name');
+    if (name && !out[name]) out[name] = { values: opts.map(o => o.v), def: (opts.find(o => o.sel) ?? opts[0])?.v };
+  }
+  const radios = {};
+  for (const [t] of html.matchAll(/<input\b[^>]*type="radio"[^>]*>/g)) {
+    const name = attr(t, 'name');
+    if (!name || out[name]) continue;
+    (radios[name] ??= []).push({ v: attr(t, 'value'), on: /\schecked\b/.test(t) });
+  }
+  for (const [name, rs] of Object.entries(radios)) out[name] = { values: rs.map(r => r.v), def: (rs.find(r => r.on) ?? rs[0]).v };
+  return out;
+}
+
+const PARAM = /\$([A-Za-z_]\w*)/g;
+const MAX_VARIANTS = 64;
+const keyOf = (params, combo) => params.map(p => `${p}=${combo[p]}`).join('&');
+// Every combination of the params' values, as objects.
+const combos = (params, domains) => params.reduce((acc, p) => acc.flatMap(c => domains[p].values.map(v => ({ ...c, [p]: v }))), [{}]);
 
 export function runSources(html, root, problems, sources, snaps = {}) {
   const tmp = mkdtempSync(join(tmpdir(), 'ha-src-'));
+  const domains = paramDomains(html);
+  // earlier[id] = { params, files: { variantKey: parquetPath } }, so a later query reads the matching variant.
   const earlier = {};
   return html.replace(/<script type="text\/source" data-id="([^"]+)"[^>]*>([\s\S]*?)<\/script>/g, (whole, id, text) => {
+    const fail = why => { problems.push(`source "${id}": ${why}`); return ''; };
     // The id becomes a table name in later queries, so it must be a plain SQL identifier.
-    if (!/^[A-Za-z_]\w*$/.test(id)) { problems.push(`source "${id}": a data-id must be letters, digits and underscores, starting with a letter`); return ''; }
+    if (!/^[A-Za-z_]\w*$/.test(id)) return fail('a data-id must be letters, digits and underscores, starting with a letter');
     const spec = parseSource(text);
-    const save = join(tmp, `${id}.parquet`);
+    const upstream = Object.keys(earlier).filter(e => new RegExp(`\\b${e}\\b`).test(spec.query || ''));
+    const params = [...new Set([...(spec.query || '').matchAll(PARAM)].map(m => m[1]).concat(upstream.flatMap(e => earlier[e].params)))];
+    const missing = params.find(p => !domains[p]);
+    if (missing) return fail(`$${missing} has no input named ${missing}. Add a div.ask with data-id="${missing}", a select or a radio group`);
+    const all = combos(params, domains);
+    if (all.length > MAX_VARIANTS) return fail(`its params make ${all.length} variants, more than ${MAX_VARIANTS}. Give the inputs fewer values`);
+
+    const variants = {}, files = {};
     let result;
-    try { result = runSource(spec, root, { tmp, earlier, save }); } catch (e) {
-      problems.push(`source "${id}": ${explain(e, spec)}`);
-      return '';
+    for (const [i, combo] of all.entries()) {
+      const key = keyOf(params, combo);
+      const views = Object.fromEntries(Object.keys(earlier).map(e => [e, earlier[e].files[keyOf(earlier[e].params, combo)]]));
+      files[key] = join(tmp, `${id}-${i}.parquet`);
+      try { result = runSource(spec, root, { tmp, earlier: views, save: files[key], vars: combo }); } catch (e) {
+        return fail(`${explain(e, spec)}${params.length ? ` (with ${key})` : ''}`);
+      }
+      // A failed expect keeps the snapshot, so the blocks still render and the reader sees what failed.
+      if (result.failed) problems.push(`source "${id}": expect ${spec.expect} failed${params.length ? ` (with ${key})` : ''}`);
+      variants[key] = result.rows;
     }
-    earlier[id] = save;
-    const snap = { id, from: spec.from, query: spec.query, refresh: spec.refresh || 'build', asof: new Date().toISOString(), ...result };
-    sources.push({ id, rows: result.rows.length, from: spec.from });
+    earlier[id] = { params, files };
+    const def = keyOf(params, Object.fromEntries(params.map(p => [p, domains[p].def])));
+    const snap = { id, from: spec.from, query: spec.query, refresh: spec.refresh || 'build', asof: new Date().toISOString(), columns: result.columns, rows: variants[def] };
+    if (params.length) Object.assign(snap, { params, default: def, variants });
+    sources.push({ id, rows: snap.rows.length, from: spec.from });
     snaps[id] = snap;
-    return `<script type="application/json" data-snapshot="${id}">${JSON.stringify(snap).replace(/</g, '\\u003c')}</script>`;
+    // A snapshot with variants needs the page runtime, which data-live tells the build to inline.
+    return `<script type="application/json" data-snapshot="${id}"${params.length ? ' data-live' : ''}>${JSON.stringify(snap).replace(/</g, '\\u003c')}</script>`;
   });
 }

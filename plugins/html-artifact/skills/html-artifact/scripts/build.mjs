@@ -20,9 +20,16 @@ import { bindData } from './data.mjs';
 const DEFAULT_DIR = process.env.HTML_ARTIFACT_COMPONENTS
   || join(dirname(fileURLToPath(import.meta.url)), '..', 'components');
 
+// A component line "// @include render.mjs chart.mjs" becomes those scripts' source, minus imports and
+// exports, so the page renders with the same functions the build ran.
+const SCRIPTS = dirname(fileURLToPath(import.meta.url));
+const include = js => js.replace(/^\s*\/\/ @include (.+)$/m, (_, files) => files.trim().split(/\s+/)
+  .map(f => readFileSync(join(SCRIPTS, f), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n'));
 const read = (dir, name, ext) => {
   const p = join(dir, `${name}.${ext}`);
-  return existsSync(p) ? readFileSync(p, 'utf8') : null;
+  if (!existsSync(p)) return null;
+  const text = readFileSync(p, 'utf8');
+  return ext === 'js' ? include(text) : text;
 };
 
 function resolve(names, dir, seen = new Set(), order = []) {
