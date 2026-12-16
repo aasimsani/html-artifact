@@ -23,6 +23,8 @@ Claude writes content and plain HTML markup. A build script inlines prebuilt com
 /plugin install html-artifact@html-artifact
 ```
 
+Claude Code leaves auto-update off for third-party marketplaces. To get new releases without reinstalling, open `/plugin`, go to **Marketplaces**, select **html-artifact** and turn on auto-update. Otherwise, run `/plugin marketplace update html-artifact` and then `/plugin update html-artifact@html-artifact`.
+
 Ask for "an RFC for X", "review this PR as a page", "write up the outage" or "a test plan for this release", and the skill triggers. It stays out of the way for short answers and code-only requests.
 
 ## How it works
@@ -162,6 +164,10 @@ claude plugin eval . --allow-tools Write Edit Bash   # trigger evals, billed to 
 ```
 
 [`plugins/html-artifact/evals/README.md`](plugins/html-artifact/evals/README.md) gives the full eval command, explains the scores and logs every run.
+
+## Releases
+
+Claude Code installs a new copy of a plugin only when its `version` changes. So any PR that changes files under `plugins/html-artifact/` must also bump `version` in `.claude-plugin/plugin.json` and in `skills/html-artifact/SKILL.md`. Changes that touch only `evals/` don't need a bump. The `plugin-version` check enforces this on every PR, and you can run it locally with `scripts/check-plugin-version.sh origin/main`.
 
 ## Credits
 

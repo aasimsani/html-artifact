@@ -4,7 +4,7 @@ description: Use when the deliverable is a reviewable or interactive HTML page r
 allowed-tools: Read Write Edit Bash Glob Grep
 metadata:
   author: aasim
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # html-artifact
