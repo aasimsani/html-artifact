@@ -1,0 +1,30 @@
+scripts/test-check-plugin-version.sh
+  s_71e050966981d5::t_9f0462bc7354d9 1-53
+.github/workflows/plugin-version.yml
+  s_71e050966981d5::t_0526cf0a969a2d 1-15
+README.md
+  s_71e050966981d5::t_5a0d9e5b65b5ac 168-171
+  s_71e050966981d5::t_f19cd9ee94cd50 26-27
+scripts/check-plugin-version.sh
+  s_71e050966981d5::t_1a0efcbebcb4c1 1-35
+plugins/html-artifact/.claude-plugin/plugin.json
+  s_71e050966981d5::t_244cd8f283c8c0 4
+plugins/html-artifact/skills/html-artifact/SKILL.md
+  s_71e050966981d5::t_0fe810bd165bed 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "fe0b09fc3dbf1ccd335051e67782b3da981d52c8",
+  "prompts": {},
+  "sessions": {
+    "s_71e050966981d5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "375bc4e6-99be-4db3-8b9f-dccb2d0b8566",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aasim Sani <aasimsani05@gmail.com>"
+    }
+  }
+}
