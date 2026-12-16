@@ -1,0 +1,15 @@
+name: plugin-version
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: scripts/test-check-plugin-version.sh
+      - run: scripts/check-plugin-version.sh "origin/${{ github.base_ref }}"
